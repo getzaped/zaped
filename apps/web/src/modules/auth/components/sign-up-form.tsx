@@ -6,11 +6,11 @@ import { Label } from "@zaped/ui/components/label";
 import { toast } from "sonner";
 import z from "zod";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "../lib/auth-client";
 
-import Loader from "./loader";
+import { Loader } from "@/shared/components/loader";
 
-export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void }) {
+export function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void }) {
   const navigate = useNavigate({
     from: "/",
   });

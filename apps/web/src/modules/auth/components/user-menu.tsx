@@ -11,9 +11,9 @@ import {
 } from "@zaped/ui/components/dropdown-menu";
 import { Skeleton } from "@zaped/ui/components/skeleton";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "../lib/auth-client";
 
-export default function UserMenu() {
+export function UserMenu() {
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
 

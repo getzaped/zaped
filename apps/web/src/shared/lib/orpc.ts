@@ -5,7 +5,7 @@ import { QueryCache, QueryClient } from "@tanstack/react-query";
 import type { AppRouterClient } from "@zaped/api/routers/index";
 import { toast } from "sonner";
 
-import { ENV } from "../env";
+import { RPC_URL } from "@/constants/server";
 
 export function createQueryClient() {
   return new QueryClient({
@@ -26,19 +26,8 @@ export function createQueryClient() {
 
 export const queryClient = createQueryClient();
 
-function getServerUrl(url: string) {
-  const processEnv = typeof process === "undefined" ? undefined : process.env;
-  if (typeof window === "undefined" && processEnv?.SERVER_URL) {
-    return processEnv.SERVER_URL.endsWith("/")
-      ? processEnv.SERVER_URL.slice(0, -1)
-      : processEnv.SERVER_URL;
-  }
-
-  return url.endsWith("/") ? url.slice(0, -1) : url;
-}
-
 export const link = new RPCLink({
-  url: `${getServerUrl(ENV.VITE_SERVER_URL)}/rpc`,
+  url: RPC_URL,
   fetch(url, options) {
     return fetch(url, {
       ...options,

@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 
-import { ModeToggle } from "./mode-toggle";
-import UserMenu from "./user-menu";
+import { UserMenu } from "@/modules/auth";
+import { ModeToggle } from "@/shared/components/mode-toggle";
 
-export default function Header() {
-  const links = [
-    { to: "/", label: "Home" },
-    { to: "/dashboard", label: "Dashboard" },
-    { to: "/todos", label: "Todos" },
-  ] as const;
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/todos", label: "Todos" },
+] as const;
 
+export function Header() {
   return (
     <div>
       <div className="flex flex-row items-center justify-between px-2 py-1">
