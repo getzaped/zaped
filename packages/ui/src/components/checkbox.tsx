@@ -1,24 +1,45 @@
-"use client";
-
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "@zaped/ui/lib/utils";
-import { CheckIcon } from "lucide-react";
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-none border border-input transition-colors outline-none group-has-disabled/field:opacity-50 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        "peer group/checkbox relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px] bg-input outline-none transition duration-200 ease-out",
+        "before:pointer-events-none before:absolute before:inset-[1.5px] before:rounded-[2.6px] before:bg-background before:shadow-control before:transition-opacity before:duration-200",
+        "after:absolute after:-inset-x-3 after:-inset-y-2",
+        "hover:bg-input-hover focus-visible:bg-brand",
+        "data-checked:bg-brand data-checked:before:opacity-0 data-checked:hover:bg-blue-700 data-indeterminate:bg-brand data-indeterminate:before:opacity-0 data-indeterminate:hover:bg-blue-700",
+        "data-disabled:pointer-events-none data-disabled:bg-input data-disabled:before:hidden data-checked:data-disabled:bg-input data-indeterminate:data-disabled:bg-input",
         className,
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        className="relative grid place-content-center text-white"
       >
-        <CheckIcon />
+        <svg
+          width="10"
+          height="8"
+          viewBox="0 0 10 8"
+          fill="none"
+          aria-hidden="true"
+          className="group-data-indeterminate/checkbox:hidden"
+        >
+          <path d="M1 3.5L4 6.5L9 1.5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <svg
+          width="8"
+          height="2"
+          viewBox="0 0 8 2"
+          fill="none"
+          aria-hidden="true"
+          className="hidden group-data-indeterminate/checkbox:block"
+        >
+          <path d="M0 1H8" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
