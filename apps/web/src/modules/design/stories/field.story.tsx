@@ -17,7 +17,7 @@ export const fieldStory = defineStory({
   title: "Field",
   group: "Primitives",
   description:
-    "shadcn's Field parts with AlignUI's label and hint: a medium label, 4px to the control, a muted hint or a red error below.",
+    "shadcn's Field parts with our label and hint: a medium label, 4px to the control, a muted hint or a red error below.",
   args: {
     state: { control: "select", options: ["default", "invalid", "disabled"], default: "default" },
   },

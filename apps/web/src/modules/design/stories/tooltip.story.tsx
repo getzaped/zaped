@@ -26,7 +26,7 @@ export const tooltipStory = defineStory({
   title: "Tooltip",
   group: "Primitives",
   description:
-    "shadcn's Tooltip with AlignUI's dark bubble: it inverts with the theme and fits a Kbd for the shortcut. Hover the other toolbar buttons.",
+    "shadcn's Tooltip with our dark bubble: it inverts with the theme and fits a Kbd for the shortcut. Hover the other toolbar buttons.",
   args: {
     side: { control: "select", options: ["top", "bottom", "left", "right"], default: "top" },
     kbd: { control: "boolean", default: true },

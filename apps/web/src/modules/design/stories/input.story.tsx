@@ -12,7 +12,7 @@ export const inputStory = defineStory({
   title: "Input",
   group: "Primitives",
   description:
-    "shadcn's Input and InputGroup with AlignUI's field: white with a soft ring, grey on hover, a strong ring and halo on focus. Icons and key hints go in InputGroupAddon.",
+    "shadcn's Input and InputGroup with our field: white with a soft ring, grey on hover, a strong ring and halo on focus. Icons and key hints go in InputGroupAddon.",
   args: {
     state: { control: "select", options: ["default", "invalid", "disabled"], default: "default" },
     icon: { control: "select", options: ["none", "search"], default: "search" },

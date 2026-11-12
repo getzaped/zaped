@@ -7,7 +7,7 @@ export const textareaStory = defineStory({
   title: "Textarea",
   group: "Primitives",
   description:
-    "shadcn's Textarea with AlignUI's field states. It grows with its content and has no resize handle.",
+    "shadcn's Textarea with our field states. It grows with its content and has no resize handle.",
   args: {
     state: { control: "select", options: ["default", "invalid", "disabled"], default: "default" },
     placeholder: { control: "text", default: "Add description" },

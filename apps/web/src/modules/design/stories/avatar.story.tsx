@@ -59,7 +59,7 @@ export const avatarStory = defineStory({
   title: "Avatar",
   group: "Primitives",
   description:
-    "shadcn's Avatar with AlignUI's faces: initials on a soft colour, a status dot, and overlapping groups with a count.",
+    "shadcn's Avatar with our faces: initials on a soft colour, a status dot, and overlapping groups with a count.",
   args: {
     size: { control: "select", options: ["xs", "sm", "default", "lg"], default: "default" },
     color: { control: "select", options: colors, default: "sky" },

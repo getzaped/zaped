@@ -26,7 +26,7 @@ export const popoverStory = defineStory({
   title: "Popover",
   group: "Primitives",
   description:
-    "shadcn's Popover with AlignUI's surface: a white card, 16px radius, soft ring and shadow. Default padding is 20px; compact pops pass p-2.",
+    "shadcn's Popover with our surface: a white card, 16px radius, soft ring and shadow. Default padding is 20px; compact pops pass p-2.",
   args: {
     content: { control: "select", options: ["calendars", "text"], default: "calendars" },
     side: { control: "select", options: ["bottom", "top", "right", "left"], default: "bottom" },

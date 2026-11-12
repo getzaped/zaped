@@ -34,7 +34,7 @@ export const dropdownMenuStory = defineStory({
   title: "Dropdown menu",
   group: "Primitives",
   description:
-    "shadcn's DropdownMenu with AlignUI's dropdown: rounded card, 8px item radius, icons in muted grey, an uppercase group label, Kbd shortcuts and a destructive item.",
+    "shadcn's DropdownMenu with our dropdown: rounded card, 8px item radius, icons in muted grey, an uppercase group label, Kbd shortcuts and a destructive item.",
   args: {
     side: { control: "select", options: ["bottom", "top", "right", "left"], default: "bottom" },
     align: { control: "select", options: ["start", "center", "end"], default: "start" },

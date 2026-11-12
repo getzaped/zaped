@@ -14,7 +14,7 @@ export const radioGroupStory = defineStory({
   title: "Radio group",
   group: "Primitives",
   description:
-    "shadcn's RadioGroup with AlignUI's radio: a soft ring that becomes a brand ring around a white dot.",
+    "shadcn's RadioGroup with our radio: a soft ring that becomes a brand ring around a white dot.",
   args: {
     value: { control: "select", options: slots.map((s) => s.value), default: "today" },
     orientation: { control: "select", options: ["vertical", "horizontal"], default: "vertical" },

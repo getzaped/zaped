@@ -14,7 +14,7 @@ export const toggleGroupStory = defineStory({
   title: "Toggle group",
   group: "Primitives",
   description:
-    "shadcn's Toggle and ToggleGroup with AlignUI's button group: white bordered items, grey when selected. Joined by default; spacing separates them.",
+    "shadcn's Toggle and ToggleGroup with our button group: white bordered items, grey when selected. Joined by default; spacing separates them.",
   args: {
     size: { control: "select", options: ["sm", "default", "lg"], default: "lg" },
     spacing: { control: "select", options: ["0", "1", "2"], default: "0" },

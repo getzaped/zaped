@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { defineStory, type Args } from "../lib/story";
 
-type Status = keyof typeof toastIcons;
+type Status = Exclude<keyof typeof toastIcons, "close">;
 
 const undo = (a: Args) => a.action === "undo";
 

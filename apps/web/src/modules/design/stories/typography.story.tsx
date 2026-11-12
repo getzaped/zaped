@@ -23,7 +23,7 @@ export const typographyStory = defineStory({
   title: "Typography",
   group: "Foundations",
   description:
-    "Inter, with AlignUI's sizes, line heights and tracking on Tailwind's text-* names. Labels are font-medium, paragraphs regular.",
+    "Inter, with our sizes, line heights and tracking on Tailwind's text-* names. Labels are font-medium, paragraphs regular.",
   args: {
     sample: { control: "text", default: "Plan the week, then protect it" },
     muted: { control: "boolean", default: false },

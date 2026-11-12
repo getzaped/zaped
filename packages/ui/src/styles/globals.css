@@ -6,6 +6,10 @@
 @source "../**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant control-focus (&:has([data-slot=input-group-control]:focus));
+@custom-variant control-disabled (&:has([data-slot=input-group-control]:disabled));
+@custom-variant control-invalid (&:has([data-slot=input-group-control][aria-invalid=true]:enabled));
+@custom-variant control-filled (&:has([data-slot=input-group-control]:not(:placeholder-shown)));
 
 @theme {
   --color-gray-0: #ffffff;
@@ -182,6 +186,8 @@
   --color-brand-lighter: #476cff1a;
   --color-destructive-lighter: #fb37481a;
 
+  --color-ring: #a3a3a329;
+  --shadow-xs: 0 1px 2px 0 #0a0d1408;
   --shadow-md: 0 16px 32px -12px #0e121b1a;
   --shadow-toggle: 0 6px 10px 0 #0e121b0f, 0 2px 4px 0 #0e121b08;
   --shadow-control: 0 2px 2px 0 #1b1c1d1f;
@@ -211,14 +217,12 @@
   --destructive: var(--color-red-500);
   --border: var(--color-gray-200);
   --input: var(--color-gray-200);
-  --ring: #a3a3a329;
   --brand: var(--color-blue-500);
   --brand-foreground: var(--color-gray-0);
   --radius: 0.5rem;
   --subtle-foreground: var(--color-gray-400);
   --disabled-foreground: var(--color-gray-300);
   --input-hover: var(--color-gray-300);
-  --elevation-xs: 0 1px 2px 0 #0a0d1408;
   --surface: var(--color-gray-800);
   --gray-dark: var(--color-gray-800);
   --gray-base: var(--color-gray-500);
@@ -281,13 +285,11 @@
   --destructive: var(--color-red-600);
   --border: var(--color-gray-700);
   --input: var(--color-gray-700);
-  --ring: #a3a3a329;
   --brand: var(--color-blue-500);
   --brand-foreground: var(--color-gray-0);
   --subtle-foreground: var(--color-gray-500);
   --disabled-foreground: var(--color-gray-600);
   --input-hover: var(--color-gray-600);
-  --elevation-xs: 0 1px 2px 0 #0a0d1408;
   --surface: var(--color-gray-200);
   --gray-dark: var(--color-gray-300);
   --gray-base: var(--color-gray-500);
@@ -351,7 +353,6 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
@@ -398,8 +399,7 @@
   --color-teal-base: var(--teal-base);
   --color-teal-light: var(--teal-light);
   --color-teal-lighter: var(--teal-lighter);
-  --shadow-xs: var(--elevation-xs);
-  --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  --shadow-focus: 0 0 0 2px var(--background), 0 0 0 4px var(--color-ring);
   --shadow-focus-brand: 0 0 0 2px var(--background), 0 0 0 4px var(--color-brand-lighter);
   --shadow-focus-destructive:
     0 0 0 2px var(--background), 0 0 0 4px var(--color-destructive-lighter);

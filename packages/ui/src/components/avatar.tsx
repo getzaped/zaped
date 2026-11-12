@@ -2,17 +2,18 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
-type AvatarColor =
-  | "gray"
-  | "blue"
-  | "orange"
-  | "red"
-  | "green"
-  | "yellow"
-  | "purple"
-  | "sky"
-  | "pink"
-  | "teal";
+const tones = {
+  gray: "bg-input text-gray-950",
+  blue: "bg-blue-200 text-blue-950",
+  orange: "bg-orange-200 text-orange-950",
+  red: "bg-red-200 text-red-950",
+  green: "bg-green-200 text-green-950",
+  yellow: "bg-yellow-200 text-yellow-950",
+  purple: "bg-purple-200 text-purple-950",
+  sky: "bg-sky-200 text-sky-950",
+  pink: "bg-pink-200 text-pink-950",
+  teal: "bg-teal-200 text-teal-950",
+} as const;
 
 function Avatar({
   className,
@@ -21,15 +22,15 @@ function Avatar({
   ...props
 }: Omit<AvatarPrimitive.Root.Props, "color"> & {
   size?: "xs" | "sm" | "default" | "lg";
-  color?: AvatarColor;
+  color?: keyof typeof tones;
 }) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
-      data-color={color}
       className={cn(
         "group/avatar relative flex shrink-0 rounded-full select-none data-[size=xs]:size-5 data-[size=sm]:size-6 data-[size=default]:size-8 data-[size=lg]:size-10",
+        tones[color],
         className,
       )}
       {...props}
@@ -53,17 +54,7 @@ function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props)
       data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center rounded-full font-medium uppercase",
-        "group-data-[size=xs]/avatar:text-2xs group-data-[size=sm]/avatar:text-xs group-data-[size=default]/avatar:text-sm group-data-[size=lg]/avatar:text-base",
-        "group-data-[color=gray]/avatar:bg-gray-light group-data-[color=gray]/avatar:text-gray-dark",
-        "group-data-[color=blue]/avatar:bg-blue-light group-data-[color=blue]/avatar:text-blue-dark",
-        "group-data-[color=orange]/avatar:bg-orange-light group-data-[color=orange]/avatar:text-orange-dark",
-        "group-data-[color=red]/avatar:bg-red-light group-data-[color=red]/avatar:text-red-dark",
-        "group-data-[color=green]/avatar:bg-green-light group-data-[color=green]/avatar:text-green-dark",
-        "group-data-[color=yellow]/avatar:bg-yellow-light group-data-[color=yellow]/avatar:text-yellow-dark",
-        "group-data-[color=purple]/avatar:bg-purple-light group-data-[color=purple]/avatar:text-purple-dark",
-        "group-data-[color=sky]/avatar:bg-sky-light group-data-[color=sky]/avatar:text-sky-dark",
-        "group-data-[color=pink]/avatar:bg-pink-light group-data-[color=pink]/avatar:text-pink-dark",
-        "group-data-[color=teal]/avatar:bg-teal-light group-data-[color=teal]/avatar:text-teal-dark",
+        "group-data-[size=xs]/avatar:text-xs group-data-[size=sm]/avatar:text-xs group-data-[size=default]/avatar:text-sm group-data-[size=lg]/avatar:text-base",
         className,
       )}
       {...props}
@@ -93,7 +84,7 @@ function AvatarGroup({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-1.5 has-data-[size=xs]:-space-x-1 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+        "group/avatar-group flex -space-x-1.5 has-data-[size=xs]:-space-x-1 has-data-[size=sm]:-space-x-1 has-data-[size=lg]:-space-x-3 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
         className,
       )}
       {...props}
@@ -106,8 +97,8 @@ function AvatarGroupCount({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground ring-2 ring-background tabular-nums",
-        "group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-2xs group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=lg]/avatar-group:text-sm",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground ring-2 ring-background",
+        "group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-2xs group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=sm]/avatar-group:text-xs group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=lg]/avatar-group:text-base",
         "[&>svg]:size-4 group-has-data-[size=xs]/avatar-group:[&>svg]:size-3 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5",
         className,
       )}

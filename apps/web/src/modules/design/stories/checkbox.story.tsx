@@ -7,7 +7,7 @@ export const checkboxStory = defineStory({
   title: "Checkbox",
   group: "Primitives",
   description:
-    "shadcn's Checkbox with AlignUI's look: a soft ring around a white face, filling brand blue when checked.",
+    "shadcn's Checkbox with our look: a soft ring around a white face, filling brand blue when checked.",
   args: {
     state: {
       control: "select",

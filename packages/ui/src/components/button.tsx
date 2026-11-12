@@ -2,19 +2,16 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
-const kbdOnFill =
-  "[&_[data-slot=kbd]]:h-[18px] [&_[data-slot=kbd]]:px-1 [&_[data-slot=kbd]]:bg-transparent [&_[data-slot=kbd]]:text-current [&_[data-slot=kbd]]:opacity-64 [&_[data-slot=kbd]]:inset-ring-current";
-
 const buttonVariants = cva(
   [
-    "relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center text-sm font-medium whitespace-nowrap outline-none select-none",
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center text-sm font-medium whitespace-nowrap outline-none select-none",
     "inset-ring inset-ring-transparent transition duration-200 ease-out",
     "disabled:pointer-events-none disabled:bg-muted disabled:text-disabled-foreground disabled:shadow-none disabled:inset-ring-transparent",
-    "[&_svg]:pointer-events-none [&_svg]:relative [&_svg]:z-10 [&_svg]:-mx-1 [&_svg]:size-5 [&_svg]:shrink-0",
+    "[&_svg]:pointer-events-none [&_svg]:-mx-1 [&_svg]:size-5 [&_svg]:shrink-0",
   ],
   {
     variants: {
-      variant: { default: kbdOnFill, secondary: "", outline: "", ghost: "", link: "" },
+      variant: { default: "", secondary: "", outline: "", ghost: "", link: "" },
       color: { neutral: "", brand: "", destructive: "" },
       size: {
         xs: "h-7 gap-2.5 rounded-lg px-2",
@@ -112,7 +109,7 @@ const buttonVariants = cva(
       {
         variant: "link",
         className:
-          "h-auto! px-0! underline-offset-4 hover:underline focus-visible:underline disabled:bg-transparent",
+          "h-auto px-0 underline-offset-4 hover:underline focus-visible:underline disabled:bg-transparent",
       },
       {
         variant: "link",
@@ -126,6 +123,7 @@ const buttonVariants = cva(
         fancy: true,
         variant: "default",
         className: [
+          "isolate [&_svg]:relative [&_svg]:z-10",
           "before:pointer-events-none before:absolute before:inset-0 before:z-10 before:rounded-[inherit] before:bg-linear-to-b before:from-white/12 before:to-transparent before:p-px",
           "before:[mask-clip:content-box,border-box] before:[mask-composite:exclude] before:[mask-image:linear-gradient(#fff_0_0),linear-gradient(#fff_0_0)]",
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-linear-to-b after:from-white after:to-transparent after:opacity-16 after:transition after:duration-200 hover:after:opacity-24",
