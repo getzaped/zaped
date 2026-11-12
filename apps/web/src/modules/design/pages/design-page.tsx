@@ -1,6 +1,6 @@
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Button } from "@zaped/ui/components/button";
+import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import { cn } from "@zaped/ui/lib/utils";
 import { useState } from "react";
 
@@ -101,24 +101,18 @@ function StoryView({
             <h1 className="mt-1 text-2xl font-medium">{story.title}</h1>
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">{story.description}</p>
           </div>
-          <div className="flex gap-1 rounded-lg bg-muted p-1">
-            <Button
-              size="xs"
-              variant={theme === "light" ? "outline" : "ghost"}
-              onClick={() => onTheme("light")}
-            >
-              <RiSunLine />
-              Light
-            </Button>
-            <Button
-              size="xs"
-              variant={theme === "dark" ? "outline" : "ghost"}
-              onClick={() => onTheme("dark")}
-            >
-              <RiMoonLine />
-              Dark
-            </Button>
-          </div>
+          <Tabs value={theme} onValueChange={(t) => onTheme(t as "light" | "dark")}>
+            <TabsList>
+              <TabsTrigger value="light">
+                <RiSunLine />
+                Light
+              </TabsTrigger>
+              <TabsTrigger value="dark">
+                <RiMoonLine />
+                Dark
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </header>
 
         <Canvas theme={theme} className="flex min-h-56 items-center justify-center p-10">
