@@ -3,6 +3,8 @@ import {
   AvatarBadge,
   AvatarFallback,
   AvatarGroup,
+  AvatarGroupCompact,
+  AvatarGroupCompactCount,
   AvatarGroupCount,
   AvatarImage,
 } from "@zaped/ui/components/avatar";
@@ -10,6 +12,7 @@ import {
 import { defineStory, type Args } from "../lib/story";
 
 type AvatarProps = Parameters<typeof Avatar>[0];
+type BadgeProps = Parameters<typeof AvatarBadge>[0];
 
 const colors = [
   "gray",
@@ -24,12 +27,7 @@ const colors = [
   "teal",
 ] as const;
 
-const statusClass = {
-  online: "",
-  busy: "bg-red-base",
-  away: "bg-yellow-base",
-  offline: "bg-gray-base",
-} as const;
+const sizes = ["xs", "sm", "default", "lg", "xl", "2xl", "3xl", "4xl", "5xl"] as const;
 
 const photo =
   "data:image/svg+xml;utf8," +
@@ -38,18 +36,26 @@ const photo =
   );
 
 const people = [
-  { initials: "PS", color: "sky" },
+  { initials: "AM", color: "sky" },
   { initials: "SL", color: "orange" },
   { initials: "JK", color: "green" },
 ] as const;
 
 function Face({ a }: { a: Args }) {
-  const status = String(a.status) as keyof typeof statusClass | "none";
   return (
     <Avatar size={a.size as AvatarProps["size"]} color={a.color as AvatarProps["color"]}>
-      {a.image && <AvatarImage src={photo} alt="" />}
-      <AvatarFallback>{a.initials}</AvatarFallback>
-      {status !== "none" && <AvatarBadge className={statusClass[status]} />}
+      {a.content === "image" && <AvatarImage src={photo} alt="" />}
+      {a.content === "initials" || a.content === "image" ? (
+        <AvatarFallback>{a.initials}</AvatarFallback>
+      ) : (
+        <AvatarFallback placeholder={a.content === "company" ? "company" : "user"} />
+      )}
+      {a.status !== "none" && (
+        <AvatarBadge
+          status={a.status as BadgeProps["status"]}
+          position={a.position as BadgeProps["position"]}
+        />
+      )}
     </Avatar>
   );
 }
@@ -59,53 +65,85 @@ export const avatarStory = defineStory({
   title: "Avatar",
   group: "Primitives",
   description:
-    "shadcn's Avatar with our faces: initials on a soft colour, a status dot, and overlapping groups with a count.",
+    "Initials, a photo or an empty placeholder on a soft colour, with an optional status. Groups overlap with a count; the compact group sits in a pill.",
   args: {
-    size: { control: "select", options: ["xs", "sm", "default", "lg"], default: "default" },
+    size: { control: "select", options: sizes, default: "default" },
     color: { control: "select", options: colors, default: "sky" },
-    initials: { control: "text", default: "PS" },
-    image: { control: "boolean", default: false },
+    content: {
+      control: "select",
+      options: ["initials", "image", "user", "company"],
+      default: "initials",
+    },
+    initials: { control: "text", default: "AM" },
     status: {
       control: "select",
       options: ["none", "online", "busy", "away", "offline"],
       default: "none",
     },
-    group: { control: "boolean", default: false },
+    position: { control: "select", options: ["bottom", "top"], default: "bottom" },
+    layout: { control: "select", options: ["single", "group", "compact"], default: "single" },
+    stroke: { control: "boolean", default: false },
   },
-  render: (a) =>
-    a.group ? (
-      <AvatarGroup>
-        {people.map((p) => (
-          <Avatar key={p.initials} size={a.size as AvatarProps["size"]} color={p.color}>
-            <AvatarFallback>{p.initials}</AvatarFallback>
-          </Avatar>
-        ))}
-        <AvatarGroupCount>+2</AvatarGroupCount>
-      </AvatarGroup>
-    ) : (
-      <Face a={a} />
-    ),
+  render: (a) => {
+    if (a.layout === "group")
+      return (
+        <AvatarGroup size={a.size as AvatarProps["size"]}>
+          {people.map((p) => (
+            <Avatar key={p.initials} color={p.color}>
+              <AvatarFallback>{p.initials}</AvatarFallback>
+            </Avatar>
+          ))}
+          <AvatarGroupCount>+2</AvatarGroupCount>
+        </AvatarGroup>
+      );
+    if (a.layout === "compact")
+      return (
+        <AvatarGroupCompact
+          size={(["sm", "default", "lg"].includes(String(a.size)) ? a.size : "default") as "sm"}
+          variant={a.stroke ? "stroke" : "default"}
+        >
+          {people.map((p) => (
+            <Avatar key={p.initials} color={p.color}>
+              <AvatarFallback>{p.initials}</AvatarFallback>
+            </Avatar>
+          ))}
+          <AvatarGroupCompactCount>+9</AvatarGroupCompactCount>
+        </AvatarGroupCompact>
+      );
+    return <Face a={a} />;
+  },
   code: (a) => {
-    if (a.group)
+    const size = a.size !== "default" ? ` size="${a.size}"` : "";
+    const faces = people.map(
+      (p) =>
+        `  <Avatar color="${p.color}">\n    <AvatarFallback>${p.initials}</AvatarFallback>\n  </Avatar>`,
+    );
+    if (a.layout === "group")
       return [
-        "<AvatarGroup>",
-        ...people.map(
-          (p) =>
-            `  <Avatar${a.size !== "default" ? ` size="${a.size}"` : ""} color="${p.color}">\n    <AvatarFallback>${p.initials}</AvatarFallback>\n  </Avatar>`,
-        ),
+        `<AvatarGroup${size}>`,
+        ...faces,
         "  <AvatarGroupCount>+2</AvatarGroupCount>",
         "</AvatarGroup>",
       ].join("\n");
-    const attrs = [a.size !== "default" && `size="${a.size}"`, `color="${a.color}"`]
-      .filter(Boolean)
-      .join(" ");
-    const children = [
-      a.image && '  <AvatarImage src="…" alt="" />',
-      `  <AvatarFallback>${a.initials}</AvatarFallback>`,
-      a.status !== "none" &&
-        `  <AvatarBadge${statusClass[a.status as keyof typeof statusClass] ? ` className="${statusClass[a.status as keyof typeof statusClass]}"` : ""} />`,
+    if (a.layout === "compact")
+      return [
+        `<AvatarGroupCompact${size}${a.stroke ? ' variant="stroke"' : ""}>`,
+        ...faces,
+        "  <AvatarGroupCompactCount>+9</AvatarGroupCompactCount>",
+        "</AvatarGroupCompact>",
+      ].join("\n");
+    const badge = [
+      a.status !== "online" && `status="${a.status}"`,
+      a.position !== "bottom" && `position="${a.position}"`,
     ].filter(Boolean);
-    return `<Avatar ${attrs}>\n${children.join("\n")}\n</Avatar>`;
+    const children = [
+      a.content === "image" && '  <AvatarImage src="…" alt="" />',
+      a.content === "initials" || a.content === "image"
+        ? `  <AvatarFallback>${a.initials}</AvatarFallback>`
+        : `  <AvatarFallback${a.content === "company" ? ' placeholder="company"' : ""} />`,
+      a.status !== "none" && `  <AvatarBadge${badge.length ? " " + badge.join(" ") : ""} />`,
+    ].filter(Boolean);
+    return `<Avatar${size} color="${a.color}">\n${children.join("\n")}\n</Avatar>`;
   },
-  matrix: { rows: "color", cols: "size" },
+  matrix: { rows: "status", cols: "size" },
 });
