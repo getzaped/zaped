@@ -30,6 +30,7 @@ import { taskRowStory } from "./task-row.story";
 import { eventBlockStory, timeGridStory } from "./time-grid.story";
 import { textareaStory } from "./textarea.story";
 import { toggleGroupStory } from "./toggle-group.story";
+import { toolbarStory } from "./toolbar.story";
 import { tooltipStory } from "./tooltip.story";
 import { typographyStory } from "./typography.story";
 
@@ -74,4 +75,5 @@ export const stories = [
   eventBlockStory,
   eventCardStory,
   eventComposerStory,
+  toolbarStory,
 ];
