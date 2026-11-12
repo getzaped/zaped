@@ -1,3 +1,4 @@
+import { aiCardStory, askSheetStory, composerStory } from "./ai.story";
 import { avatarStory } from "./avatar.story";
 import { badgeStory } from "./badge.story";
 import { buttonGroupStory } from "./button-group.story";
@@ -79,4 +80,7 @@ export const stories = [
   toolbarStory,
   calendarSwitcherStory,
   listTabsStory,
+  composerStory,
+  aiCardStory,
+  askSheetStory,
 ];
