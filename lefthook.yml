@@ -10,3 +10,8 @@ pre-commit:
     - name: oxfmt
       run: pnpm oxfmt --write {staged_files}
       stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm commitlint --edit {1}
