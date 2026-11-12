@@ -1,8 +1,7 @@
-import type { Context as ApiContext } from "@zaped/api/context";
+import type { Context as ApiContext } from "@zaped/api";
 import type { Context as HonoContext } from "hono";
 
-import { db } from "./services";
-import { auth } from "./services";
+import { auth } from "./container";
 
 export type CreateContextOptions = {
   context: HonoContext;
@@ -13,7 +12,6 @@ export async function createContext({ context }: CreateContextOptions): Promise<
     headers: context.req.raw.headers,
   });
   return {
-    db,
     session,
   };
 }

@@ -1,20 +1,6 @@
-import { ORPCError, os } from "@orpc/server";
+export { Repository } from "./repositories/repository";
+export { Service } from "./services/service";
+export { createRouter, type AppRouter, type AppRouterClient } from "./routes/routes";
 
-import type { Context } from "./context";
-
-export const o = os.$context<Context>();
-
-export const publicProcedure = o;
-
-const requireAuth = o.middleware(async ({ context, next }) => {
-  if (!context.session?.user) {
-    throw new ORPCError("UNAUTHORIZED");
-  }
-  return next({
-    context: {
-      session: context.session,
-    },
-  });
-});
-
-export const protectedProcedure = publicProcedure.use(requireAuth);
+export { o, publicProcedure, protectedProcedure } from "./app/procedures";
+export type { Context } from "./app/context";
