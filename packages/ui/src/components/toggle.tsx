@@ -8,6 +8,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-background inset-ring inset-ring-border disabled:bg-muted",
+        tile: "",
       },
       size: {
         sm: "h-6 gap-3 rounded-md px-3 text-xs [&_svg:not([class*='size-'])]:size-4",
@@ -15,6 +16,13 @@ const toggleVariants = cva(
         lg: "h-9 gap-4 rounded-lg px-4 text-sm [&_svg:not([class*='size-'])]:size-5",
       },
     },
+    compoundVariants: [
+      {
+        variant: "tile",
+        className:
+          "h-auto w-21 flex-col gap-1 rounded-10 bg-transparent px-1 pt-2 pb-1.5 text-xs inset-ring inset-ring-transparent focus:bg-transparent focus-visible:bg-muted hover:bg-muted data-pressed:bg-muted data-pressed:inset-ring-border [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-5",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
