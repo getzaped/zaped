@@ -36,7 +36,7 @@ export const badgeStory = defineStory({
     variant: {
       control: "select",
       options: ["default", "secondary", "outline"],
-      default: "secondary",
+      default: "default",
     },
     color: { control: "select", options: colors, default: "gray" },
     size: { control: "select", options: ["sm", "default"], default: "default" },
@@ -56,7 +56,7 @@ export const badgeStory = defineStory({
   code: (a) => {
     const p = props(a);
     const attrs = [
-      p.variant !== "secondary" && `variant="${p.variant}"`,
+      p.variant !== "default" && `variant="${p.variant}"`,
       p.color !== "gray" && `color="${p.color}"`,
       p.size !== "sm" && `size="${p.size}"`,
       p.square && "square",

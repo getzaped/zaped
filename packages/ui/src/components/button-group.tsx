@@ -6,14 +6,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 [&>input]:flex-1 [&>[data-variant=outline]]:shadow-none! [&>[data-variant=outline]]:hover:text-muted-foreground! [&>[data-variant=outline]]:hover:inset-ring-border! [&>[data-variant=outline]]:focus-visible:bg-muted",
+  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 [&>input]:flex-1",
   {
     variants: {
       orientation: {
         horizontal:
-          "[&>[data-slot]:not(:last-child)]:rounded-r-none [&>[data-slot]~[data-slot]]:-ml-[1.5px] [&>[data-slot]~[data-slot]]:rounded-l-none",
+          "[&>[data-slot]:not(:last-child)]:rounded-r-none [&>[data-slot]~[data-slot]]:-ml-px [&>[data-slot]~[data-slot]]:rounded-l-none",
         vertical:
-          "flex-col [&>[data-slot]:not(:last-child)]:rounded-b-none [&>[data-slot]~[data-slot]]:-mt-[1.5px] [&>[data-slot]~[data-slot]]:rounded-t-none",
+          "flex-col [&>[data-slot]:not(:last-child)]:rounded-b-none [&>[data-slot]~[data-slot]]:-mt-px [&>[data-slot]~[data-slot]]:rounded-t-none",
       },
     },
     defaultVariants: {

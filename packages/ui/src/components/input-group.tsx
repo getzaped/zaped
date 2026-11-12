@@ -1,6 +1,5 @@
+import { Input as InputPrimitive } from "@base-ui/react/input";
 import { Button } from "@zaped/ui/components/button";
-import { Input } from "@zaped/ui/components/input";
-import { Textarea } from "@zaped/ui/components/textarea";
 import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
@@ -12,10 +11,10 @@ function InputGroup({ className, ...props }: ComponentProps<"div">) {
       role="group"
       className={cn(
         "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-lg bg-background text-sm shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
-        "hover:not-focus-within:bg-muted hover:not-focus-within:shadow-none not-has-aria-invalid:hover:not-focus-within:inset-ring-transparent",
-        "not-has-aria-invalid:focus-within:shadow-focus not-has-aria-invalid:focus-within:inset-ring-foreground",
-        "has-aria-invalid:inset-ring-destructive has-aria-invalid:focus-within:shadow-focus-destructive",
-        "has-disabled:pointer-events-none has-disabled:bg-muted has-disabled:shadow-none has-disabled:inset-ring-transparent",
+        "hover:not-control-focus:bg-muted hover:not-control-focus:shadow-none not-control-invalid:hover:not-control-focus:inset-ring-transparent",
+        "not-control-invalid:control-focus:shadow-focus not-control-invalid:control-focus:inset-ring-foreground",
+        "control-invalid:inset-ring-destructive control-invalid:control-focus:shadow-focus-destructive",
+        "control-disabled:pointer-events-none control-disabled:bg-muted control-disabled:shadow-none control-disabled:inset-ring-transparent",
         "has-[>textarea]:h-auto has-[>textarea]:rounded-xl has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:[&>input]:pt-2.5 has-[>[data-align=block-start]]:[&>input]:pb-2.5 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
         className,
@@ -26,7 +25,7 @@ function InputGroup({ className, ...props }: ComponentProps<"div">) {
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 text-sm text-subtle-foreground transition-colors select-none group-focus-within/input-group:text-muted-foreground group-has-[input:not(:placeholder-shown)]/input-group:text-muted-foreground group-has-disabled/input-group:text-disabled-foreground [&>svg:not([class*='size-'])]:size-5",
+  "flex h-auto cursor-text items-center justify-center gap-2 text-sm text-subtle-foreground transition duration-200 ease-out select-none group-control-focus/input-group:text-muted-foreground group-control-filled/input-group:text-muted-foreground group-hover/input-group:text-muted-foreground group-control-disabled/input-group:[&>svg]:text-disabled-foreground [&>svg:not([class*='size-'])]:size-5",
   {
     variants: {
       align: {
@@ -57,7 +56,9 @@ function InputGroupAddon({
         if ((e.target as HTMLElement).closest("button")) {
           return;
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
+        e.currentTarget.parentElement
+          ?.querySelector<HTMLElement>("[data-slot=input-group-control]")
+          ?.focus();
       }}
       {...props}
     />
@@ -102,8 +103,9 @@ function InputGroupButton({
 function InputGroupText({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
+      data-slot="input-group-text"
       className={cn(
-        "flex items-center gap-2 text-sm text-subtle-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5",
+        "flex items-center gap-2 text-sm text-subtle-foreground transition duration-200 ease-out group-control-focus/input-group:text-muted-foreground group-control-filled/input-group:text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}
@@ -111,20 +113,28 @@ function InputGroupText({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
-const bare =
-  "flex-1 rounded-none bg-transparent! shadow-none! inset-ring-0! focus:shadow-none! disabled:bg-transparent!";
+const control =
+  "min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtle-foreground placeholder:transition placeholder:duration-200 placeholder:ease-out group-hover/input-group:placeholder:text-muted-foreground focus:placeholder:text-muted-foreground disabled:text-disabled-foreground disabled:placeholder:text-disabled-foreground";
 
 function InputGroupInput({ className, ...props }: ComponentProps<"input">) {
   return (
-    <Input data-slot="input-group-control" className={cn(bare, "h-full", className)} {...props} />
+    <InputPrimitive
+      data-slot="input-group-control"
+      className={cn(control, "h-full px-2.5", className)}
+      {...props}
+    />
   );
 }
 
 function InputGroupTextarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <Textarea
+    <textarea
       data-slot="input-group-control"
-      className={cn(bare, "py-2.5", className)}
+      className={cn(
+        control,
+        "field-sizing-content min-h-28 w-full resize-none px-3 py-2.5",
+        className,
+      )}
       {...props}
     />
   );

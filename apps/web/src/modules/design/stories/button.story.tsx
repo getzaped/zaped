@@ -25,7 +25,7 @@ export const buttonStory = defineStory({
   title: "Button",
   group: "Primitives",
   description:
-    "Button and FancyButton under shadcn's names. variant is the style (default = filled, secondary = lighter, outline = stroke), color is neutral, brand or destructive. fancy works on default and on neutral outline; use it at most once per view.",
+    "shadcn's Button. variant is the style (default = filled, secondary = lighter, outline = stroke), color is neutral, brand or destructive. fancy works on default and on neutral outline; use it at most once per view.",
   args: {
     variant: { control: "select", options: variants, default: "default" },
     color: { control: "select", options: colors, default: "neutral" },

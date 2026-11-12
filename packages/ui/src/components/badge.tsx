@@ -61,7 +61,7 @@ type BadgeColor = keyof typeof tones;
 type BadgeVariant = keyof (typeof tones)[BadgeColor];
 
 const badgeVariants = cva(
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-full font-medium whitespace-nowrap tabular-nums outline-none transition duration-200 ease-out focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:-mx-1 [&>svg]:shrink-0",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap outline-none transition duration-200 ease-out focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:-mx-1 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -69,66 +69,51 @@ const badgeVariants = cva(
         secondary: "",
         outline: "inset-ring inset-ring-current",
       },
-      color: {
-        gray: "",
-        blue: "",
-        orange: "",
-        red: "",
-        green: "",
-        yellow: "",
-        purple: "",
-        sky: "",
-        pink: "",
-        teal: "",
-      },
       size: {
-        sm: "h-4 gap-1.5 px-2 text-2xs uppercase has-data-[slot=badge-dot]:gap-2 [&>svg]:size-3",
-        default: "h-5 gap-1.5 px-2 text-xs [&>svg]:size-4",
+        sm: "h-4 gap-1.5 px-2 text-2xs uppercase has-data-[slot=badge-dot]:gap-2 [&>svg]:size-3 [&>[data-slot=badge-dot]]:-mx-2",
+        default: "h-5 gap-1.5 px-2 text-xs [&>svg]:size-4 [&>[data-slot=badge-dot]]:-mx-1.5",
       },
       square: { true: "", false: "" },
-      disabled: {
-        true: "pointer-events-none bg-transparent text-disabled-foreground inset-ring inset-ring-border",
-        false: "",
-      },
     },
     compoundVariants: [
-      ...(Object.entries(tones) as [BadgeColor, Record<BadgeVariant, string>][]).flatMap(
-        ([color, byVariant]) =>
-          (Object.entries(byVariant) as [BadgeVariant, string][]).map(([variant, className]) => ({
-            color,
-            variant,
-            disabled: false,
-            className,
-          })),
-      ),
       { square: true, size: "sm", className: "min-w-4 px-1" },
       { square: true, size: "default", className: "min-w-5 px-1" },
     ],
     defaultVariants: {
-      variant: "secondary",
-      color: "gray",
+      variant: "default",
       size: "sm",
       square: false,
-      disabled: false,
     },
   },
 );
 
+type BadgeProps = Omit<useRender.ComponentProps<"span">, "color"> &
+  VariantProps<typeof badgeVariants> & {
+    color?: BadgeColor;
+    disabled?: boolean;
+  };
+
 function Badge({
   className,
-  variant = "secondary",
+  variant = "default",
   color = "gray",
   size = "sm",
   square = false,
   disabled = false,
   render,
   ...props
-}: Omit<useRender.ComponentProps<"span">, "color"> & VariantProps<typeof badgeVariants>) {
+}: BadgeProps) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
-        className: cn(badgeVariants({ variant, color, size, square, disabled }), className),
+        className: cn(
+          badgeVariants({ variant, size, square }),
+          disabled
+            ? "pointer-events-none bg-transparent text-disabled-foreground inset-ring inset-ring-border"
+            : tones[color][variant as BadgeVariant],
+          className,
+        ),
         "aria-disabled": disabled || undefined,
       },
       props,
@@ -146,7 +131,10 @@ function BadgeDot({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="badge-dot"
       aria-hidden="true"
-      className={cn("size-1 shrink-0 rounded-full bg-current", className)}
+      className={cn(
+        "flex size-4 shrink-0 items-center justify-center before:size-1 before:rounded-full before:bg-current",
+        className,
+      )}
       {...props}
     />
   );

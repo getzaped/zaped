@@ -17,22 +17,22 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
     <RadioPrimitive.Root
       data-slot="radio-group-item"
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 cursor-pointer items-center justify-center rounded-full bg-input outline-none transition duration-200 ease-out",
-        "before:pointer-events-none before:absolute before:inset-[1.5px] before:rounded-full before:bg-background before:shadow-control before:transition-opacity before:duration-200",
-        "after:absolute after:-inset-x-3 after:-inset-y-2",
-        "hover:bg-input-hover focus-visible:bg-brand",
-        "data-checked:bg-brand data-checked:before:opacity-0 data-checked:hover:bg-brand-darker",
-        "data-disabled:pointer-events-none data-disabled:bg-input data-disabled:before:hidden data-checked:data-disabled:bg-input",
+        "group/radio-group-item peer relative flex size-5 shrink-0 cursor-pointer items-center justify-center outline-none",
+        "before:pointer-events-none before:absolute before:inset-0.5 before:rounded-full before:bg-input before:transition before:duration-200 before:ease-out",
+        "after:pointer-events-none after:absolute after:inset-[3.5px] after:rounded-full after:bg-background after:shadow-control",
+        "hover:before:bg-input-hover focus:before:bg-brand data-checked:before:bg-background",
+        "data-disabled:pointer-events-none data-disabled:before:bg-input data-disabled:after:hidden data-checked:data-disabled:before:bg-background",
         className,
       )}
       {...props}
     >
       <RadioPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="relative flex size-4 items-center justify-center"
-      >
-        <span className="size-2 rounded-full bg-white" />
-      </RadioPrimitive.Indicator>
+        className={cn(
+          "pointer-events-none absolute inset-0.5 z-10 rounded-full border-4 border-brand transition duration-200 ease-out",
+          "group-hover/radio-group-item:border-brand-darker group-focus/radio-group-item:border-brand-dark group-data-disabled/radio-group-item:border-input",
+        )}
+      />
     </RadioPrimitive.Root>
   );
 }

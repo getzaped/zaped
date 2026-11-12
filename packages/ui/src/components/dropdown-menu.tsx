@@ -4,7 +4,7 @@ import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 const item =
-  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm text-foreground outline-hidden select-none transition-colors duration-150 focus:bg-muted data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 [&_svg]:text-muted-foreground data-disabled:[&_svg]:text-disabled-foreground";
+  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm text-foreground outline-hidden select-none transition duration-200 ease-out focus:bg-muted data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-disabled:[&>svg]:text-disabled-foreground";
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -19,10 +19,10 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 }
 
 function DropdownMenuContent({
-  align = "start",
+  align = "center",
   alignOffset = 0,
   side = "bottom",
-  sideOffset = 6,
+  sideOffset = 8,
   className,
   ...props
 }: MenuPrimitive.Popup.Props &
@@ -39,7 +39,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 flex max-h-(--available-height) w-(--anchor-width) min-w-56 origin-(--transform-origin) flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-2 text-popover-foreground shadow-md inset-ring inset-ring-border duration-150 outline-none",
+            "z-50 flex max-h-(--available-height) w-75 origin-(--transform-origin) flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-2xl bg-popover p-2 text-popover-foreground shadow-md inset-ring inset-ring-border duration-150 outline-none",
             "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
             className,
@@ -51,8 +51,14 @@ function DropdownMenuContent({
   );
 }
 
-function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
-  return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
+function DropdownMenuGroup({ className, ...props }: MenuPrimitive.Group.Props) {
+  return (
+    <MenuPrimitive.Group
+      data-slot="dropdown-menu-group"
+      className={cn("flex flex-col gap-1", className)}
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuLabel({
@@ -65,7 +71,7 @@ function DropdownMenuLabel({
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
-      data-inset={inset}
+      data-inset={inset || undefined}
       className={cn(
         "px-2 py-1 text-xs font-medium tracking-subheading text-subtle-foreground data-inset:pl-9",
         className,
@@ -87,11 +93,11 @@ function DropdownMenuItem({
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      data-inset={inset}
+      data-inset={inset || undefined}
       data-variant={variant}
       className={cn(
         item,
-        "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive-lighter data-[variant=destructive]:[&_svg]:text-destructive",
+        "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive-lighter data-[variant=destructive]:[&>svg]:text-destructive",
         className,
       )}
       {...props}
@@ -114,7 +120,7 @@ function DropdownMenuSubTrigger({
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
-      data-inset={inset}
+      data-inset={inset || undefined}
       className={cn(item, "data-popup-open:bg-muted data-open:bg-muted", className)}
       {...props}
     >
@@ -126,16 +132,16 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   align = "start",
-  alignOffset = -8,
+  alignOffset = 0,
   side = "right",
-  sideOffset = 4,
+  sideOffset = 0,
   className,
   ...props
 }: ComponentProps<typeof DropdownMenuContent>) {
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("w-auto min-w-44", className)}
+      className={cn("w-max", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}
@@ -157,7 +163,7 @@ function DropdownMenuCheckboxItem({
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
-      data-inset={inset}
+      data-inset={inset || undefined}
       className={cn(item, "pr-9", className)}
       checked={checked}
       {...props}
@@ -167,7 +173,7 @@ function DropdownMenuCheckboxItem({
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator>
-          <RiCheckLine className="text-brand!" />
+          <RiCheckLine className="size-5 text-brand" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
@@ -190,7 +196,7 @@ function DropdownMenuRadioItem({
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
-      data-inset={inset}
+      data-inset={inset || undefined}
       className={cn(item, "pr-9", className)}
       {...props}
     >
@@ -211,7 +217,7 @@ function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn("-mx-2 my-1 h-px bg-border", className)}
+      className={cn("h-px bg-border", className)}
       {...props}
     />
   );

@@ -15,10 +15,15 @@ function PopoverContent({
   align = "center",
   alignOffset = 0,
   side = "bottom",
-  sideOffset = 6,
+  sideOffset = 12,
+  collisionPadding = 12,
+  arrowPadding = 12,
   ...props
 }: PopoverPrimitive.Popup.Props &
-  Pick<PopoverPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+  Pick<
+    PopoverPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding" | "arrowPadding"
+  >) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -26,12 +31,14 @@ function PopoverContent({
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        arrowPadding={arrowPadding}
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-50 flex w-max max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-md inset-ring inset-ring-border outline-hidden duration-150",
+            "z-50 w-max max-w-(--available-width) origin-(--transform-origin) rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-md inset-ring inset-ring-border outline-hidden duration-150",
             "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className,
