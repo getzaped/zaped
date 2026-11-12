@@ -1,5 +1,6 @@
 import { avatarStory } from "./avatar.story";
 import { badgeStory } from "./badge.story";
+import { buttonGroupStory } from "./button-group.story";
 import { buttonStory } from "./button.story";
 import { checkboxStory } from "./checkbox.story";
 import { dropdownMenuStory } from "./dropdown-menu.story";
@@ -15,6 +16,7 @@ import { spinnerStory } from "./spinner.story";
 import { switchStory } from "./switch.story";
 import { tabsStory } from "./tabs.story";
 import { textareaStory } from "./textarea.story";
+import { toggleGroupStory } from "./toggle-group.story";
 import { tooltipStory } from "./tooltip.story";
 import { typographyStory } from "./typography.story";
 
@@ -38,4 +40,6 @@ export const stories = [
   sonnerStory,
   spinnerStory,
   skeletonStory,
+  toggleGroupStory,
+  buttonGroupStory,
 ];
