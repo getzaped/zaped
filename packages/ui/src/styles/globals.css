@@ -223,6 +223,8 @@
   --disabled-foreground: var(--color-gray-300);
   --input-hover: var(--color-gray-300);
   --surface: var(--color-gray-800);
+  --overlay: #3333333d;
+  --sheet-shadow: 0 -8px 32px #0e121b1f;
   --gray-dark: var(--color-gray-800);
   --gray-base: var(--color-gray-500);
   --gray-light: var(--color-gray-200);
@@ -290,6 +292,8 @@
   --disabled-foreground: var(--color-gray-600);
   --input-hover: var(--color-gray-600);
   --surface: var(--color-gray-200);
+  --overlay: #3333338f;
+  --sheet-shadow: 0 0 0 1px var(--border);
   --gray-dark: var(--color-gray-300);
   --gray-base: var(--color-gray-500);
   --gray-light: var(--color-gray-alpha-24);
@@ -358,6 +362,7 @@
   --color-disabled-foreground: var(--disabled-foreground);
   --color-input-hover: var(--input-hover);
   --color-surface: var(--surface);
+  --color-overlay: var(--overlay);
   --color-gray-dark: var(--gray-dark);
   --color-gray-base: var(--gray-base);
   --color-gray-light: var(--gray-light);
@@ -404,6 +409,7 @@
     0 0 0 2px var(--background), 0 0 0 4px var(--color-destructive-lighter);
   --shadow-fancy-basic: 0 1px 3px 0 #0e121b1f, 0 0 0 1px var(--border);
   --shadow-fancy-destructive: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--destructive);
+  --shadow-sheet: var(--sheet-shadow);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
