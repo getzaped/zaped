@@ -123,7 +123,7 @@ function FieldDescription({ className, ...props }: ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "flex items-center gap-1 text-left text-xs font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-subtle-foreground group-data-[disabled=true]/field:text-disabled-foreground [[data-variant=legend]+&]:-mt-1.5",
+        "flex items-center gap-1 text-left text-xs font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-subtle-foreground group-data-[disabled=true]/field:text-disabled-foreground group-data-[disabled=true]/field:[&>svg]:text-disabled-foreground [[data-variant=legend]+&]:-mt-1.5",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground",
         className,
       )}

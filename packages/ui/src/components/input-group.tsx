@@ -126,13 +126,18 @@ function InputGroupInput({ className, ...props }: ComponentProps<"input">) {
   );
 }
 
-function InputGroupTextarea({ className, ...props }: ComponentProps<"textarea">) {
+function InputGroupTextarea({
+  className,
+  resizable = false,
+  ...props
+}: ComponentProps<"textarea"> & { resizable?: boolean }) {
   return (
     <textarea
       data-slot="input-group-control"
       className={cn(
         control,
-        "field-sizing-content min-h-28 w-full resize-none px-3 py-2.5",
+        "field-sizing-content min-h-28 w-full px-3 py-2.5",
+        resizable ? "resize-handle" : "resize-none",
         className,
       )}
       {...props}

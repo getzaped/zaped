@@ -412,6 +412,14 @@
   --radius-2xl: calc(var(--radius) + 8px);
 }
 
+@utility resize-handle {
+  resize: vertical;
+  &::-webkit-resizer {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none'%3E%3Cpath d='M9.11111 2L2 9.11111M10 6.44444L6.44444 10' stroke='%23a3a3a3'/%3E%3C/svg%3E")
+      no-repeat center;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
