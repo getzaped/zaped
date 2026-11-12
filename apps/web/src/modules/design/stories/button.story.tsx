@@ -1,5 +1,6 @@
 import { RiAddLine } from "@remixicon/react";
 import { Button, type ButtonProps } from "@zaped/ui/components/button";
+import { Kbd } from "@zaped/ui/components/kbd";
 
 import { defineStory, type Args } from "../lib/story";
 
@@ -39,7 +40,7 @@ export const buttonStory = defineStory({
     <Button {...props(a)} aria-label={a.icon === "only" ? String(a.label) : undefined}>
       {a.icon !== "none" && <RiAddLine />}
       {a.icon !== "only" && a.label}
-      {a.icon !== "only" && a.kbd && <kbd>N</kbd>}
+      {a.icon !== "only" && a.kbd && <Kbd>N</Kbd>}
     </Button>
   ),
   code: (a) => {
@@ -55,7 +56,7 @@ export const buttonStory = defineStory({
     const children = [
       a.icon !== "none" && "<RiAddLine />",
       a.icon !== "only" && a.label,
-      a.icon !== "only" && a.kbd && "<kbd>N</kbd>",
+      a.icon !== "only" && a.kbd && "<Kbd>N</Kbd>",
     ].filter(Boolean);
     return `<Button${attrs.length ? " " + attrs.join(" ") : ""}>\n${children.map((c) => `  ${c}`).join("\n")}\n</Button>`;
   },

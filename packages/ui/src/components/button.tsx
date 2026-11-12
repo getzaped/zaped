@@ -2,10 +2,8 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
-const kbd =
-  "[&_kbd]:inline-flex [&_kbd]:h-5 [&_kbd]:items-center [&_kbd]:rounded [&_kbd]:px-1.5 [&_kbd]:font-sans [&_kbd]:text-xs [&_kbd]:font-medium [&_kbd]:bg-background [&_kbd]:text-muted-foreground [&_kbd]:inset-ring [&_kbd]:inset-ring-border";
 const kbdOnFill =
-  "[&_kbd]:h-[18px] [&_kbd]:px-1 [&_kbd]:bg-transparent [&_kbd]:text-current [&_kbd]:opacity-64 [&_kbd]:inset-ring-current";
+  "[&_[data-slot=kbd]]:h-[18px] [&_[data-slot=kbd]]:px-1 [&_[data-slot=kbd]]:bg-transparent [&_[data-slot=kbd]]:text-current [&_[data-slot=kbd]]:opacity-64 [&_[data-slot=kbd]]:inset-ring-current";
 
 const buttonVariants = cva(
   [
@@ -13,7 +11,6 @@ const buttonVariants = cva(
     "inset-ring inset-ring-transparent transition duration-200 ease-out",
     "disabled:pointer-events-none disabled:bg-muted disabled:text-disabled-foreground disabled:shadow-none disabled:inset-ring-transparent",
     "[&_svg]:pointer-events-none [&_svg]:relative [&_svg]:z-10 [&_svg]:-mx-1 [&_svg]:size-5 [&_svg]:shrink-0",
-    kbd,
   ],
   {
     variants: {
