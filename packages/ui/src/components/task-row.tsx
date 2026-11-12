@@ -1,10 +1,9 @@
-import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { RiDraggable, RiFlag2Fill } from "@remixicon/react";
-import { CheckMark } from "@zaped/ui/components/checkbox";
+import { ColorCheck } from "@zaped/ui/components/color-check";
 import { cn } from "@zaped/ui/lib/utils";
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps } from "react";
 
 function TaskRow({
   className,
@@ -65,28 +64,14 @@ function TaskRowGrip({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
-function TaskRowCheck({
-  className,
-  color,
-  ...props
-}: Omit<CheckboxPrimitive.Root.Props, "style"> & { color?: string }) {
+function TaskRowCheck({ className, ...props }: ComponentProps<typeof ColorCheck>) {
   return (
-    <CheckboxPrimitive.Root
+    <ColorCheck
       data-slot="task-row-check"
-      style={{ "--task-color": color ?? "var(--input-hover)" } as CSSProperties}
-      className={cn(
-        "relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-white inset-ring-[1.5px] inset-ring-(--task-color) outline-none transition duration-200 ease-out",
-        "group-data-[layout=stacked]/task-row:mt-0.5 focus-visible:shadow-focus",
-        "data-checked:bg-(--task-color) data-checked:inset-ring-0",
-        "data-disabled:pointer-events-none data-disabled:opacity-50",
-        className,
-      )}
+      shape="round"
+      className={cn("group-data-[layout=stacked]/task-row:mt-0.5", className)}
       {...props}
-    >
-      <CheckboxPrimitive.Indicator keepMounted className="pointer-events-none flex">
-        <CheckMark className="static translate-0" />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
+    />
   );
 }
 

@@ -3,6 +3,7 @@ import { badgeStory } from "./badge.story";
 import { buttonGroupStory } from "./button-group.story";
 import { buttonStory } from "./button.story";
 import { calendarStory } from "./calendar.story";
+import { calendarSwitcherStory, listTabsStory } from "./calendar-switcher.story";
 import { bubbleStory, chatStory } from "./chat.story";
 import { checkboxStory } from "./checkbox.story";
 import { commandStory } from "./command.story";
@@ -76,4 +77,6 @@ export const stories = [
   eventCardStory,
   eventComposerStory,
   toolbarStory,
+  calendarSwitcherStory,
+  listTabsStory,
 ];
