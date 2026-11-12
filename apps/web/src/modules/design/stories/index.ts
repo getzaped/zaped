@@ -4,6 +4,8 @@ import { buttonGroupStory } from "./button-group.story";
 import { buttonStory } from "./button.story";
 import { calendarStory } from "./calendar.story";
 import { checkboxStory } from "./checkbox.story";
+import { commandStory } from "./command.story";
+import { dialogStory } from "./dialog.story";
 import { drawerStory } from "./drawer.story";
 import { dropdownMenuStory } from "./dropdown-menu.story";
 import { emptyStory } from "./empty.story";
@@ -54,4 +56,6 @@ export const stories = [
   calendarStory,
   drawerStory,
   resizableStory,
+  dialogStory,
+  commandStory,
 ];
