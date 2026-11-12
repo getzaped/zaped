@@ -1,3 +1,4 @@
+import { avatarStory } from "./avatar.story";
 import { badgeStory } from "./badge.story";
 import { buttonStory } from "./button.story";
 import { checkboxStory } from "./checkbox.story";
@@ -24,4 +25,5 @@ export const stories = [
   inputStory,
   textareaStory,
   fieldStory,
+  avatarStory,
 ];
