@@ -1,31 +1,22 @@
 import { initLogger } from "evlog";
-import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
+import { identifyUser } from "evlog/better-auth";
 import { createFsDrain } from "evlog/fs";
-import { evlog, type EvlogVariables } from "evlog/hono";
+import { evlog } from "evlog/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
 import { desktopOrigins, ENV } from "../config/env.server";
-import { createContext } from "./context";
-import { apiHandler, rpcHandler } from "./handlers";
 import { auth } from "./container";
+import { createContext, type AppEnv } from "./context";
+import { apiHandler, rpcHandler } from "./handlers";
 
 initLogger({
   env: { service: "zaped-server" },
 });
 
-const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
-  exclude: ["/api/auth/**"],
-  maskEmail: true,
-});
+export const app = new Hono<AppEnv>();
 
-export const app = new Hono<EvlogVariables>();
-
-app.use(evlog({ drain: process.env.NODE_ENV === "production" ? undefined : createFsDrain() }));
-app.use("*", async (c, next) => {
-  await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
-  await next();
-});
+app.use(evlog({ drain: ENV.NODE_ENV === "production" ? undefined : createFsDrain() }));
 
 app.use(
   "/*",
@@ -37,10 +28,18 @@ app.use(
   }),
 );
 
+// better-auth answers its own routes, so the session middleware below never runs for them
 app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
 
+app.use("*", async (c, next) => {
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  c.set("session", session);
+  if (session) identifyUser(c.get("log"), session, { maskEmail: true });
+  await next();
+});
+
 app.use("/*", async (c, next) => {
-  const context = await createContext({ context: c });
+  const context = createContext({ context: c });
 
   const rpcResult = await rpcHandler.handle(c.req.raw, {
     prefix: "/rpc",

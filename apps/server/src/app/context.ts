@@ -1,19 +1,14 @@
 import type { Context as ApiContext } from "@zaped/api";
+import type { Session } from "@zaped/auth";
+import type { EvlogVariables } from "evlog/hono";
 import type { Context as HonoContext } from "hono";
 
-import { auth } from "./container";
+export type AppEnv = EvlogVariables & { Variables: { session: Session | null } };
 
 export type CreateContextOptions = {
-  context: HonoContext;
+  context: HonoContext<AppEnv>;
 };
 
-export async function createContext({ context }: CreateContextOptions): Promise<ApiContext> {
-  const session = await auth.api.getSession({
-    headers: context.req.raw.headers,
-  });
-  return {
-    session,
-  };
+export function createContext({ context }: CreateContextOptions): ApiContext {
+  return { session: context.get("session") };
 }
-
-export type Context = Awaited<ReturnType<typeof createContext>>;
