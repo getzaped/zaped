@@ -1,4 +1,6 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { RiCloseLine } from "@remixicon/react";
+import { Button } from "@zaped/ui/components/button";
 import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
@@ -18,12 +20,14 @@ function PopoverContent({
   sideOffset = 12,
   collisionPadding = 12,
   arrowPadding = 12,
+  showArrow = true,
+  children,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "collisionPadding" | "arrowPadding"
-  >) {
+  > & { showArrow?: boolean }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -44,9 +48,37 @@ function PopoverContent({
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          {showArrow && (
+            <PopoverPrimitive.Arrow
+              data-slot="popover-arrow"
+              className={cn(
+                "size-[11px] rounded-bl-[3px] border border-border bg-popover [clip-path:polygon(0_100%,0_0,100%_100%)]",
+                "data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+1px)] data-[side=top]:-rotate-45",
+                "data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+1px)] data-[side=bottom]:rotate-135",
+                "data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+1px)] data-[side=left]:-rotate-135 data-[side=inline-start]:left-full data-[side=inline-start]:-translate-x-[calc(50%+1px)] data-[side=inline-start]:-rotate-135",
+                "data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+1px)] data-[side=right]:rotate-45 data-[side=inline-end]:right-full data-[side=inline-end]:translate-x-[calc(50%+1px)] data-[side=inline-end]:rotate-45",
+              )}
+            />
+          )}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
+  );
+}
+
+function PopoverClose({ className, children, ...props }: PopoverPrimitive.Close.Props) {
+  return (
+    <PopoverPrimitive.Close
+      data-slot="popover-close"
+      aria-label="Close"
+      render={<Button variant="ghost" size="icon-xs" />}
+      className={cn("absolute top-4 right-4", className)}
+      {...props}
+    >
+      {children ?? <RiCloseLine />}
+    </PopoverPrimitive.Close>
   );
 }
 
@@ -76,4 +108,12 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
   );
 }
 
-export { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger };
+export {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+};
