@@ -2,6 +2,7 @@ import { avatarStory } from "./avatar.story";
 import { badgeStory } from "./badge.story";
 import { buttonGroupStory } from "./button-group.story";
 import { buttonStory } from "./button.story";
+import { calendarStory } from "./calendar.story";
 import { checkboxStory } from "./checkbox.story";
 import { dropdownMenuStory } from "./dropdown-menu.story";
 import { emptyStory } from "./empty.story";
@@ -48,4 +49,5 @@ export const stories = [
   itemStory,
   emptyStory,
   scrollAreaStory,
+  calendarStory,
 ];
