@@ -1,9 +1,9 @@
-import { Loader2 } from "lucide-react";
+import { Spinner } from "@zaped/ui/components/spinner";
 
 export function Loader() {
   return (
     <div className="flex h-full items-center justify-center pt-8">
-      <Loader2 className="animate-spin" />
+      <Spinner className="size-5" />
     </div>
   );
 }
