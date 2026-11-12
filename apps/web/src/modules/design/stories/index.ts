@@ -14,6 +14,7 @@ import { fieldStory } from "./field.story";
 import { inputStory } from "./input.story";
 import { itemStory } from "./item.story";
 import { kbdStory } from "./kbd.story";
+import { chipStory, dateNavStory, searchFieldStory, sectionHeaderStory } from "./molecules.story";
 import { popoverStory } from "./popover.story";
 import { radioGroupStory } from "./radio-group.story";
 import { resizableStory } from "./resizable.story";
@@ -61,4 +62,8 @@ export const stories = [
   commandStory,
   chatStory,
   bubbleStory,
+  searchFieldStory,
+  chipStory,
+  sectionHeaderStory,
+  dateNavStory,
 ];

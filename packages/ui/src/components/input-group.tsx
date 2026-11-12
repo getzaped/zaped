@@ -4,13 +4,18 @@ import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
-function InputGroup({ className, ...props }: ComponentProps<"div">) {
+function InputGroup({
+  className,
+  size = "default",
+  ...props
+}: ComponentProps<"div"> & { size?: "sm" | "default" }) {
   return (
     <div
       data-slot="input-group"
+      data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-lg bg-background text-sm shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
+        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-lg bg-background data-[size=sm]:h-8 data-[size=sm]:rounded-md text-sm shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
         "hover:not-control-focus:bg-muted hover:not-control-focus:shadow-none not-control-invalid:hover:not-control-focus:inset-ring-transparent",
         "not-control-invalid:control-focus:shadow-focus not-control-invalid:control-focus:inset-ring-foreground",
         "control-invalid:inset-ring-destructive control-invalid:control-focus:shadow-focus-destructive",

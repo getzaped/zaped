@@ -1,4 +1,4 @@
-import { RiFileTextLine, RiTimeLine } from "@remixicon/react";
+import { RiCheckboxCircleFill, RiFileTextLine, RiTimeLine } from "@remixicon/react";
 import {
   Attachment,
   AttachmentContent,
@@ -125,6 +125,19 @@ export const chatStory = defineStory({
                 </MessageScrollerItem>
                 <MessageScrollerItem>
                   <Bot>Got it. I'll draft the outline from page 2 onwards.</Bot>
+                </MessageScrollerItem>
+                <MessageScrollerItem className="flex flex-col gap-1.5 pl-8.5">
+                  {[
+                    "Read Friday: 4 events, 2 tasks due",
+                    "Kept the afternoon after Demo day light",
+                  ].map((step) => (
+                    <Marker key={step} className="text-muted-foreground">
+                      <MarkerIcon>
+                        <RiCheckboxCircleFill className="text-green-base" />
+                      </MarkerIcon>
+                      <MarkerContent>{step}</MarkerContent>
+                    </Marker>
+                  ))}
                 </MessageScrollerItem>
               </MessageScrollerContent>
             </MessageScrollerViewport>

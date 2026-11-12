@@ -19,7 +19,7 @@ export const fieldStory = defineStory({
   title: "Field",
   group: "Primitives",
   description:
-    "shadcn's Field parts with our label and hint: a medium label with an optional asterisk or sub-label, 4px to the control, and a muted hint or a red error below, each with an optional icon.",
+    "shadcn's Field parts with our label and hint: a medium label with an optional asterisk or sub-label, 4px to the control, and a muted hint or a red error below, each with an optional icon. A settings row is Field orientation horizontal with a Switch; a choice card is FieldLabel around a Field with a radio or checkbox.",
   args: {
     state: { control: "select", options: ["default", "invalid", "disabled"], default: "default" },
     required: { control: "boolean", default: true },
