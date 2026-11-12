@@ -21,7 +21,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
         "before:pointer-events-none before:absolute before:inset-[1.5px] before:rounded-full before:bg-background before:shadow-control before:transition-opacity before:duration-200",
         "after:absolute after:-inset-x-3 after:-inset-y-2",
         "hover:bg-input-hover focus-visible:bg-brand",
-        "data-checked:bg-brand data-checked:before:opacity-0 data-checked:hover:bg-blue-700",
+        "data-checked:bg-brand data-checked:before:opacity-0 data-checked:hover:bg-brand-darker",
         "data-disabled:pointer-events-none data-disabled:bg-input data-disabled:before:hidden data-checked:data-disabled:bg-input",
         className,
       )}

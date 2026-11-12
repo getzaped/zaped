@@ -172,6 +172,13 @@
   --text-3xl--line-height: 40px;
   --text-3xl--letter-spacing: -0.005em;
 
+  --text-2xs: 11px;
+  --text-2xs--line-height: 12px;
+  --text-2xs--letter-spacing: 0.02em;
+  --tracking-subheading: 0.04em;
+
+  --color-brand-dark: var(--color-blue-800);
+  --color-brand-darker: var(--color-blue-700);
   --color-brand-lighter: #476cff1a;
   --color-destructive-lighter: #fb37481a;
 
@@ -182,7 +189,6 @@
   --shadow-tooltip: 0 12px 24px 0 #0e121b0f, 0 1px 2px 0 #0e121b08;
   --shadow-fancy: 0 1px 2px 0 #1b1c1d7a, 0 0 0 1px #242628;
   --shadow-fancy-brand: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--color-blue-500);
-  --shadow-fancy-destructive: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--color-red-500);
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -213,7 +219,8 @@
   --disabled-foreground: var(--color-gray-300);
   --input-hover: var(--color-gray-300);
   --elevation-xs: 0 1px 2px 0 #0a0d1408;
-  --gray-dark: var(--color-gray-950);
+  --surface: var(--color-gray-800);
+  --gray-dark: var(--color-gray-800);
   --gray-base: var(--color-gray-500);
   --gray-light: var(--color-gray-200);
   --gray-lighter: var(--color-gray-100);
@@ -271,16 +278,17 @@
   --muted-foreground: var(--color-gray-400);
   --accent: var(--color-gray-900);
   --accent-foreground: var(--color-gray-0);
-  --destructive: var(--color-red-500);
+  --destructive: var(--color-red-600);
   --border: var(--color-gray-700);
   --input: var(--color-gray-700);
-  --ring: #a3a3a33d;
+  --ring: #a3a3a329;
   --brand: var(--color-blue-500);
   --brand-foreground: var(--color-gray-0);
   --subtle-foreground: var(--color-gray-500);
   --disabled-foreground: var(--color-gray-600);
   --input-hover: var(--color-gray-600);
-  --elevation-xs: 0 0 #0000;
+  --elevation-xs: 0 1px 2px 0 #0a0d1408;
+  --surface: var(--color-gray-200);
   --gray-dark: var(--color-gray-300);
   --gray-base: var(--color-gray-500);
   --gray-light: var(--color-gray-alpha-24);
@@ -349,6 +357,7 @@
   --color-subtle-foreground: var(--subtle-foreground);
   --color-disabled-foreground: var(--disabled-foreground);
   --color-input-hover: var(--input-hover);
+  --color-surface: var(--surface);
   --color-gray-dark: var(--gray-dark);
   --color-gray-base: var(--gray-base);
   --color-gray-light: var(--gray-light);
@@ -395,6 +404,7 @@
   --shadow-focus-destructive:
     0 0 0 2px var(--background), 0 0 0 4px var(--color-destructive-lighter);
   --shadow-fancy-basic: 0 1px 3px 0 #0e121b1f, 0 0 0 1px var(--border);
+  --shadow-fancy-destructive: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--destructive);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -413,5 +423,9 @@
   body {
     @apply bg-background text-foreground text-sm antialiased;
     font-feature-settings: "cv11", "ss01";
+  }
+  .remixicon path {
+    transform: scale(0.8996);
+    transform-origin: center;
   }
 }

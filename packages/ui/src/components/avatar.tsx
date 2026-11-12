@@ -53,7 +53,7 @@ function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props)
       data-slot="avatar-fallback"
       className={cn(
         "flex size-full items-center justify-center rounded-full font-medium uppercase",
-        "group-data-[size=xs]/avatar:text-[11px] group-data-[size=xs]/avatar:leading-none group-data-[size=sm]/avatar:text-xs group-data-[size=default]/avatar:text-sm group-data-[size=lg]/avatar:text-base",
+        "group-data-[size=xs]/avatar:text-2xs group-data-[size=sm]/avatar:text-xs group-data-[size=default]/avatar:text-sm group-data-[size=lg]/avatar:text-base",
         "group-data-[color=gray]/avatar:bg-gray-light group-data-[color=gray]/avatar:text-gray-dark",
         "group-data-[color=blue]/avatar:bg-blue-light group-data-[color=blue]/avatar:text-blue-dark",
         "group-data-[color=orange]/avatar:bg-orange-light group-data-[color=orange]/avatar:text-orange-dark",
@@ -107,7 +107,7 @@ function AvatarGroupCount({ className, ...props }: ComponentProps<"div">) {
       data-slot="avatar-group-count"
       className={cn(
         "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground ring-2 ring-background tabular-nums",
-        "group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-[11px] group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=lg]/avatar-group:text-sm",
+        "group-has-data-[size=xs]/avatar-group:size-5 group-has-data-[size=xs]/avatar-group:text-2xs group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=lg]/avatar-group:text-sm",
         "[&>svg]:size-4 group-has-data-[size=xs]/avatar-group:[&>svg]:size-3 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5",
         className,
       )}
