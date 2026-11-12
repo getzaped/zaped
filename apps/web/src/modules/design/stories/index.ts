@@ -1,11 +1,14 @@
 import { badgeStory } from "./badge.story";
 import { buttonStory } from "./button.story";
 import { checkboxStory } from "./checkbox.story";
+import { fieldStory } from "./field.story";
+import { inputStory } from "./input.story";
 import { kbdStory } from "./kbd.story";
 import { radioGroupStory } from "./radio-group.story";
 import { separatorStory } from "./separator.story";
 import { switchStory } from "./switch.story";
 import { tabsStory } from "./tabs.story";
+import { textareaStory } from "./textarea.story";
 import { typographyStory } from "./typography.story";
 
 export const stories = [
@@ -18,4 +21,7 @@ export const stories = [
   checkboxStory,
   switchStory,
   radioGroupStory,
+  inputStory,
+  textareaStory,
+  fieldStory,
 ];
