@@ -1,5 +1,11 @@
 import { RiCalendar2Line, RiCalendarScheduleLine, RiListCheck3, RiSunLine } from "@remixicon/react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  TabsTriggerArrow,
+} from "@zaped/ui/components/tabs";
 import { cn } from "@zaped/ui/lib/utils";
 
 import { defineStory, type Args } from "../lib/story";
@@ -18,17 +24,19 @@ export const tabsStory = defineStory({
   title: "Tabs",
   group: "Primitives",
   description:
-    "shadcn's Tabs. default is a segmented control with a sliding pill, line is a tab menu with a sliding brand underline.",
+    "shadcn's Tabs. default is a segmented control with a sliding pill, line is a tab menu with a sliding brand underline. Vertical line is a side menu with a grey active row and an optional arrow.",
   args: {
     variant: { control: "select", options: ["default", "line"], default: "default" },
     orientation: { control: "select", options: ["horizontal", "vertical"], default: "horizontal" },
     width: { control: "select", options: ["fit", "full"], default: "fit" },
     count: { control: "select", options: ["2", "3", "4"], default: "3" },
     icons: { control: "boolean", default: false },
+    arrow: { control: "boolean", default: true },
     disabled: { control: "boolean", default: false },
   },
   render: (a) => {
     const items = shown(a);
+    const menu = a.variant === "line" && a.orientation === "vertical";
     return (
       <Tabs
         key={`${a.variant}-${a.orientation}`}
@@ -38,7 +46,7 @@ export const tabsStory = defineStory({
       >
         <TabsList
           variant={a.variant as "default" | "line"}
-          className={cn(a.width === "full" && "w-full")}
+          className={cn(a.width === "full" && "w-full", menu && "w-56")}
         >
           {items.map(({ value, label, Icon }, i) => (
             <TabsTrigger
@@ -48,6 +56,7 @@ export const tabsStory = defineStory({
             >
               {a.icons && <Icon />}
               {label}
+              {menu && a.arrow && <TabsTriggerArrow />}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -73,7 +82,8 @@ export const tabsStory = defineStory({
       const attrs = [`value="${value}"`, a.disabled && i === items.length - 1 && "disabled"]
         .filter(Boolean)
         .join(" ");
-      return `    <TabsTrigger ${attrs}>${a.icons ? `<${icon} />` : ""}${label}</TabsTrigger>`;
+      const arrow = a.variant === "line" && a.orientation === "vertical" && a.arrow;
+      return `    <TabsTrigger ${attrs}>${a.icons ? `<${icon} />` : ""}${label}${arrow ? "<TabsTriggerArrow />" : ""}</TabsTrigger>`;
     });
     return [
       `<Tabs ${root.join(" ")}>`,
