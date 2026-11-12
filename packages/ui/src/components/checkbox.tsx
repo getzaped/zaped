@@ -1,10 +1,31 @@
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { ControlShadow } from "@zaped/ui/components/control-shadow";
 import { cn } from "@zaped/ui/lib/utils";
-import { useId } from "react";
+import { useId, type ComponentProps } from "react";
 
 const mark =
   "absolute top-1/2 left-1/2 -translate-1/2 opacity-0 [&>path]:transition-[stroke-dashoffset] [&>path]:duration-300 [&>path]:ease-out [&>path]:[stroke-dasharray:1] [&>path]:[stroke-dashoffset:1]";
+
+function CheckMark({ className, ...props }: ComponentProps<"svg">) {
+  return (
+    <svg
+      width="10"
+      height="8"
+      viewBox="0 0 10 8"
+      fill="none"
+      aria-hidden="true"
+      data-slot="check-mark"
+      className={cn(
+        mark,
+        "in-data-checked:opacity-100 in-data-checked:[&>path]:[stroke-dashoffset:0]",
+        className,
+      )}
+      {...props}
+    >
+      <path d="M1 3.5L4 6.5L9 1.5" stroke="currentColor" strokeWidth="1.5" pathLength={1} />
+    </svg>
+  );
+}
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   const shadowId = useId();
@@ -51,19 +72,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         className="pointer-events-none absolute inset-0 text-white"
       >
-        <svg
-          width="10"
-          height="8"
-          viewBox="0 0 10 8"
-          fill="none"
-          aria-hidden="true"
-          className={cn(
-            mark,
-            "group-data-checked/checkbox:opacity-100 group-data-checked/checkbox:[&>path]:[stroke-dashoffset:0]",
-          )}
-        >
-          <path d="M1 3.5L4 6.5L9 1.5" stroke="currentColor" strokeWidth="1.5" pathLength={1} />
-        </svg>
+        <CheckMark />
         <svg
           width="8"
           height="2"
@@ -82,4 +91,4 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   );
 }
 
-export { Checkbox };
+export { Checkbox, CheckMark };
