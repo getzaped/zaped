@@ -10,7 +10,7 @@ export type Args = Record<string, string | boolean>;
 export interface Story {
   id: string;
   title: string;
-  group: "Foundations" | "Primitives" | "Molecules";
+  group: "Foundations" | "Primitives" | "Molecules" | "Compounds";
   description: string;
   args: Record<string, Control>;
   render: (args: Args, theme: "light" | "dark") => ReactNode;

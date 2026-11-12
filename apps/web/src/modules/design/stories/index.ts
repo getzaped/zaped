@@ -25,6 +25,7 @@ import { sonnerStory } from "./sonner.story";
 import { spinnerStory } from "./spinner.story";
 import { switchStory } from "./switch.story";
 import { tabsStory } from "./tabs.story";
+import { taskRowStory } from "./task-row.story";
 import { textareaStory } from "./textarea.story";
 import { toggleGroupStory } from "./toggle-group.story";
 import { tooltipStory } from "./tooltip.story";
@@ -66,4 +67,5 @@ export const stories = [
   chipStory,
   sectionHeaderStory,
   dateNavStory,
+  taskRowStory,
 ];
