@@ -82,7 +82,7 @@ const badgeVariants = cva(
         teal: "",
       },
       size: {
-        sm: "h-4 gap-1.5 px-2 text-[11px] leading-3 tracking-[0.02em] uppercase has-data-[slot=badge-dot]:gap-2 [&>svg]:size-3",
+        sm: "h-4 gap-1.5 px-2 text-2xs uppercase has-data-[slot=badge-dot]:gap-2 [&>svg]:size-3",
         default: "h-5 gap-1.5 px-2 text-xs [&>svg]:size-4",
       },
       square: { true: "", false: "" },

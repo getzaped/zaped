@@ -32,13 +32,12 @@ const buttonVariants = cva(
       {
         variant: "default",
         color: "neutral",
-        className:
-          "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:shadow-focus",
+        className: "bg-primary text-primary-foreground hover:bg-surface focus-visible:shadow-focus",
       },
       {
         variant: "default",
         color: "brand",
-        className: "bg-brand text-white hover:bg-blue-700 focus-visible:shadow-focus-brand",
+        className: "bg-brand text-white hover:bg-brand-darker focus-visible:shadow-focus-brand",
       },
       {
         variant: "default",
@@ -168,6 +167,7 @@ function Button({ className, variant, color, size, fancy, ...props }: ButtonProp
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-variant={variant ?? "default"}
       className={cn(buttonVariants({ variant, color, size, fancy }), className)}
       {...props}
     />

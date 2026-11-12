@@ -14,7 +14,7 @@ function Switch({
       data-size={size}
       className={cn(
         "peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full bg-input p-0.5 outline-none transition duration-200 ease-out after:absolute after:-inset-x-3 after:-inset-y-2",
-        "hover:bg-input-hover focus-visible:shadow-focus data-checked:bg-brand data-checked:hover:bg-blue-700",
+        "hover:bg-input-hover focus-visible:shadow-focus data-checked:bg-brand data-checked:hover:bg-brand-darker",
         "data-[size=default]:h-4 data-[size=default]:w-7 data-[size=sm]:h-3.5 data-[size=sm]:w-6",
         "data-disabled:pointer-events-none data-disabled:bg-background data-disabled:p-[3px] data-disabled:inset-ring data-disabled:inset-ring-border data-checked:data-disabled:bg-background",
         className,
