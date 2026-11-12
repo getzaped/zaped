@@ -4,11 +4,14 @@ import { buttonGroupStory } from "./button-group.story";
 import { buttonStory } from "./button.story";
 import { checkboxStory } from "./checkbox.story";
 import { dropdownMenuStory } from "./dropdown-menu.story";
+import { emptyStory } from "./empty.story";
 import { fieldStory } from "./field.story";
 import { inputStory } from "./input.story";
+import { itemStory } from "./item.story";
 import { kbdStory } from "./kbd.story";
 import { popoverStory } from "./popover.story";
 import { radioGroupStory } from "./radio-group.story";
+import { scrollAreaStory } from "./scroll-area.story";
 import { separatorStory } from "./separator.story";
 import { skeletonStory } from "./skeleton.story";
 import { sonnerStory } from "./sonner.story";
@@ -42,4 +45,7 @@ export const stories = [
   skeletonStory,
   toggleGroupStory,
   buttonGroupStory,
+  itemStory,
+  emptyStory,
+  scrollAreaStory,
 ];
