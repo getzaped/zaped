@@ -82,6 +82,19 @@ function PopoverClose({ className, children, ...props }: PopoverPrimitive.Close.
   );
 }
 
+function PopoverFooter({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="popover-footer"
+      className={cn(
+        "mt-1.5 flex items-center justify-between gap-2 border-t border-border pt-1.5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function PopoverHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div data-slot="popover-header" className={cn("flex flex-col gap-1", className)} {...props} />
@@ -112,6 +125,7 @@ export {
   Popover,
   PopoverClose,
   PopoverContent,
+  PopoverFooter,
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
