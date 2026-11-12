@@ -1,3 +1,4 @@
+import { RiErrorWarningFill, RiInformationFill } from "@remixicon/react";
 import {
   Field,
   FieldContent,
@@ -7,6 +8,7 @@ import {
   FieldLabel,
 } from "@zaped/ui/components/field";
 import { Input } from "@zaped/ui/components/input";
+import { LabelAsterisk, LabelSub } from "@zaped/ui/components/label";
 import { Switch } from "@zaped/ui/components/switch";
 import { Textarea } from "@zaped/ui/components/textarea";
 
@@ -17,9 +19,12 @@ export const fieldStory = defineStory({
   title: "Field",
   group: "Primitives",
   description:
-    "shadcn's Field parts with our label and hint: a medium label, 4px to the control, a muted hint or a red error below.",
+    "shadcn's Field parts with our label and hint: a medium label with an optional asterisk or sub-label, 4px to the control, and a muted hint or a red error below, each with an optional icon.",
   args: {
     state: { control: "select", options: ["default", "invalid", "disabled"], default: "default" },
+    required: { control: "boolean", default: true },
+    sub: { control: "boolean", default: false },
+    icon: { control: "boolean", default: true },
   },
   render: (a) => {
     const invalid = a.state === "invalid";
@@ -27,7 +32,11 @@ export const fieldStory = defineStory({
     return (
       <FieldGroup key={String(a.state)} className="w-80">
         <Field data-invalid={invalid || undefined} data-disabled={disabled || undefined}>
-          <FieldLabel htmlFor="title">Title</FieldLabel>
+          <FieldLabel htmlFor="title" aria-disabled={disabled || undefined}>
+            Title
+            {a.required && <LabelAsterisk />}
+            {a.sub && <LabelSub>(Optional)</LabelSub>}
+          </FieldLabel>
           <Input
             id="title"
             placeholder="New event"
@@ -36,9 +45,15 @@ export const fieldStory = defineStory({
             disabled={disabled}
           />
           {invalid ? (
-            <FieldError>Give the event a title.</FieldError>
+            <FieldError>
+              {a.icon && <RiErrorWarningFill />}
+              Give the event a title.
+            </FieldError>
           ) : (
-            <FieldDescription>Shown on the calendar and in invites.</FieldDescription>
+            <FieldDescription>
+              {a.icon && <RiInformationFill />}
+              Shown on the calendar and in invites.
+            </FieldDescription>
           )}
         </Field>
         <Field data-disabled={disabled || undefined}>
@@ -55,12 +70,12 @@ export const fieldStory = defineStory({
       </FieldGroup>
     );
   },
-  code: () =>
+  code: (a) =>
     [
       "<Field>",
-      '  <FieldLabel htmlFor="title">Title</FieldLabel>',
+      `  <FieldLabel htmlFor="title">Title${a.required ? "<LabelAsterisk />" : ""}${a.sub ? "<LabelSub>(Optional)</LabelSub>" : ""}</FieldLabel>`,
       '  <Input id="title" placeholder="New event" />',
-      "  <FieldDescription>Shown on the calendar and in invites.</FieldDescription>",
+      `  <FieldDescription>${a.icon ? "<RiInformationFill />" : ""}Shown on the calendar and in invites.</FieldDescription>`,
       "</Field>",
     ].join("\n"),
 });
