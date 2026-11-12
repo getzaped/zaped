@@ -177,6 +177,8 @@
 
   --shadow-md: 0 16px 32px -12px #0e121b1a;
   --shadow-toggle: 0 6px 10px 0 #0e121b0f, 0 2px 4px 0 #0e121b08;
+  --shadow-control: 0 2px 2px 0 #1b1c1d1f;
+  --shadow-switch-thumb: 0 4px 8px 0 #1b1c1d0f, 0 2px 4px 0 #0e121b14;
   --shadow-fancy: 0 1px 2px 0 #1b1c1d7a, 0 0 0 1px #242628;
   --shadow-fancy-brand: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--color-blue-500);
   --shadow-fancy-destructive: 0 1px 2px 0 #0e121b3d, 0 0 0 1px var(--color-red-500);
@@ -208,6 +210,7 @@
   --radius: 0.5rem;
   --subtle-foreground: var(--color-gray-400);
   --disabled-foreground: var(--color-gray-300);
+  --input-hover: var(--color-gray-300);
   --elevation-xs: 0 1px 2px 0 #0a0d1408;
   --gray-dark: var(--color-gray-950);
   --gray-base: var(--color-gray-500);
@@ -275,6 +278,7 @@
   --brand-foreground: var(--color-gray-0);
   --subtle-foreground: var(--color-gray-500);
   --disabled-foreground: var(--color-gray-600);
+  --input-hover: var(--color-gray-600);
   --elevation-xs: 0 0 #0000;
   --gray-dark: var(--color-gray-300);
   --gray-base: var(--color-gray-500);
@@ -343,6 +347,7 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-subtle-foreground: var(--subtle-foreground);
   --color-disabled-foreground: var(--disabled-foreground);
+  --color-input-hover: var(--input-hover);
   --color-gray-dark: var(--gray-dark);
   --color-gray-base: var(--gray-base);
   --color-gray-light: var(--gray-light);
