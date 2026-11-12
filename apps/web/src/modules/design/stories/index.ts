@@ -10,6 +10,7 @@ import { dialogStory } from "./dialog.story";
 import { drawerStory } from "./drawer.story";
 import { dropdownMenuStory } from "./dropdown-menu.story";
 import { emptyStory } from "./empty.story";
+import { eventCardStory, eventComposerStory } from "./event-card.story";
 import { fieldStory } from "./field.story";
 import { inputStory } from "./input.story";
 import { itemStory } from "./item.story";
@@ -71,4 +72,6 @@ export const stories = [
   taskRowStory,
   timeGridStory,
   eventBlockStory,
+  eventCardStory,
+  eventComposerStory,
 ];
