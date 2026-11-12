@@ -3,7 +3,9 @@ import { identifyUser } from "evlog/better-auth";
 import { createFsDrain } from "evlog/fs";
 import { evlog } from "evlog/hono";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
+import { csrf } from "hono/csrf";
 
 import { desktopOrigins, ENV } from "../config/env.server";
 import { auth } from "./container";
@@ -30,6 +32,12 @@ app.use(
 
 // better-auth answers its own routes, so the session middleware below never runs for them
 app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
+
+// API routes: reject cross-site form posts and oversized bodies before any work
+for (const path of ["/rpc/*", "/api-reference/*"]) {
+  app.use(path, csrf({ origin: [ENV.CORS_ORIGIN, ...desktopOrigins] }));
+  app.use(path, bodyLimit({ maxSize: 100 * 1024 }));
+}
 
 app.use("*", async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
