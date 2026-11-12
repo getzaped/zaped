@@ -1,6 +1,6 @@
 import { Button } from "@zaped/ui/components/button";
 import { Input } from "@zaped/ui/components/input";
-import { Loader2 } from "lucide-react";
+import { Spinner } from "@zaped/ui/components/spinner";
 import type { FormEvent } from "react";
 
 type TodoFormProps = {
@@ -27,7 +27,7 @@ export function TodoForm({ value, onChange, onSubmit, isPending }: TodoFormProps
         disabled={isPending}
       />
       <Button type="submit" disabled={isPending || !value.trim()}>
-        {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}
+        {isPending ? <Spinner /> : "Add"}
       </Button>
     </form>
   );

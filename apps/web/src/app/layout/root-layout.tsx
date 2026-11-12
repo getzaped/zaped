@@ -21,7 +21,7 @@ export function RootLayout() {
           <Header />
           <Outlet />
         </div>
-        <Toaster richColors />
+        <Toaster position="bottom-right" />
       </ThemeProvider>
       <TanStackRouterDevtools position="bottom-left" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

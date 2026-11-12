@@ -9,6 +9,9 @@ import { kbdStory } from "./kbd.story";
 import { popoverStory } from "./popover.story";
 import { radioGroupStory } from "./radio-group.story";
 import { separatorStory } from "./separator.story";
+import { skeletonStory } from "./skeleton.story";
+import { sonnerStory } from "./sonner.story";
+import { spinnerStory } from "./spinner.story";
 import { switchStory } from "./switch.story";
 import { tabsStory } from "./tabs.story";
 import { textareaStory } from "./textarea.story";
@@ -32,4 +35,7 @@ export const stories = [
   tooltipStory,
   popoverStory,
   dropdownMenuStory,
+  sonnerStory,
+  spinnerStory,
+  skeletonStory,
 ];
