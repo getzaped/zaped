@@ -116,7 +116,7 @@ function StoryView({
         </header>
 
         <Canvas theme={theme} className="flex min-h-56 items-center justify-center p-10">
-          {story.render(args)}
+          {story.render(args, theme)}
         </Canvas>
 
         {story.code && <Code code={story.code(args)} />}
@@ -144,11 +144,14 @@ function StoryView({
                       <td className="text-xs font-medium text-muted-foreground">{row}</td>
                       {matrix.cols.map((col) => (
                         <td key={col}>
-                          {story.render({
-                            ...args,
-                            [story.matrix!.rows]: row,
-                            [story.matrix!.cols]: col,
-                          })}
+                          {story.render(
+                            {
+                              ...args,
+                              [story.matrix!.rows]: row,
+                              [story.matrix!.cols]: col,
+                            },
+                            theme,
+                          )}
                         </td>
                       ))}
                     </tr>

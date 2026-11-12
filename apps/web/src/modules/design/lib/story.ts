@@ -13,7 +13,7 @@ export interface Story {
   group: "Foundations" | "Primitives";
   description: string;
   args: Record<string, Control>;
-  render: (args: Args) => ReactNode;
+  render: (args: Args, theme: "light" | "dark") => ReactNode;
   code?: (args: Args) => string;
   matrix?: { rows: string; cols: string };
 }
