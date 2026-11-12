@@ -73,7 +73,7 @@ function TaskRowCheck({
   return (
     <CheckboxPrimitive.Root
       data-slot="task-row-check"
-      style={{ "--task-color": color ?? "var(--color-input-hover)" } as CSSProperties}
+      style={{ "--task-color": color ?? "var(--input-hover)" } as CSSProperties}
       className={cn(
         "relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-white inset-ring-[1.5px] inset-ring-(--task-color) outline-none transition duration-200 ease-out",
         "group-data-[layout=stacked]/task-row:mt-0.5 focus-visible:shadow-focus",
