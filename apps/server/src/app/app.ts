@@ -2,6 +2,7 @@ import { initLogger } from "evlog";
 import { identifyUser } from "evlog/better-auth";
 import { createFsDrain } from "evlog/fs";
 import { evlog } from "evlog/hono";
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
@@ -30,8 +31,13 @@ app.use(
   }),
 );
 
-// better-auth answers its own routes, so the session middleware below never runs for them
-app.on(["POST", "GET"], "/api/auth/*", async (c) => auth.handler(c.req.raw));
+// better-auth answers its own routes, so the session middleware below never runs for them.
+// The server is exposed directly (no proxy), so rate limits key on the real socket address.
+app.on(["POST", "GET"], "/api/auth/*", (c) => {
+  const headers = new Headers(c.req.raw.headers);
+  headers.set("x-forwarded-for", getConnInfo(c).remote.address ?? "");
+  return auth.handler(new Request(c.req.raw, { headers }));
+});
 
 // API routes: reject cross-site form posts and oversized bodies before any work
 for (const path of ["/rpc/*", "/api-reference/*"]) {

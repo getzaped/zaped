@@ -5,6 +5,7 @@ import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
 
 export type AuthConfig = {
+  NODE_ENV: "development" | "production" | "test";
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   CORS_ORIGIN: string;
@@ -24,10 +25,12 @@ export function createAuth(
       env.CORS_ORIGIN,
       ...desktopOrigins,
       "zaped://",
-      "exp://",
-      "http://localhost:8081",
+      // Expo dev client and Metro; never trusted in production
+      ...(env.NODE_ENV === "production" ? [] : ["exp://", "http://localhost:8081"]),
     ],
     emailAndPassword: { enabled: true },
+    // built-in limits in every environment: 3 sign-in/sign-up attempts per 10s per IP
+    rateLimit: { enabled: true },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     advanced: {
