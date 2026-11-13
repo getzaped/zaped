@@ -161,7 +161,7 @@ export function ListMenu({
         {active ? (
           <>
             <ChipSwatch style={{ background: active.color }} />
-            {active.name}
+            <span className="max-w-28 truncate">{active.name}</span>
             <TabsCount>{countOpenInList(todos, active.id)}</TabsCount>
           </>
         ) : (
