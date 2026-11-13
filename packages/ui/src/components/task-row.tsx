@@ -157,7 +157,7 @@ function TaskRowActions({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-actions"
       className={cn(
-        "-my-1 -mr-1 flex shrink-0 gap-0.5 opacity-0 transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 focus-within:opacity-100",
+        "-my-1 -mr-1 flex shrink-0 gap-0.5 opacity-0 transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100",
         className,
       )}
       {...props}

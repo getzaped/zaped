@@ -1,0 +1,129 @@
+import { RiAddLine } from "@remixicon/react";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zaped/ui/components/empty";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@zaped/ui/components/input-group";
+import { Kbd } from "@zaped/ui/components/kbd";
+import { ScrollArea } from "@zaped/ui/components/scroll-area";
+import { Spinner } from "@zaped/ui/components/spinner";
+import { Tabs, TabsCount, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
+import {
+  TaskGroup,
+  TaskGroupCount,
+  TaskGroupHeader,
+  TaskGroupLabel,
+} from "@zaped/ui/components/task-row";
+import { useState, type FormEvent } from "react";
+
+import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskGroupKey, TaskTab } from "../constants";
+import { toDayKey } from "../lib/dates";
+import { countOpen, countOpenInGroups, groupTodos } from "../lib/group";
+import type { Todo, TodoActions } from "../types";
+import { TaskItem } from "./task-item";
+
+function QuickAdd({
+  tab,
+  today,
+  isCreating,
+  actions,
+}: {
+  tab: TaskTab;
+  today: Date;
+  isCreating: boolean;
+  actions: TodoActions;
+}) {
+  const [text, setText] = useState("");
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = text.trim();
+    if (!value) return;
+    await actions.create({
+      text: value,
+      dueOn: tab === TaskTab.TODAY ? toDayKey(today) : undefined,
+    });
+    setText("");
+  };
+
+  return (
+    <form onSubmit={submit} className="shrink-0 px-3 pt-3">
+      <InputGroup size="sm">
+        <InputGroupAddon>{isCreating ? <Spinner /> : <RiAddLine />}</InputGroupAddon>
+        <InputGroupInput
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={TASK_PANE_COPY.quickAddPlaceholder}
+          aria-label={TASK_PANE_COPY.quickAddLabel}
+        />
+        <InputGroupAddon align="inline-end">
+          <Kbd>{TASK_PANE_COPY.quickAddShortcut}</Kbd>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}
+
+export function TaskPane({
+  todos,
+  isLoading,
+  isCreating,
+  today,
+  actions,
+}: {
+  todos: Todo[];
+  isLoading: boolean;
+  isCreating: boolean;
+  today: Date;
+  actions: TodoActions;
+}) {
+  const [tab, setTab] = useState(TaskTab.TODAY);
+  const groupsFor = groupTodos(todos, today);
+  const groups = groupsFor(tab);
+
+  return (
+    <aside className="flex min-h-0 min-w-0 flex-col border-r border-border">
+      <div className="flex h-16 shrink-0 items-center border-b border-border px-3">
+        <Tabs value={tab} onValueChange={(value: TaskTab) => setTab(value)} className="min-w-0">
+          <TabsList variant="pill">
+            {TASK_TAB_OPTIONS.map(({ value, label, icon: Icon }) => (
+              <TabsTrigger key={value} value={value}>
+                <Icon />
+                {label}
+                <TabsCount>{countOpenInGroups(groupsFor(value))}</TabsCount>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
+      <QuickAdd tab={tab} today={today} isCreating={isCreating} actions={actions} />
+      {isLoading ? (
+        <div className="grid flex-1 place-items-center">
+          <Spinner />
+        </div>
+      ) : groups.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>{TASK_PANE_COPY.emptyTitle}</EmptyTitle>
+            <EmptyDescription>{TASK_PANE_COPY.emptyDescription}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ScrollArea fade className="flex-1">
+          <div className="px-2 pb-3">
+            {groups.map((group) => (
+              <TaskGroup key={group.key}>
+                <TaskGroupHeader>
+                  <TaskGroupLabel tone={group.key === TaskGroupKey.OVERDUE ? "overdue" : "default"}>
+                    {group.label}
+                  </TaskGroupLabel>
+                  <TaskGroupCount>{countOpen(group.tasks)}</TaskGroupCount>
+                </TaskGroupHeader>
+                {group.tasks.map((todo) => (
+                  <TaskItem key={todo.id} todo={todo} today={today} actions={actions} />
+                ))}
+              </TaskGroup>
+            ))}
+          </div>
+        </ScrollArea>
+      )}
+    </aside>
+  );
+}
