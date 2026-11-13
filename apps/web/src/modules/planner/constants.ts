@@ -59,6 +59,9 @@ export enum Shortcut {
   GO_TODAY = "GO_TODAY",
   SEARCH = "SEARCH",
   OPEN_SETTINGS = "OPEN_SETTINGS",
+  VIEW_DAY = "VIEW_DAY",
+  VIEW_WEEK = "VIEW_WEEK",
+  VIEW_MONTH = "VIEW_MONTH",
 }
 
 export const SETTINGS_PATH = "/settings";
@@ -210,15 +213,27 @@ export const SHORTCUTS: Record<
   [Shortcut.LAYOUT_TASKS]: { CODE: "Digit1", ALT: true, MOD: false, LABEL: "⌥1" },
   [Shortcut.LAYOUT_SPLIT]: { CODE: "Digit2", ALT: true, MOD: false, LABEL: "⌥2" },
   [Shortcut.LAYOUT_CALENDAR]: { CODE: "Digit3", ALT: true, MOD: false, LABEL: "⌥3" },
-  [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: false, MOD: false, LABEL: "D" },
+  [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: true, MOD: false, LABEL: "⌥D" },
   [Shortcut.GO_TODAY]: { CODE: "KeyT", ALT: false, MOD: false, LABEL: "T" },
   [Shortcut.SEARCH]: { CODE: "KeyK", ALT: false, MOD: true, LABEL: "⌘K" },
   [Shortcut.OPEN_SETTINGS]: { CODE: "Comma", ALT: false, MOD: true, LABEL: "⌘," },
+  [Shortcut.VIEW_DAY]: { CODE: "KeyD", ALT: false, MOD: false, LABEL: "D" },
+  [Shortcut.VIEW_WEEK]: { CODE: "KeyW", ALT: false, MOD: false, LABEL: "W" },
+  [Shortcut.VIEW_MONTH]: { CODE: "KeyM", ALT: false, MOD: false, LABEL: "M" },
+};
+
+export const VIEW_SHORTCUTS: Record<PlannerView, Shortcut> = {
+  [PlannerView.DAY]: Shortcut.VIEW_DAY,
+  [PlannerView.WEEK]: Shortcut.VIEW_WEEK,
+  [PlannerView.MONTH]: Shortcut.VIEW_MONTH,
 };
 
 export const ACTION_OPTIONS: IconOption<Shortcut>[] = [
   { value: Shortcut.NEW_TASK, label: "New task", icon: RiAddLine },
   { value: Shortcut.GO_TODAY, label: "Go to today", icon: RiSunLine },
+  { value: Shortcut.VIEW_DAY, label: "Day view", icon: RiCalendarLine },
+  { value: Shortcut.VIEW_WEEK, label: "Week view", icon: RiCalendar2Line },
+  { value: Shortcut.VIEW_MONTH, label: "Month view", icon: RiCalendar2Line },
   { value: Shortcut.LAYOUT_TASKS, label: "Show tasks only", icon: RiListCheck3 },
   { value: Shortcut.LAYOUT_SPLIT, label: "Show tasks and calendar", icon: RiLayoutLeft2Line },
   { value: Shortcut.LAYOUT_CALENDAR, label: "Show calendar only", icon: RiCalendar2Line },

@@ -75,6 +75,15 @@ export function PlannerPage() {
   const setView = (next: TaskView) =>
     navigate({ search: (prev) => ({ ...prev, tab: next.tab, listId: next.listId }) });
 
+  const showView = (next: PlannerView) =>
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        view: next,
+        layout: SHOWS_CALENDAR.has(layout) ? layout : PlannerLayout.SPLIT,
+      }),
+    });
+
   const setLayout = (next: PlannerLayout) =>
     navigate({ search: (prev) => ({ ...prev, layout: next }) });
 
@@ -144,6 +153,9 @@ export function PlannerPage() {
     [Shortcut.LAYOUT_SPLIT]: () => setLayout(PlannerLayout.SPLIT),
     [Shortcut.LAYOUT_CALENDAR]: () => setLayout(PlannerLayout.CALENDAR),
     [Shortcut.TOGGLE_THEME]: toggleTheme,
+    [Shortcut.VIEW_DAY]: () => showView(PlannerView.DAY),
+    [Shortcut.VIEW_WEEK]: () => showView(PlannerView.WEEK),
+    [Shortcut.VIEW_MONTH]: () => showView(PlannerView.MONTH),
     [Shortcut.GO_TODAY]: () => setDate(now),
     [Shortcut.OPEN_SETTINGS]: () => goTo({ to: SETTINGS_PATH }),
   };
