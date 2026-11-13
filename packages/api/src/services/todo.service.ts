@@ -1,7 +1,12 @@
 import { ORPCError } from "@orpc/server";
 
 import type { TodoRepository } from "../repositories/todo.repository";
-import type { CreateTodoInput, TodoIdInput, ToggleTodoInput } from "../dto/todo.dto";
+import type {
+  CreateTodoInput,
+  TodoIdInput,
+  ToggleTodoInput,
+  UpdateTodoInput,
+} from "../dto/todo.dto";
 
 /** Todo business logic; userId is passed per call, never stored. */
 export class TodoService {
@@ -12,7 +17,13 @@ export class TodoService {
   }
 
   create(userId: string, input: CreateTodoInput) {
-    return this.todos.create(userId, input.text);
+    return this.todos.create(userId, input);
+  }
+
+  async update(userId: string, { id, ...patch }: UpdateTodoInput) {
+    const todo = await this.todos.update(userId, id, patch);
+    if (!todo) throw new ORPCError("NOT_FOUND", { message: "Todo not found" });
+    return todo;
   }
 
   async toggle(userId: string, input: ToggleTodoInput) {
