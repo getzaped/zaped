@@ -8,6 +8,7 @@ import {
   QUICK_ADD_PATTERNS,
   QuickAddTokenKind,
 } from "../constants";
+import type { List } from "../types";
 import { formatDuration, formatRelativeDay, formatSchedule, toDayKey } from "./dates";
 
 const CHRONO_OPTIONS = { forwardDate: true } as const;
@@ -27,6 +28,7 @@ export type ParsedQuickAdd = {
   scheduledAt?: Date;
   duration?: number;
   priority?: TodoPriority;
+  listId?: string;
   tokens: QuickAddToken[];
 };
 
@@ -41,6 +43,12 @@ const durationMinutes = (amount: string, unit: string) =>
         : DURATION_UNIT_MINUTES.MINUTE),
   );
 
+const squash = (name: string) =>
+  name.toLowerCase().replace(QUICK_ADD_PATTERNS.LIST_NAME_SPACES, "");
+
+const findList = (tag: string, lists: List[]) =>
+  lists.find((list) => squash(list.name).startsWith(squash(tag)));
+
 function stripTokens(text: string, tokens: QuickAddToken[]) {
   let title = "";
   let at = 0;
@@ -53,10 +61,21 @@ function stripTokens(text: string, tokens: QuickAddToken[]) {
   return title.replace(QUICK_ADD_PATTERNS.WHITESPACE, " ").trim();
 }
 
-export function parseQuickAdd(text: string, now: Date): ParsedQuickAdd {
+export function parseQuickAdd(text: string, now: Date, lists: List[]): ParsedQuickAdd {
   const tokens: QuickAddToken[] = [];
   const parsed: Omit<ParsedQuickAdd, "title" | "tokens"> = {};
   let masked = text;
+
+  for (const match of text.matchAll(QUICK_ADD_PATTERNS.LIST)) {
+    const list = match[1] ? findList(match[1], lists) : undefined;
+    if (!list) continue;
+    const start = match.index;
+    const end = start + match[0].length;
+    parsed.listId = list.id;
+    tokens.push({ kind: QuickAddTokenKind.LIST, start, end, label: list.name });
+    masked = blank(masked, start, end);
+    break;
+  }
 
   const duration = [...text.matchAll(QUICK_ADD_PATTERNS.DURATION)][0];
   if (duration?.[1] && duration[2]) {

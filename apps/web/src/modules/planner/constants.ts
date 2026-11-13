@@ -15,9 +15,10 @@ export enum PlannerView {
 }
 
 export enum TaskTab {
-  INBOX = "INBOX",
-  TODAY = "TODAY",
-  ALL = "ALL",
+  INBOX = "inbox",
+  TODAY = "today",
+  ALL = "all",
+  LIST = "list",
 }
 
 export enum TaskGroupKey {
@@ -104,7 +105,7 @@ export const DRAG_ANNOUNCEMENTS = {
 
 export const SHORT_BLOCK_MAX_MINUTES = 30;
 
-export const TASK_BLOCK_COLOR = "var(--color-blue-500)";
+export const FALLBACK_TASK_COLOR = "var(--color-gray-500)";
 
 export const PRIORITY_SORT_LAST = Number.MAX_SAFE_INTEGER;
 
@@ -113,10 +114,10 @@ export const PLANNER_VIEW_OPTIONS: Option<PlannerView>[] = [
   { value: PlannerView.WEEK, label: "Week" },
 ];
 
-export const TASK_TAB_OPTIONS: IconOption<TaskTab>[] = [
+export const TASK_TAB_OPTIONS: (Option<TaskTab> & { icon?: RemixiconComponentType })[] = [
   { value: TaskTab.INBOX, label: "Inbox", icon: RiInbox2Line },
   { value: TaskTab.TODAY, label: "Today", icon: RiSunLine },
-  { value: TaskTab.ALL, label: "All", icon: RiListCheck3 },
+  { value: TaskTab.ALL, label: "All" },
 ];
 
 export const TASK_GROUP_LABELS: Record<TaskGroupKey, string> = {
@@ -126,16 +127,14 @@ export const TASK_GROUP_LABELS: Record<TaskGroupKey, string> = {
   [TaskGroupKey.NO_DATE]: "No date",
 };
 
-export const TAB_GROUPS: Record<TaskTab, TaskGroupKey[]> = {
-  [TaskTab.INBOX]: [TaskGroupKey.NO_DATE],
-  [TaskTab.TODAY]: [TaskGroupKey.OVERDUE, TaskGroupKey.TODAY],
-  [TaskTab.ALL]: [
-    TaskGroupKey.OVERDUE,
-    TaskGroupKey.TODAY,
-    TaskGroupKey.UPCOMING,
-    TaskGroupKey.NO_DATE,
-  ],
-};
+export const DATE_GROUPS: TaskGroupKey[] = [
+  TaskGroupKey.OVERDUE,
+  TaskGroupKey.TODAY,
+  TaskGroupKey.UPCOMING,
+  TaskGroupKey.NO_DATE,
+];
+
+export const TODAY_GROUPS: TaskGroupKey[] = [TaskGroupKey.OVERDUE, TaskGroupKey.TODAY];
 
 export const DUE_SHORTCUT_OPTIONS: (IconOption<DueShortcut> & { offsetDays: number })[] = [
   { value: DueShortcut.TODAY, label: "Today", icon: RiSunLine, offsetDays: 0 },
@@ -229,6 +228,7 @@ export const TOOLBAR_COPY = {
 } as const;
 
 export enum QuickAddTokenKind {
+  LIST = "LIST",
   DATE = "DATE",
   DURATION = "DURATION",
   PRIORITY = "PRIORITY",
@@ -237,6 +237,8 @@ export enum QuickAddTokenKind {
 export const QUICK_ADD_PATTERNS = {
   DURATION: /\b(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?)\b/gi,
   PRIORITY: /\bp([1-3])\b/gi,
+  LIST: /(?<=^|\s)#(\S+)/g,
+  LIST_NAME_SPACES: /\s+/g,
   FILLER: /\b(?:for|at|on|by)\s*$/i,
   HOUR_UNIT: /^h/i,
   WHITESPACE: /\s+/g,
@@ -257,6 +259,18 @@ export const PRIORITY_TONE: Record<TodoPriority, string> = {
 
 export const QUICK_ADD_COPY = {
   ADDS_TO: "Adds to",
-  INBOX: "Inbox",
   TODAY: "Today",
+} as const;
+
+export const LISTS_COPY = {
+  LISTS: "Lists",
+  NEW_LIST: "New list",
+  NAME: "List name",
+  CREATE: "Create",
+  SAVE: "Save",
+  CANCEL: "Cancel",
+  DELETE: "Delete",
+  EDIT: "Edit",
+  MOVE_TO: "Move to",
+  COLOUR: "List colour",
 } as const;

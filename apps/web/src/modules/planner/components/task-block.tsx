@@ -25,22 +25,19 @@ import { timeGridSlot } from "@zaped/ui/components/time-grid";
 import { addMinutes, format } from "date-fns";
 import { useState } from "react";
 
-import {
-  DND_ID_PREFIX,
-  DragKind,
-  SHORT_BLOCK_MAX_MINUTES,
-  TASK_BLOCK_COLOR,
-  TASK_CARD_COPY,
-} from "../constants";
+import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES, TASK_CARD_COPY } from "../constants";
 import { formatClock, formatDuration, minutesOf } from "../lib/dates";
+import { colorOf } from "../lib/colors";
 import { dndId, dragDataOf, type DragData } from "../lib/dnd";
 import { durationOf } from "../lib/schedule";
+import { usePlannerLists } from "../lists-context";
 import type { ScheduledTodo, TodoActions } from "../types";
 
 const CARD_DATE_FORMAT = "EEE d MMM";
 
 export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: TodoActions }) {
   const [open, setOpen] = useState(false);
+  const color = colorOf(todo, usePlannerLists().listsById);
   const moveData: DragData = { kind: DragKind.MOVE, todo };
   const resizeData: DragData = { kind: DragKind.RESIZE, todo };
   const move = useDraggable({ id: dndId(DND_ID_PREFIX.BLOCK, todo), data: moveData });
@@ -57,7 +54,7 @@ export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: Tod
         render={
           <EventBlock
             variant="task"
-            color={TASK_BLOCK_COLOR}
+            color={color}
             ref={move.setNodeRef}
             {...move.attributes}
             {...move.listeners}
@@ -82,10 +79,10 @@ export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: Tod
       >
         <EventCard>
           <EventCardHeader>
-            <EventCardBar color={TASK_BLOCK_COLOR} />
+            <EventCardBar color={color} />
             <EventCardHeading>
               <EventCardTitle>
-                <EventBlockDot color={TASK_BLOCK_COLOR} />
+                <EventBlockDot color={color} />
                 {todo.text}
               </EventCardTitle>
               <EventCardTime>
