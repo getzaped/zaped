@@ -92,7 +92,7 @@ export function MonthPane({
   }
 
   return (
-    <MonthGrid className="flex-1 pb-20">
+    <MonthGrid className="flex-1">
       <MonthGridWeekdays>
         {days.slice(0, DAYS_PER_WEEK).map((day) => (
           <MonthGridWeekday key={day.toISOString()} weekend={shaded(day)}>
