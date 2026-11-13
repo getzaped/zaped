@@ -13,7 +13,14 @@ import { DragChipOverlay } from "../components/drag-chip-overlay";
 import { PlannerToolbar } from "../components/planner-toolbar";
 import { SearchPalette } from "../components/search-palette";
 import { TaskPane } from "../components/task-pane";
-import { LAYOUT_COLUMNS, PlannerLayout, SETTINGS_PATH, Shortcut, TaskTab } from "../constants";
+import {
+  LAYOUT_COLUMNS,
+  PlannerLayout,
+  PlannerView,
+  SETTINGS_PATH,
+  Shortcut,
+  TaskTab,
+} from "../constants";
 import { useLists } from "../hooks/use-lists";
 import { useNow } from "../hooks/use-now";
 import { usePlannerShortcuts } from "../hooks/use-planner-shortcuts";
@@ -111,7 +118,9 @@ export function PlannerPage() {
           date: isSameDay(todo.scheduledAt, now) ? undefined : toDayKey(todo.scheduledAt),
         }),
       });
-      setPendingReveal(`[data-slot=time-grid] [data-task-id="${todo.id}"]`);
+      setPendingReveal(
+        `:is([data-slot=time-grid], [data-slot=month-grid]) [data-task-id="${todo.id}"]`,
+      );
       return;
     }
     const list = lists.listsById.get(todo.listId);
@@ -173,6 +182,15 @@ export function PlannerPage() {
               view={calendarView}
               onDateChange={setDate}
               onViewChange={(view) => navigate({ search: (prev) => ({ ...prev, view }) })}
+              onOpenDay={(day) =>
+                navigate({
+                  search: (prev) => ({
+                    ...prev,
+                    view: PlannerView.DAY,
+                    date: isSameDay(day, now) ? undefined : toDayKey(day),
+                  }),
+                })
+              }
               actions={actions}
               dnd={dnd}
             />

@@ -64,7 +64,7 @@ export const SETTINGS_COPY = {
   OPENING: "When the planner opens",
   OPENING_HINT: "A link that names a view or layout still wins.",
   VIEW: "Calendar view",
-  VIEW_HINT: "Show a single day or the whole week.",
+  VIEW_HINT: "Show a day, a week or a whole month.",
   LAYOUT: "Layout",
   LAYOUT_HINT: "Tasks, calendar, or both side by side.",
   TAB: "Task list",

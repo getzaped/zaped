@@ -17,6 +17,7 @@ export enum WeekStart {
 export enum PreferredView {
   DAY = "day",
   WEEK = "week",
+  MONTH = "month",
 }
 
 export enum PreferredLayout {

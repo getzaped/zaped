@@ -16,6 +16,7 @@ import { TodoPriority } from "@/constants/todo";
 export enum PlannerView {
   DAY = "day",
   WEEK = "week",
+  MONTH = "month",
 }
 
 export enum TaskTab {
@@ -121,7 +122,15 @@ export const PRIORITY_SORT_LAST = Number.MAX_SAFE_INTEGER;
 export const PLANNER_VIEW_OPTIONS: Option<PlannerView>[] = [
   { value: PlannerView.DAY, label: "Day" },
   { value: PlannerView.WEEK, label: "Week" },
+  { value: PlannerView.MONTH, label: "Month" },
 ];
+
+export const MONTH_LAYOUT_PX = { DAY_CHROME: 34, CHIP: 24, MORE: 22 } as const;
+
+export const MONTH_COPY = {
+  MORE: (count: number) => `+${count} more`,
+  OPEN_DAY: (label: string) => `Open ${label}`,
+} as const;
 
 export const TASK_TAB_OPTIONS: (Option<TaskTab> & { icon?: RemixiconComponentType })[] = [
   { value: TaskTab.INBOX, label: "Inbox", icon: RiInbox2Line },

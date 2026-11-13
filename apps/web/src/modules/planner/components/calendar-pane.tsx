@@ -14,7 +14,7 @@ import {
   TimeGridNow,
   TimeGridTimezone,
 } from "@zaped/ui/components/time-grid";
-import { addDays, addWeeks, getWeek, isSameDay, isWeekend } from "date-fns";
+import { addDays, addMonths, addWeeks, getWeek, isSameDay, isWeekend } from "date-fns";
 import { useEffect, useRef, type ComponentProps } from "react";
 
 import type { ClockFormat, WeekStart } from "@/constants/preference";
@@ -44,17 +44,20 @@ import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { ColumnData } from "../lib/dnd";
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
+import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
 const STEP_BY_VIEW: Record<PlannerView, (date: Date, amount: number) => Date> = {
   [PlannerView.DAY]: addDays,
   [PlannerView.WEEK]: addWeeks,
+  [PlannerView.MONTH]: addMonths,
 };
 
-const GRID_DAYS_BY_VIEW = {
+const GRID_DAYS_BY_VIEW: Record<PlannerView, 1 | typeof DAYS_PER_WEEK> = {
   [PlannerView.DAY]: 1,
   [PlannerView.WEEK]: DAYS_PER_WEEK,
-} as const;
+  [PlannerView.MONTH]: DAYS_PER_WEEK,
+};
 
 function DayBlocks({ todos, actions }: { todos: ScheduledTodo[]; actions: TodoActions }) {
   const lanes = lanesOf(todos);
@@ -142,13 +145,15 @@ function CalendarBar({
         weekStartsOn={weekStartsOn}
         today={now}
       />
-      <Badge>
-        {WEEK_BADGE_PREFIX}
-        {getWeek(date, {
-          weekStartsOn,
-          firstWeekContainsDate: WEEK_FIRST_CONTAINS_DATE[weekStartsOn],
-        })}
-      </Badge>
+      {view !== PlannerView.MONTH && (
+        <Badge>
+          {WEEK_BADGE_PREFIX}
+          {getWeek(date, {
+            weekStartsOn,
+            firstWeekContainsDate: WEEK_FIRST_CONTAINS_DATE[weekStartsOn],
+          })}
+        </Badge>
+      )}
       <div className="ml-auto flex items-center gap-2">
         <DateNavPager
           view={view}
@@ -177,6 +182,7 @@ export function CalendarPane({
   view,
   onDateChange,
   onViewChange,
+  onOpenDay,
   actions,
   dnd,
 }: {
@@ -186,6 +192,7 @@ export function CalendarPane({
   view: PlannerView;
   onDateChange: (date: Date) => void;
   onViewChange: (view: PlannerView) => void;
+  onOpenDay: (day: Date) => void;
   actions: TodoActions;
   dnd: TimeblockDnd;
 }) {
@@ -198,10 +205,12 @@ export function CalendarPane({
   const nowMinutes = minutesOf(now);
   const shaded = (day: Date) => shadeWeekends && isWeekend(day);
   const startHour = useRef(dayStartHour);
+  const isMonth = view === PlannerView.MONTH;
 
   useEffect(() => {
+    if (isMonth) return;
     grid.current?.scrollTo({ top: HOUR_HEIGHT_PX * startHour.current - SCROLL_TOP_OFFSET_PX });
-  }, []);
+  }, [isMonth]);
 
   return (
     <main className="flex min-h-0 min-w-0 flex-col">
@@ -213,46 +222,58 @@ export function CalendarPane({
         onDateChange={onDateChange}
         onViewChange={onViewChange}
       />
-      <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1 pb-20">
-        <TimeGridHeader>
-          <TimeGridDays>
-            <TimeGridTimezone>{formatTimezone(now)}</TimeGridTimezone>
+      {isMonth ? (
+        <MonthPane
+          scheduled={scheduled}
+          date={date}
+          now={now}
+          actions={actions}
+          onOpenDay={onOpenDay}
+        />
+      ) : (
+        <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1 pb-20">
+          <TimeGridHeader>
+            <TimeGridDays>
+              <TimeGridTimezone>{formatTimezone(now)}</TimeGridTimezone>
+              {days.map((day) => (
+                <TimeGridDay
+                  key={day.toISOString()}
+                  weekday={formatWeekday(day)}
+                  date={formatDayOfMonth(day)}
+                  today={isSameDay(day, now)}
+                  weekend={shaded(day)}
+                />
+              ))}
+            </TimeGridDays>
+          </TimeGridHeader>
+          <TimeGridBody>
+            <TimeGridGutter
+              format={(hour) => formatHour(hour, clockFormat)}
+              now={
+                showsToday
+                  ? { minutes: nowMinutes, label: formatClock(now, clockFormat) }
+                  : undefined
+              }
+              marks={dropMarks(dnd.drag, clockFormat)}
+            />
             {days.map((day) => (
-              <TimeGridDay
+              <DroppableColumn
                 key={day.toISOString()}
-                weekday={formatWeekday(day)}
-                date={formatDayOfMonth(day)}
-                today={isSameDay(day, now)}
+                day={day}
+                register={dnd.registerColumn}
                 weekend={shaded(day)}
-              />
+              >
+                <DayBlocks
+                  todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
+                  actions={actions}
+                />
+                <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
+              </DroppableColumn>
             ))}
-          </TimeGridDays>
-        </TimeGridHeader>
-        <TimeGridBody>
-          <TimeGridGutter
-            format={(hour) => formatHour(hour, clockFormat)}
-            now={
-              showsToday ? { minutes: nowMinutes, label: formatClock(now, clockFormat) } : undefined
-            }
-            marks={dropMarks(dnd.drag, clockFormat)}
-          />
-          {days.map((day) => (
-            <DroppableColumn
-              key={day.toISOString()}
-              day={day}
-              register={dnd.registerColumn}
-              weekend={shaded(day)}
-            >
-              <DayBlocks
-                todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
-                actions={actions}
-              />
-              <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
-            </DroppableColumn>
-          ))}
-          {showsToday && <TimeGridNow minutes={nowMinutes} />}
-        </TimeGridBody>
-      </TimeGrid>
+            {showsToday && <TimeGridNow minutes={nowMinutes} />}
+          </TimeGridBody>
+        </TimeGrid>
+      )}
     </main>
   );
 }
