@@ -62,7 +62,7 @@ function Row({ task, a, first }: { task: Task; a: Args; first: boolean }) {
       scheduled={task.scheduled}
       dragging={a.state === "dragging" && first}
     >
-      <TaskRowGrip />
+      <TaskRowGrip aria-label={`Move ${task.title}`} />
       <TaskRowCheck
         color={lists[task.list]}
         defaultChecked={done}
@@ -121,7 +121,7 @@ export const taskRowStory = defineStory({
   code: (a) =>
     [
       `<TaskRow${a.layout !== "stacked" ? ` layout="${a.layout}"` : ""} scheduled>`,
-      "  <TaskRowGrip />",
+      '  <TaskRowGrip aria-label="Move Pitch deck" />',
       '  <TaskRowCheck color="var(--color-blue-500)" />',
       "  <TaskRowContent>",
       "    <TaskRowTitle>Pitch deck</TaskRowTitle>",
