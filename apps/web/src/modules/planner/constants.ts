@@ -14,21 +14,27 @@ export enum PlannerView {
 }
 
 export enum TaskTab {
-  INBOX = "inbox",
-  TODAY = "today",
-  ALL = "all",
+  INBOX = "INBOX",
+  TODAY = "TODAY",
+  ALL = "ALL",
 }
 
 export enum TaskGroupKey {
-  OVERDUE = "overdue",
-  TODAY = "today",
-  UPCOMING = "upcoming",
-  NO_DATE = "no-date",
+  OVERDUE = "OVERDUE",
+  TODAY = "TODAY",
+  UPCOMING = "UPCOMING",
+  NO_DATE = "NO_DATE",
 }
 
 export enum DueShortcut {
-  TODAY = "today",
-  TOMORROW = "tomorrow",
+  TODAY = "TODAY",
+  TOMORROW = "TOMORROW",
+}
+
+export enum DragKind {
+  SCHEDULE = "SCHEDULE",
+  MOVE = "MOVE",
+  RESIZE = "RESIZE",
 }
 
 export type Option<T> = { value: T; label: string };
@@ -50,6 +56,35 @@ export const SCROLL_TO_HOUR = 8;
 export const SCROLL_TOP_OFFSET_PX = 16;
 
 export const DEFAULT_DURATION_MINUTES = 30;
+
+export const MIN_DURATION_MINUTES = 15;
+
+export const SNAP_MINUTES = 15;
+
+export const MINUTES_PER_HOUR = 60;
+
+export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+
+export const DRAG_THRESHOLD_PX = 4;
+
+export const CHIP_OFFSET_PX = { X: 12, Y: 8 } as const;
+
+export const DND_ID_PREFIX = {
+  TASK: "task",
+  BLOCK: "block",
+  RESIZE: "resize",
+} as const;
+
+export const DRAG_ANNOUNCEMENTS = {
+  INSTRUCTIONS:
+    "Press space to pick up a task. Use the arrow keys to move it between days and times, space or enter to drop it, and escape to cancel.",
+  PICKED_UP: (title: string) => `Picked up ${title}.`,
+  OVER: (title: string, slot: string) => `${title} is over ${slot}.`,
+  OUTSIDE: (title: string) => `${title} is outside the calendar.`,
+  DROPPED: (title: string, slot: string) => `${title} scheduled for ${slot}.`,
+  NOT_DROPPED: (title: string) => `${title} was not scheduled.`,
+  CANCELLED: (title: string) => `Cancelled moving ${title}.`,
+} as const;
 
 export const SHORT_BLOCK_MAX_MINUTES = 30;
 
@@ -106,28 +141,28 @@ export const RELATIVE_DAY_LABELS: Record<number, string> = {
 };
 
 export const TASK_PANE_COPY = {
-  quickAddPlaceholder: "Add a task",
-  quickAddLabel: "New task",
-  quickAddShortcut: "N",
-  emptyTitle: "Nothing here",
-  emptyDescription: "Add a task above.",
+  QUICK_ADD_PLACEHOLDER: "Add a task",
+  QUICK_ADD_LABEL: "New task",
+  QUICK_ADD_SHORTCUT: "N",
+  EMPTY_TITLE: "Nothing here",
+  EMPTY_DESCRIPTION: "Add a task above.",
 } as const;
 
 export const TASK_ROW_COPY = {
-  complete: "Complete",
+  COMPLETE: "Complete",
 } as const;
 
 export const TASK_MENU_COPY = {
-  more: "More for",
-  removeDate: "Remove date",
-  priority: "Priority",
-  delete: "Delete",
+  MORE: "More for",
+  REMOVE_DATE: "Remove date",
+  PRIORITY: "Priority",
+  DELETE: "Delete",
 } as const;
 
 export const TASK_CARD_COPY = {
-  delete: "Delete",
-  close: "Close",
-  unschedule: "Unschedule",
-  markDone: "Mark done",
-  markNotDone: "Mark not done",
+  DELETE: "Delete",
+  CLOSE: "Close",
+  UNSCHEDULE: "Unschedule",
+  MARK_DONE: "Mark done",
+  MARK_NOT_DONE: "Mark not done",
 } as const;

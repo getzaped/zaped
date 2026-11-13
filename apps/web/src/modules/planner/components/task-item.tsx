@@ -5,6 +5,7 @@ import {
   RiFlag2Line,
   RiMore2Fill,
 } from "@remixicon/react";
+import { useDraggable } from "@dnd-kit/core";
 import { TodoPriority } from "@/constants/todo";
 import { Button } from "@zaped/ui/components/button";
 import {
@@ -25,13 +26,17 @@ import {
   TaskRowCheck,
   TaskRowContent,
   TaskRowFlag,
+  TaskRowGrip,
   TaskRowMeta,
   TaskRowTitle,
   TaskRowWhen,
 } from "@zaped/ui/components/task-row";
 import { addDays } from "date-fns";
+import type { PointerEvent } from "react";
 
 import {
+  DND_ID_PREFIX,
+  DragKind,
   DUE_SHORTCUT_OPTIONS,
   NO_PRIORITY_OPTION,
   PRIORITY_OPTIONS,
@@ -45,7 +50,10 @@ import {
   fromDayKey,
   toDayKey,
 } from "../lib/dates";
+import { dndId, type DragData } from "../lib/dnd";
 import type { Todo, TodoActions } from "../types";
+
+const stopPropagation = (event: PointerEvent) => event.stopPropagation();
 
 const NO_PRIORITY_VALUE = String(NO_PRIORITY_OPTION.value);
 
@@ -77,7 +85,7 @@ function TaskMenu({ todo, today, actions }: { todo: Todo; today: Date; actions: 
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`${TASK_MENU_COPY.more} ${todo.text}`}
+            aria-label={`${TASK_MENU_COPY.MORE} ${todo.text}`}
           />
         }
       >
@@ -98,13 +106,13 @@ function TaskMenu({ todo, today, actions }: { todo: Todo; today: Date; actions: 
             onClick={() => actions.update(todo, { dueOn: null, scheduledAt: null })}
           >
             <RiCalendarCloseLine />
-            {TASK_MENU_COPY.removeDate}
+            {TASK_MENU_COPY.REMOVE_DATE}
           </DropdownMenuItem>
         )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <RiFlag2Line />
-            {TASK_MENU_COPY.priority}
+            {TASK_MENU_COPY.PRIORITY}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             <DropdownMenuRadioGroup
@@ -129,7 +137,7 @@ function TaskMenu({ todo, today, actions }: { todo: Todo; today: Date; actions: 
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={() => actions.remove(todo)}>
           <RiDeleteBin6Line />
-          {TASK_MENU_COPY.delete}
+          {TASK_MENU_COPY.DELETE}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -145,12 +153,32 @@ export function TaskItem({
   today: Date;
   actions: TodoActions;
 }) {
+  const data: DragData = { kind: DragKind.SCHEDULE, todo };
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: dndId(DND_ID_PREFIX.TASK, todo),
+    data,
+  });
+
   return (
-    <TaskRow layout="inline" done={todo.completed} scheduled={Boolean(todo.scheduledAt)}>
+    <TaskRow
+      ref={(element: HTMLDivElement | null) => {
+        setNodeRef(element);
+        setActivatorNodeRef(element);
+      }}
+      {...attributes}
+      {...listeners}
+      layout="inline"
+      done={todo.completed}
+      scheduled={Boolean(todo.scheduledAt)}
+      dragging={isDragging}
+      className="cursor-grab"
+    >
+      <TaskRowGrip />
       <TaskRowCheck
+        onPointerDown={stopPropagation}
         checked={todo.completed}
         onCheckedChange={() => actions.toggle(todo)}
-        aria-label={`${TASK_ROW_COPY.complete} ${todo.text}`}
+        aria-label={`${TASK_ROW_COPY.COMPLETE} ${todo.text}`}
       />
       <TaskRowContent>
         <TaskRowTitle>
@@ -161,7 +189,7 @@ export function TaskItem({
           <TaskWhen todo={todo} today={today} />
         </TaskRowMeta>
       </TaskRowContent>
-      <TaskRowActions>
+      <TaskRowActions onPointerDown={stopPropagation}>
         <TaskMenu todo={todo} today={today} actions={actions} />
       </TaskRowActions>
     </TaskRow>

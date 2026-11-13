@@ -1,3 +1,4 @@
+import { useDroppable } from "@dnd-kit/core";
 import { Badge } from "@zaped/ui/components/badge";
 import { DateNavPager, DateNavTitle } from "@zaped/ui/components/date-nav";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
@@ -7,13 +8,14 @@ import {
   TimeGridColumn,
   TimeGridDay,
   TimeGridDays,
+  TimeGridDrop,
   TimeGridGutter,
   TimeGridHeader,
   TimeGridNow,
   TimeGridTimezone,
 } from "@zaped/ui/components/time-grid";
 import { addDays, addWeeks, getISOWeek, isSameDay, isWeekend } from "date-fns";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 
 import {
   DAYS_PER_WEEK,
@@ -26,14 +28,19 @@ import {
   WEEK_STARTS_ON,
 } from "../constants";
 import {
+  atMinutes,
   formatClock,
   formatDayOfMonth,
   formatTimezone,
   formatWeekday,
   minutesOf,
+  toDayKey,
   visibleDays,
 } from "../lib/dates";
-import { isScheduled, type Todo, type TodoActions } from "../types";
+import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
+import type { ColumnData } from "../lib/dnd";
+import { findClash } from "../lib/schedule";
+import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { TaskBlock } from "./task-block";
 
 const STEP_BY_VIEW: Record<PlannerView, (date: Date, amount: number) => Date> = {
@@ -45,6 +52,59 @@ const GRID_DAYS_BY_VIEW = {
   [PlannerView.DAY]: 1,
   [PlannerView.WEEK]: DAYS_PER_WEEK,
 } as const;
+
+function DroppableColumn({
+  day,
+  register,
+  ...props
+}: ComponentProps<typeof TimeGridColumn> & {
+  day: Date;
+  register: TimeblockDnd["registerColumn"];
+}) {
+  const data: ColumnData = { day };
+  const { setNodeRef } = useDroppable({ id: toDayKey(day), data });
+
+  return (
+    <TimeGridColumn
+      ref={(element: HTMLDivElement | null) => {
+        setNodeRef(element);
+        if (!element) return;
+        const unregister = register(day, element);
+        return () => {
+          setNodeRef(null);
+          unregister();
+        };
+      }}
+      {...props}
+    />
+  );
+}
+
+function dropMarks(drag: DragState | null) {
+  if (!drag?.target) return [];
+  const { day, start, duration } = drag.target;
+  return [start, start + duration].map((minutes) => ({
+    minutes,
+    label: formatClock(atMinutes(day, minutes)),
+  }));
+}
+
+function DropOutline({
+  drag,
+  day,
+  scheduled,
+}: {
+  drag: DragState | null;
+  day: Date;
+  scheduled: ScheduledTodo[];
+}) {
+  const target = drag?.target;
+  if (!drag || !target || !isSameDay(target.day, day)) return null;
+  const clash = findClash(scheduled, drag.todo, target);
+  return (
+    <TimeGridDrop start={target.start} end={target.start + target.duration} clash={clash?.text} />
+  );
+}
 
 function CalendarBar({
   now,
@@ -103,6 +163,7 @@ export function CalendarPane({
   onDateChange,
   onViewChange,
   actions,
+  dnd,
 }: {
   todos: Todo[];
   now: Date;
@@ -111,6 +172,7 @@ export function CalendarPane({
   onDateChange: (date: Date) => void;
   onViewChange: (view: PlannerView) => void;
   actions: TodoActions;
+  dnd: TimeblockDnd;
 }) {
   const grid = useRef<HTMLDivElement>(null);
   const days = visibleDays(date, view);
@@ -149,15 +211,22 @@ export function CalendarPane({
         <TimeGridBody>
           <TimeGridGutter
             now={showsToday ? { minutes: nowMinutes, label: formatClock(now) } : undefined}
+            marks={dropMarks(dnd.drag)}
           />
           {days.map((day) => (
-            <TimeGridColumn key={day.toISOString()} weekend={isWeekend(day)}>
+            <DroppableColumn
+              key={day.toISOString()}
+              day={day}
+              register={dnd.registerColumn}
+              weekend={isWeekend(day)}
+            >
               {scheduled
                 .filter((todo) => isSameDay(todo.scheduledAt, day))
                 .map((todo) => (
                   <TaskBlock key={todo.id} todo={todo} actions={actions} />
                 ))}
-            </TimeGridColumn>
+              <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
+            </DroppableColumn>
           ))}
           {showsToday && <TimeGridNow minutes={nowMinutes} />}
         </TimeGridBody>
