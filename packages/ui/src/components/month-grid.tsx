@@ -55,16 +55,23 @@ function MonthGridDay({
   outside = false,
   today = false,
   weekend = false,
+  target = false,
   ...props
-}: ComponentProps<"div"> & { outside?: boolean; today?: boolean; weekend?: boolean }) {
+}: ComponentProps<"div"> & {
+  outside?: boolean;
+  today?: boolean;
+  weekend?: boolean;
+  target?: boolean;
+}) {
   return (
     <div
       data-slot="month-grid-day"
       data-outside={outside || undefined}
       data-today={today || undefined}
       data-weekend={weekend || undefined}
+      data-target={target || undefined}
       className={cn(
-        "group/month-day flex min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden border-b border-l border-border p-1 nth-[7n+1]:border-l-0 data-weekend:bg-muted",
+        "group/month-day flex min-h-0 min-w-0 flex-col gap-0.5 overflow-hidden border-b border-l border-border p-1 nth-[7n+1]:border-l-0 data-weekend:bg-muted data-target:bg-[color:color-mix(in_srgb,var(--brand)_8%,var(--background))] data-target:inset-ring-2 data-target:inset-ring-brand",
         className,
       )}
       {...props}
@@ -90,18 +97,20 @@ function MonthGridEvent({
   className,
   color = DEFAULT_EVENT_COLOR,
   done = false,
+  dragging = false,
   style,
   children,
   ...props
-}: ComponentProps<"button"> & { color?: string; done?: boolean }) {
+}: ComponentProps<"button"> & { color?: string; done?: boolean; dragging?: boolean }) {
   return (
     <button
       type="button"
       data-slot="month-grid-event"
       data-done={done || undefined}
+      data-dragging={dragging || undefined}
       style={{ ...eventColorStyle(color), ...style }}
       className={cn(
-        "group/month-event flex h-5.5 w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-foreground outline-none transition-colors duration-200 ease-out hover:bg-[color:color-mix(in_srgb,var(--event-color)_14%,transparent)] focus-visible:shadow-focus data-done:text-subtle-foreground",
+        "group/month-event flex h-5.5 w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs text-foreground outline-none transition duration-200 ease-out hover:bg-[color:color-mix(in_srgb,var(--event-color)_14%,transparent)] focus-visible:shadow-focus data-done:text-subtle-foreground data-dragging:opacity-35",
         className,
       )}
       {...props}

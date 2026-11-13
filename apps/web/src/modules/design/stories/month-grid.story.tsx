@@ -27,6 +27,10 @@ const MONTH = new Date(2026, 10, 1);
 const TODAY = new Date(2026, 10, 13);
 const VISIBLE = 2;
 
+const DROP_DAY = 17;
+
+const DRAGGED_TITLE = "Lunch with Sam";
+
 const tone = (name: string) => `var(--color-${name}-500)`;
 
 type Sample = { day: number; time: string; title: string; color: string; done?: boolean };
@@ -76,6 +80,7 @@ function Month({ a }: { a: Args }) {
                 outside={!inMonth}
                 today={day.getTime() === TODAY.getTime()}
                 weekend={Boolean(a.weekends) && isWeekend(day)}
+                target={Boolean(a.dragging) && inMonth && day.getDate() === DROP_DAY}
               >
                 <MonthGridDate>{format(day, "d")}</MonthGridDate>
                 {events.slice(0, VISIBLE).map((event) => (
@@ -83,6 +88,7 @@ function Month({ a }: { a: Args }) {
                     key={event.title + event.time}
                     color={tone(event.color)}
                     done={event.done}
+                    dragging={Boolean(a.dragging) && event.title === DRAGGED_TITLE}
                   >
                     <MonthGridEventTime>{event.time}</MonthGridEventTime>
                     <MonthGridEventTitle>{event.title}</MonthGridEventTitle>
@@ -105,10 +111,11 @@ export const monthGridStory = defineStory({
   title: "Month grid",
   group: "Compounds",
   description:
-    "The month calendar: a weekday header and a week-per-row grid. Days outside the month are muted, today's date is a brand pill, weekends can be shaded, and each day lists one-line event chips with a colour dot, a time and a title, then '+N more'.",
+    "The month calendar: a weekday header and a week-per-row grid. Days outside the month are muted, today's date is a brand pill, weekends can be shaded, and each day lists one-line event chips with a colour dot, a time and a title, then '+N more'. While dragging, the day under the pointer gets a brand outline and the chip being moved is dimmed.",
   args: {
     startsOn: { control: "select", options: ["Monday", "Sunday"], default: "Monday" },
     weekends: { control: "boolean", default: true },
+    dragging: { control: "boolean", default: false },
   },
   render: (a) => <Month a={a} />,
   code: () =>
