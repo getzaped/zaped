@@ -10,29 +10,27 @@ import {
   ThemePreference,
   WeekStart,
 } from "../constants/preference";
+import { enumValue } from "./enum-value";
 
-const valueOf = <T extends Record<string, string>>(values: T) =>
-  z.custom<`${T[keyof T]}`>(
-    (value) => typeof value === "string" && Object.values(values).includes(value),
-  );
+export const preferenceFields = {
+  theme: enumValue(ThemePreference),
+  weekStartsOn: z.number().int().min(WeekStart.SUNDAY).max(WeekStart.MONDAY),
+  clockFormat: enumValue(ClockFormat),
+  shadeWeekends: z.boolean(),
+  defaultView: enumValue(PreferredView),
+  defaultLayout: enumValue(PreferredLayout),
+  defaultTab: enumValue(PreferredTab),
+  blockMinutes: z
+    .number()
+    .int()
+    .min(BLOCK_MINUTES.MIN)
+    .max(BLOCK_MINUTES.MAX)
+    .multipleOf(BLOCK_MINUTES.STEP),
+  dayStartHour: z.number().int().min(DAY_START_HOUR.MIN).max(DAY_START_HOUR.MAX),
+};
 
 export const updatePreferenceInput = z
-  .object({
-    theme: valueOf(ThemePreference),
-    weekStartsOn: z.number().int().min(WeekStart.SUNDAY).max(WeekStart.MONDAY),
-    clockFormat: valueOf(ClockFormat),
-    shadeWeekends: z.boolean(),
-    defaultView: valueOf(PreferredView),
-    defaultLayout: valueOf(PreferredLayout),
-    defaultTab: valueOf(PreferredTab),
-    blockMinutes: z
-      .number()
-      .int()
-      .min(BLOCK_MINUTES.MIN)
-      .max(BLOCK_MINUTES.MAX)
-      .multipleOf(BLOCK_MINUTES.STEP),
-    dayStartHour: z.number().int().min(DAY_START_HOUR.MIN).max(DAY_START_HOUR.MAX),
-  })
+  .object(preferenceFields)
   .partial()
   .refine((input) => Object.values(input).some((value) => value !== undefined), {
     message: "Nothing to update",
