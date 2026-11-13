@@ -239,7 +239,7 @@ export function CalendarPane({
           onOpenDay={onOpenDay}
         />
       ) : (
-        <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1 pb-20">
+        <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1">
           <TimeGridHeader>
             <TimeGridDays>
               <TimeGridTimezone>{formatTimezone(now)}</TimeGridTimezone>
