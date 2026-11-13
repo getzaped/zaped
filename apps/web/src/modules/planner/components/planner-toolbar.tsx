@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@zaped/ui/components/to
 import { useState, type ReactElement } from "react";
 
 import { authClient } from "@/modules/auth";
+import { clearPreferences } from "@/shared/stores/preferences";
 
 import {
   LAYOUT_OPTIONS,
@@ -112,10 +113,12 @@ function AccountMenu({ onToggleTheme }: { onToggleTheme: () => void }) {
   const { data: session } = authClient.useSession();
   const user = session?.user;
 
-  const signOut = () =>
-    authClient.signOut({
+  const signOut = async () => {
+    await clearPreferences();
+    await authClient.signOut({
       fetchOptions: { onSuccess: () => navigate({ to: ROOT_PATH }) },
     });
+  };
 
   return (
     <DropdownMenu>
