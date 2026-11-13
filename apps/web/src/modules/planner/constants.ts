@@ -228,3 +228,36 @@ export const TOOLBAR_COPY = {
   THEME: "Theme",
   SIGN_OUT: "Sign out",
 } as const;
+
+export enum QuickAddTokenKind {
+  DATE = "DATE",
+  DURATION = "DURATION",
+  PRIORITY = "PRIORITY",
+}
+
+export const QUICK_ADD_PATTERNS = {
+  DURATION: /\b(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?)\b/gi,
+  PRIORITY: /\bp([1-3])\b/gi,
+  FILLER: /\b(?:for|at|on|by)\s*$/i,
+  HOUR_UNIT: /^h/i,
+  WHITESPACE: /\s+/g,
+} as const;
+
+export const DURATION_UNIT_MINUTES = {
+  HOUR: 60,
+  MINUTE: 1,
+} as const;
+
+export const PRIORITY_LABEL_PREFIX = "P";
+
+export const PRIORITY_TONE: Record<TodoPriority, string> = {
+  [TodoPriority.HIGH]: "text-red-base",
+  [TodoPriority.MEDIUM]: "text-orange-base",
+  [TodoPriority.LOW]: "text-blue-base",
+};
+
+export const QUICK_ADD_COPY = {
+  ADDS_TO: "Adds to",
+  INBOX: "Inbox",
+  TODAY: "Today",
+} as const;

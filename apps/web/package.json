@@ -29,6 +29,7 @@
     "@zaped/api": "workspace:*",
     "@zaped/ui": "workspace:*",
     "better-auth": "catalog:",
+    "chrono-node": "2.10.3",
     "date-fns": "^4.4.0",
     "lucide-react": "^1.56.0",
     "next-themes": "catalog:",
