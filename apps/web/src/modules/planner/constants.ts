@@ -1,6 +1,8 @@
 import {
+  RiCalendar2Line,
   RiCalendarLine,
   RiInbox2Line,
+  RiLayoutLeft2Line,
   RiListCheck3,
   RiSunLine,
   type RemixiconComponentType,
@@ -35,6 +37,21 @@ export enum DragKind {
   SCHEDULE = "SCHEDULE",
   MOVE = "MOVE",
   RESIZE = "RESIZE",
+}
+
+export enum PlannerLayout {
+  TASKS = "tasks",
+  SPLIT = "split",
+  CALENDAR = "calendar",
+}
+
+export enum Shortcut {
+  NEW_TASK = "NEW_TASK",
+  LAYOUT_TASKS = "LAYOUT_TASKS",
+  LAYOUT_SPLIT = "LAYOUT_SPLIT",
+  LAYOUT_CALENDAR = "LAYOUT_CALENDAR",
+  TOGGLE_THEME = "TOGGLE_THEME",
+  GO_TODAY = "GO_TODAY",
 }
 
 export type Option<T> = { value: T; label: string };
@@ -143,7 +160,6 @@ export const RELATIVE_DAY_LABELS: Record<number, string> = {
 export const TASK_PANE_COPY = {
   QUICK_ADD_PLACEHOLDER: "Add a task",
   QUICK_ADD_LABEL: "New task",
-  QUICK_ADD_SHORTCUT: "N",
   EMPTY_TITLE: "Nothing here",
   EMPTY_DESCRIPTION: "Add a task above.",
 } as const;
@@ -165,4 +181,50 @@ export const TASK_CARD_COPY = {
   UNSCHEDULE: "Unschedule",
   MARK_DONE: "Mark done",
   MARK_NOT_DONE: "Mark not done",
+} as const;
+
+export const SHORTCUTS: Record<Shortcut, { CODE: string; ALT: boolean; LABEL: string }> = {
+  [Shortcut.NEW_TASK]: { CODE: "KeyN", ALT: false, LABEL: "N" },
+  [Shortcut.LAYOUT_TASKS]: { CODE: "Digit1", ALT: true, LABEL: "⌥1" },
+  [Shortcut.LAYOUT_SPLIT]: { CODE: "Digit2", ALT: true, LABEL: "⌥2" },
+  [Shortcut.LAYOUT_CALENDAR]: { CODE: "Digit3", ALT: true, LABEL: "⌥3" },
+  [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: false, LABEL: "D" },
+  [Shortcut.GO_TODAY]: { CODE: "KeyT", ALT: false, LABEL: "T" },
+};
+
+export const LAYOUT_OPTIONS: (IconOption<PlannerLayout> & { shortcut: Shortcut })[] = [
+  {
+    value: PlannerLayout.TASKS,
+    label: "Tasks",
+    icon: RiListCheck3,
+    shortcut: Shortcut.LAYOUT_TASKS,
+  },
+  {
+    value: PlannerLayout.SPLIT,
+    label: "Split",
+    icon: RiLayoutLeft2Line,
+    shortcut: Shortcut.LAYOUT_SPLIT,
+  },
+  {
+    value: PlannerLayout.CALENDAR,
+    label: "Calendar",
+    icon: RiCalendar2Line,
+    shortcut: Shortcut.LAYOUT_CALENDAR,
+  },
+];
+
+export const LAYOUT_COLUMNS: Record<PlannerLayout, string> = {
+  [PlannerLayout.TASKS]: "grid-cols-1",
+  [PlannerLayout.SPLIT]: "grid-cols-[340px_minmax(0,1fr)]",
+  [PlannerLayout.CALENDAR]: "grid-cols-1",
+};
+
+export const TOOLBAR_COPY = {
+  LABEL: "zaped",
+  NEW_TASK: "New task",
+  CHANGE_LAYOUT: "Change layout",
+  LAYOUT: "Layout",
+  ACCOUNT: "Account",
+  THEME: "Theme",
+  SIGN_OUT: "Sign out",
 } as const;

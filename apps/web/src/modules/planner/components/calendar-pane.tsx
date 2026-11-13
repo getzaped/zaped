@@ -193,7 +193,7 @@ export function CalendarPane({
         onDateChange={onDateChange}
         onViewChange={onViewChange}
       />
-      <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1">
+      <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1 pb-20">
         <TimeGridHeader>
           <TimeGridDays>
             <TimeGridTimezone>{formatTimezone(now)}</TimeGridTimezone>

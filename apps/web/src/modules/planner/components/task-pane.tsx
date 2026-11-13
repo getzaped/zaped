@@ -11,9 +11,19 @@ import {
   TaskGroupHeader,
   TaskGroupLabel,
 } from "@zaped/ui/components/task-row";
-import { useState, type FormEvent } from "react";
+import { cn } from "@zaped/ui/lib/utils";
+import { useState, type FormEvent, type RefObject } from "react";
 
-import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskGroupKey, TaskTab } from "../constants";
+import {
+  SHORTCUTS,
+  Shortcut,
+  TASK_PANE_COPY,
+  TASK_TAB_OPTIONS,
+  TaskGroupKey,
+  TaskTab,
+} from "../constants";
+
+const ESCAPE_KEY = "Escape";
 import { toDayKey } from "../lib/dates";
 import { countOpen, countOpenInGroups, groupTodos } from "../lib/group";
 import type { Todo, TodoActions } from "../types";
@@ -24,11 +34,13 @@ function QuickAdd({
   today,
   isCreating,
   actions,
+  inputRef,
 }: {
   tab: TaskTab;
   today: Date;
   isCreating: boolean;
   actions: TodoActions;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const [text, setText] = useState("");
 
@@ -48,13 +60,17 @@ function QuickAdd({
       <InputGroup size="sm">
         <InputGroupAddon>{isCreating ? <Spinner /> : <RiAddLine />}</InputGroupAddon>
         <InputGroupInput
+          ref={inputRef}
+          onKeyDown={(event) => {
+            if (event.key === ESCAPE_KEY) event.currentTarget.blur();
+          }}
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={TASK_PANE_COPY.QUICK_ADD_PLACEHOLDER}
           aria-label={TASK_PANE_COPY.QUICK_ADD_LABEL}
         />
         <InputGroupAddon align="inline-end">
-          <Kbd>{TASK_PANE_COPY.QUICK_ADD_SHORTCUT}</Kbd>
+          <Kbd>{SHORTCUTS[Shortcut.NEW_TASK].LABEL}</Kbd>
         </InputGroupAddon>
       </InputGroup>
     </form>
@@ -67,19 +83,23 @@ export function TaskPane({
   isCreating,
   today,
   actions,
+  quickAddRef,
+  className,
 }: {
   todos: Todo[];
   isLoading: boolean;
   isCreating: boolean;
   today: Date;
   actions: TodoActions;
+  quickAddRef: RefObject<HTMLInputElement | null>;
+  className?: string;
 }) {
   const [tab, setTab] = useState(TaskTab.TODAY);
   const groupsFor = groupTodos(todos, today);
   const groups = groupsFor(tab);
 
   return (
-    <aside className="flex min-h-0 min-w-0 flex-col border-r border-border">
+    <aside className={cn("flex min-h-0 min-w-0 flex-col border-r border-border", className)}>
       <div className="flex h-16 shrink-0 items-center border-b border-border px-3">
         <Tabs value={tab} onValueChange={(value: TaskTab) => setTab(value)} className="min-w-0">
           <TabsList variant="pill">
@@ -93,7 +113,13 @@ export function TaskPane({
           </TabsList>
         </Tabs>
       </div>
-      <QuickAdd tab={tab} today={today} isCreating={isCreating} actions={actions} />
+      <QuickAdd
+        tab={tab}
+        today={today}
+        isCreating={isCreating}
+        actions={actions}
+        inputRef={quickAddRef}
+      />
       {isLoading ? (
         <div className="grid flex-1 place-items-center">
           <Spinner />
@@ -107,7 +133,7 @@ export function TaskPane({
         </Empty>
       ) : (
         <ScrollArea fade className="flex-1">
-          <div className="px-2 pb-3">
+          <div className="px-2 pb-20">
             {groups.map((group) => (
               <TaskGroup key={group.key}>
                 <TaskGroupHeader>
