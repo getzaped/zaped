@@ -36,6 +36,8 @@ import { ChipSwatch } from "@zaped/ui/components/chip";
 import { addDays } from "date-fns";
 import type { PointerEvent } from "react";
 
+import { usePreferences } from "@/shared/hooks/use-preferences";
+
 import {
   DND_ID_PREFIX,
   DragKind,
@@ -63,11 +65,12 @@ const stopPropagation = (event: PointerEvent) => event.stopPropagation();
 const NO_PRIORITY_VALUE = String(NO_PRIORITY_OPTION.value);
 
 function TaskWhen({ todo, today }: { todo: Todo; today: Date }) {
+  const { clockFormat } = usePreferences().preferences;
   if (todo.scheduledAt) {
     return (
       <TaskRowWhen>
         <RiCalendarCheckLine />
-        {formatSchedule(todo.scheduledAt, today)}
+        {formatSchedule(todo.scheduledAt, today, clockFormat)}
       </TaskRowWhen>
     );
   }

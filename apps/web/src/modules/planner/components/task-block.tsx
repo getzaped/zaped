@@ -39,6 +39,8 @@ import {
   SNAP_MINUTES,
   TASK_CARD_COPY,
 } from "../constants";
+import { usePreferences } from "@/shared/hooks/use-preferences";
+
 import { formatClock, formatDuration, minutesOf } from "../lib/dates";
 import { colorOf } from "../lib/colors";
 import { dndId, dragDataOf, type DragData } from "../lib/dnd";
@@ -59,6 +61,7 @@ export function TaskBlock({
 }) {
   const [open, setOpen] = useState(false);
   const color = colorOf(todo, usePlannerLists().listsById);
+  const { clockFormat } = usePreferences().preferences;
   const moveData: DragData = { kind: DragKind.MOVE, todo };
   const resizeData: DragData = { kind: DragKind.RESIZE, todo };
   const move = useDraggable({ id: dndId(DND_ID_PREFIX.BLOCK, todo), data: moveData });
@@ -72,7 +75,9 @@ export function TaskBlock({
     actions.update(todo, {
       duration: Math.min(Math.max(duration + minutes, bounds.min), bounds.max),
     });
-  const range = `${formatClock(start)} – ${formatClock(addMinutes(start, duration))}`;
+  const startLabel = formatClock(start, clockFormat);
+  const range = `${startLabel} – ${formatClock(addMinutes(start, duration), clockFormat)}`;
+  const short = duration <= SHORT_BLOCK_MAX_MINUTES;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -86,7 +91,7 @@ export function TaskBlock({
             {...move.attributes}
             {...move.listeners}
             past={todo.completed || isBeingDragged}
-            size={duration <= SHORT_BLOCK_MAX_MINUTES ? "short" : "default"}
+            size={short ? "short" : "default"}
             style={timeGridSlot(startMinutes, startMinutes + duration, lane)}
           />
         }
@@ -95,7 +100,7 @@ export function TaskBlock({
           <EventBlockDot />
           {todo.text}
         </EventBlockTitle>
-        <EventBlockTime>{range}</EventBlockTime>
+        <EventBlockTime>{short ? startLabel : range}</EventBlockTime>
         <EventBlockResize ref={resize.setNodeRef} {...resize.listeners} />
       </PopoverTrigger>
       <PopoverContent

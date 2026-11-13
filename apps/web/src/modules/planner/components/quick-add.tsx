@@ -13,6 +13,8 @@ import { Kbd } from "@zaped/ui/components/kbd";
 import { Spinner } from "@zaped/ui/components/spinner";
 import { useMemo, useState, type FormEvent, type RefObject } from "react";
 
+import { usePreferences } from "@/shared/hooks/use-preferences";
+
 import {
   PRIORITY_TONE,
   QUICK_ADD_COPY,
@@ -102,8 +104,12 @@ export function QuickAdd({
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const { lists, listsById, inbox } = usePlannerLists();
+  const { clockFormat, blockMinutes } = usePreferences().preferences;
   const [text, setText] = useState("");
-  const parsed = useMemo(() => parseQuickAdd(text, today, lists), [text, today, lists]);
+  const parsed = useMemo(
+    () => parseQuickAdd(text, today, lists, clockFormat),
+    [text, today, lists, clockFormat],
+  );
   const listId = parsed.listId ?? listIdOfView(view, inbox) ?? inbox?.id;
   const destination = listId ? listsById.get(listId) : undefined;
 
@@ -117,7 +123,7 @@ export function QuickAdd({
       listId,
       dueOn: dueToday ? toDayKey(today) : dueOn,
       scheduledAt,
-      duration,
+      duration: duration ?? (scheduledAt ? blockMinutes : undefined),
       priority,
     });
     setText("");
