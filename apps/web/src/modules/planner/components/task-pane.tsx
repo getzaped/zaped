@@ -50,11 +50,11 @@ function QuickAdd({
         <InputGroupInput
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder={TASK_PANE_COPY.quickAddPlaceholder}
-          aria-label={TASK_PANE_COPY.quickAddLabel}
+          placeholder={TASK_PANE_COPY.QUICK_ADD_PLACEHOLDER}
+          aria-label={TASK_PANE_COPY.QUICK_ADD_LABEL}
         />
         <InputGroupAddon align="inline-end">
-          <Kbd>{TASK_PANE_COPY.quickAddShortcut}</Kbd>
+          <Kbd>{TASK_PANE_COPY.QUICK_ADD_SHORTCUT}</Kbd>
         </InputGroupAddon>
       </InputGroup>
     </form>
@@ -101,8 +101,8 @@ export function TaskPane({
       ) : groups.length === 0 ? (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>{TASK_PANE_COPY.emptyTitle}</EmptyTitle>
-            <EmptyDescription>{TASK_PANE_COPY.emptyDescription}</EmptyDescription>
+            <EmptyTitle>{TASK_PANE_COPY.EMPTY_TITLE}</EmptyTitle>
+            <EmptyDescription>{TASK_PANE_COPY.EMPTY_DESCRIPTION}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (

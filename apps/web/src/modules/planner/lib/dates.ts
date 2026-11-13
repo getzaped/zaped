@@ -1,5 +1,6 @@
 import {
   addDays,
+  addMinutes,
   differenceInCalendarDays,
   format,
   isSameDay,
@@ -8,9 +9,13 @@ import {
   startOfWeek,
 } from "date-fns";
 
-import { DAYS_PER_WEEK, PlannerView, RELATIVE_DAY_LABELS, WEEK_STARTS_ON } from "../constants";
-
-const MINUTES_PER_HOUR = 60;
+import {
+  DAYS_PER_WEEK,
+  MINUTES_PER_HOUR,
+  PlannerView,
+  RELATIVE_DAY_LABELS,
+  WEEK_STARTS_ON,
+} from "../constants";
 
 const FORMAT = {
   DAY_KEY: "yyyy-MM-dd",
@@ -34,6 +39,8 @@ export const formatClock = (date: Date) => format(date, FORMAT.CLOCK);
 export const formatWeekday = (date: Date) => format(date, FORMAT.WEEKDAY);
 
 export const formatDayOfMonth = (date: Date) => format(date, FORMAT.DAY_OF_MONTH);
+
+export const atMinutes = (day: Date, minutes: number) => addMinutes(startOfDay(day), minutes);
 
 export function visibleDays(date: Date, view: PlannerView) {
   if (view === PlannerView.DAY) return [startOfDay(date)];
