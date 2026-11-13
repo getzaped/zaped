@@ -14,6 +14,9 @@ import { Kbd } from "@zaped/ui/components/kbd";
 import { cn } from "@zaped/ui/lib/utils";
 import { useMemo, useState } from "react";
 
+import type { ClockFormat } from "@/constants/preference";
+import { usePreferences } from "@/shared/hooks/use-preferences";
+
 import { ACTION_OPTIONS, SEARCH_COPY, SHORTCUTS, type Shortcut } from "../constants";
 import { colorOf } from "../lib/colors";
 import { formatDuration, formatRelativeDay, formatSchedule, fromDayKey } from "../lib/dates";
@@ -32,8 +35,8 @@ function matchKeywords(_value: string, search: string, keywords?: string[]) {
   return words.some((word) => word.includes(query)) ? MATCH_SCORE : 0;
 }
 
-function whenOf(todo: Todo, today: Date) {
-  if (todo.scheduledAt) return formatSchedule(todo.scheduledAt, today);
+function whenOf(todo: Todo, today: Date, clock: ClockFormat) {
+  if (todo.scheduledAt) return formatSchedule(todo.scheduledAt, today, clock);
   if (todo.dueOn) return formatRelativeDay(fromDayKey(todo.dueOn), today);
   if (todo.duration) return `~${formatDuration(todo.duration)}`;
   return null;
@@ -57,6 +60,7 @@ export function SearchPalette({
   onAction: (shortcut: Shortcut) => void;
 }) {
   const { lists, listsById } = usePlannerLists();
+  const { clockFormat } = usePreferences().preferences;
   const [query, setQuery] = useState("");
   const sorted = useMemo(
     () => [...todos].sort((a, b) => Number(a.completed) - Number(b.completed)),
@@ -106,7 +110,9 @@ export function SearchPalette({
                   >
                     {todo.text}
                   </span>
-                  <CommandShortcut>{whenOf(todo, today) ?? SEARCH_COPY.NO_DATE}</CommandShortcut>
+                  <CommandShortcut>
+                    {whenOf(todo, today, clockFormat) ?? SEARCH_COPY.NO_DATE}
+                  </CommandShortcut>
                 </CommandItem>
               ))}
             </CommandGroup>

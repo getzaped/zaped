@@ -16,6 +16,8 @@ import {
 } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { ClockFormat } from "@/constants/preference";
+
 import {
   CHIP_OFFSET_PX,
   DRAG_ANNOUNCEMENTS,
@@ -29,7 +31,6 @@ import {
 } from "../constants";
 import { atMinutes, formatClock, formatWeekday, minutesOf, toDayKey } from "../lib/dates";
 import { columnDataOf, dragDataOf, type DragData } from "../lib/dnd";
-import { durationOf } from "../lib/schedule";
 import type { TodoActions } from "../types";
 
 export type DragTarget = { day: Date; start: number; duration: number };
@@ -54,8 +55,8 @@ const minutesAt = (element: HTMLElement, y: number) =>
 const pointerOf = (event: Event | null) =>
   event instanceof MouseEvent ? { x: event.clientX, y: event.clientY } : null;
 
-const describeSlot = (target: DragTarget) =>
-  `${formatWeekday(target.day)} ${formatClock(atMinutes(target.day, target.start))}`;
+const describeSlot = (target: DragTarget, clock: ClockFormat) =>
+  `${formatWeekday(target.day)} ${formatClock(atMinutes(target.day, target.start), clock)}`;
 
 const collisionDetection: CollisionDetection = (args) => {
   const hits = pointerWithin(args);
@@ -72,7 +73,10 @@ export const chipAtPointer: Modifier = ({ transform, activatorEvent, activeNodeR
   };
 };
 
-export function useTimeblockDnd(actions: TodoActions) {
+export function useTimeblockDnd(
+  actions: TodoActions,
+  { blockMinutes, clockFormat }: { blockMinutes: number; clockFormat: ClockFormat },
+) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const columns = useRef(new Map<string, HTMLElement>());
   const grabOffset = useRef(0);
@@ -146,7 +150,7 @@ export function useTimeblockDnd(actions: TodoActions) {
     const live = pointer.current;
     if (!element || !rect) return null;
 
-    const duration = durationOf(data.todo);
+    const duration = data.todo.duration ?? blockMinutes;
     if (data.kind === DragKind.RESIZE) {
       const scheduled = data.todo.scheduledAt;
       if (!scheduled) return null;
@@ -216,13 +220,13 @@ export function useTimeblockDnd(actions: TodoActions) {
     onDragOver: ({ active }) => {
       const target = latestTarget.current;
       return target
-        ? DRAG_ANNOUNCEMENTS.OVER(titleOf(active), describeSlot(target))
+        ? DRAG_ANNOUNCEMENTS.OVER(titleOf(active), describeSlot(target, clockFormat))
         : DRAG_ANNOUNCEMENTS.OUTSIDE(titleOf(active));
     },
     onDragEnd: ({ active }) => {
       const target = latestTarget.current;
       return target
-        ? DRAG_ANNOUNCEMENTS.DROPPED(titleOf(active), describeSlot(target))
+        ? DRAG_ANNOUNCEMENTS.DROPPED(titleOf(active), describeSlot(target, clockFormat))
         : DRAG_ANNOUNCEMENTS.NOT_DROPPED(titleOf(active));
     },
     onDragCancel: ({ active }) => DRAG_ANNOUNCEMENTS.CANCELLED(titleOf(active)),

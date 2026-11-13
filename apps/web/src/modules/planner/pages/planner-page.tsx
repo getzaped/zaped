@@ -1,24 +1,26 @@
 import { DndContext, DragOverlay } from "@dnd-kit/core";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { cn } from "@zaped/ui/lib/utils";
 import { isSameDay } from "date-fns";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 import { ThemeName } from "@/constants/theme";
+import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import { CalendarPane } from "../components/calendar-pane";
 import { DragChipOverlay } from "../components/drag-chip-overlay";
 import { PlannerToolbar } from "../components/planner-toolbar";
 import { SearchPalette } from "../components/search-palette";
 import { TaskPane } from "../components/task-pane";
-import { LAYOUT_COLUMNS, PlannerLayout, Shortcut, TaskTab } from "../constants";
+import { LAYOUT_COLUMNS, PlannerLayout, SETTINGS_PATH, Shortcut, TaskTab } from "../constants";
 import { useLists } from "../hooks/use-lists";
 import { useNow } from "../hooks/use-now";
 import { usePlannerShortcuts } from "../hooks/use-planner-shortcuts";
 import { chipAtPointer, useTimeblockDnd } from "../hooks/use-timeblock-dnd";
 import { useTodos } from "../hooks/use-todos";
 import { fromDayKey, toDayKey } from "../lib/dates";
+import { openingDefaults } from "../lib/opening";
 import { ListsProvider } from "../lists-context";
 import { isScheduled, type List, type TaskView, type Todo } from "../types";
 
@@ -39,24 +41,29 @@ export function PlannerPage() {
   const now = useNow();
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const { resolvedTheme, setTheme } = useTheme();
+  const goTo = useNavigate();
+  const { resolvedTheme } = useTheme();
+  const { preferences, update: updatePreferences } = usePreferences();
+  const opening = openingDefaults(preferences);
   const { todos, isLoading, isCreating, actions } = useTodos();
   const lists = useLists();
-  const dnd = useTimeblockDnd(actions);
+  const dnd = useTimeblockDnd(actions, preferences);
   const quickAddRef = useRef<HTMLInputElement>(null);
   const [wantsQuickAdd, setWantsQuickAdd] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [pendingReveal, setPendingReveal] = useState<string | null>(null);
 
   const date = search.date ? fromDayKey(search.date) : now;
-  const layout = search.layout;
+  const layout = search.layout ?? opening.layout;
+  const calendarView = search.view ?? opening.view;
+  const tab = search.tab ?? opening.tab;
   const listMissing =
-    search.tab === TaskTab.LIST &&
+    tab === TaskTab.LIST &&
     lists.lists.length > 0 &&
     !(search.listId && lists.listsById.has(search.listId));
   const view: TaskView = listMissing
     ? { tab: TaskTab.INBOX }
-    : { tab: search.tab, listId: search.tab === TaskTab.LIST ? search.listId : undefined };
+    : { tab, listId: tab === TaskTab.LIST ? search.listId : undefined };
 
   const setView = (next: TaskView) =>
     navigate({ search: (prev) => ({ ...prev, tab: next.tab, listId: next.listId }) });
@@ -81,13 +88,15 @@ export function PlannerPage() {
   }, [wantsQuickAdd, layout]);
 
   const toggleTheme = () =>
-    setTheme(resolvedTheme === ThemeName.DARK ? ThemeName.LIGHT : ThemeName.DARK);
+    updatePreferences({
+      theme: resolvedTheme === ThemeName.DARK ? ThemeName.LIGHT : ThemeName.DARK,
+    });
 
   const openList = (list: List) =>
     navigate({
       search: (prev) => ({
         ...prev,
-        layout: SHOWS_TASKS.has(prev.layout) ? prev.layout : PlannerLayout.SPLIT,
+        layout: SHOWS_TASKS.has(layout) ? layout : PlannerLayout.SPLIT,
         tab: list.isInbox ? TaskTab.INBOX : TaskTab.LIST,
         listId: list.isInbox ? undefined : list.id,
       }),
@@ -98,7 +107,7 @@ export function PlannerPage() {
       navigate({
         search: (prev) => ({
           ...prev,
-          layout: SHOWS_CALENDAR.has(prev.layout) ? prev.layout : PlannerLayout.SPLIT,
+          layout: SHOWS_CALENDAR.has(layout) ? layout : PlannerLayout.SPLIT,
           date: isSameDay(todo.scheduledAt, now) ? undefined : toDayKey(todo.scheduledAt),
         }),
       });
@@ -127,6 +136,7 @@ export function PlannerPage() {
     [Shortcut.LAYOUT_CALENDAR]: () => setLayout(PlannerLayout.CALENDAR),
     [Shortcut.TOGGLE_THEME]: toggleTheme,
     [Shortcut.GO_TODAY]: () => setDate(now),
+    [Shortcut.OPEN_SETTINGS]: () => goTo({ to: SETTINGS_PATH }),
   };
 
   return (
@@ -160,7 +170,7 @@ export function PlannerPage() {
               todos={todos}
               now={now}
               date={date}
-              view={search.view}
+              view={calendarView}
               onDateChange={setDate}
               onViewChange={(view) => navigate({ search: (prev) => ({ ...prev, view }) })}
               actions={actions}

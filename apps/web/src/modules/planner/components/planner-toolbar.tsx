@@ -26,6 +26,7 @@ import { authClient } from "@/modules/auth";
 
 import {
   LAYOUT_OPTIONS,
+  SETTINGS_PATH,
   SHORTCUTS,
   Shortcut,
   TOOLBAR_COPY,
@@ -141,6 +142,13 @@ function AccountMenu({ onToggleTheme }: { onToggleTheme: () => void }) {
           {TOOLBAR_COPY.THEME}
           <DropdownMenuShortcut>
             <Kbd>{SHORTCUTS[Shortcut.TOGGLE_THEME].LABEL}</Kbd>
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate({ to: SETTINGS_PATH })}>
+          <RiSettings3Line />
+          {TOOLBAR_COPY.SETTINGS}
+          <DropdownMenuShortcut>
+            <Kbd>{SHORTCUTS[Shortcut.OPEN_SETTINGS].LABEL}</Kbd>
           </DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

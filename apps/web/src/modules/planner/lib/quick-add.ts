@@ -1,5 +1,6 @@
 import * as chrono from "chrono-node";
 
+import type { ClockFormat } from "@/constants/preference";
 import type { TodoPriority } from "@/constants/todo";
 
 import {
@@ -61,7 +62,12 @@ function stripTokens(text: string, tokens: QuickAddToken[]) {
   return title.replace(QUICK_ADD_PATTERNS.WHITESPACE, " ").trim();
 }
 
-export function parseQuickAdd(text: string, now: Date, lists: List[]): ParsedQuickAdd {
+export function parseQuickAdd(
+  text: string,
+  now: Date,
+  lists: List[],
+  clock: ClockFormat,
+): ParsedQuickAdd {
   const tokens: QuickAddToken[] = [];
   const parsed: Omit<ParsedQuickAdd, "title" | "tokens"> = {};
   let masked = text;
@@ -115,7 +121,7 @@ export function parseQuickAdd(text: string, now: Date, lists: List[]): ParsedQui
       kind: QuickAddTokenKind.DATE,
       start: date.index,
       end: date.index + date.text.length,
-      label: hasTime ? formatSchedule(at, now) : formatRelativeDay(at, now),
+      label: hasTime ? formatSchedule(at, now, clock) : formatRelativeDay(at, now),
     });
   }
 

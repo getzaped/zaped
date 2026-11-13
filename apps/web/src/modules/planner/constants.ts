@@ -6,9 +6,11 @@ import {
   RiInbox2Line,
   RiLayoutLeft2Line,
   RiListCheck3,
+  RiSettings3Line,
   RiSunLine,
   type RemixiconComponentType,
 } from "@remixicon/react";
+import { WeekStart } from "@/constants/preference";
 import { TodoPriority } from "@/constants/todo";
 
 export enum PlannerView {
@@ -55,23 +57,27 @@ export enum Shortcut {
   TOGGLE_THEME = "TOGGLE_THEME",
   GO_TODAY = "GO_TODAY",
   SEARCH = "SEARCH",
+  OPEN_SETTINGS = "OPEN_SETTINGS",
 }
+
+export const SETTINGS_PATH = "/settings";
 
 export type Option<T> = { value: T; label: string };
 
 export type IconOption<T> = Option<T> & { icon: RemixiconComponentType };
 
-export const WEEK_STARTS_ON = 1;
-
 export const WEEK_BADGE_PREFIX = "W";
+
+export const WEEK_FIRST_CONTAINS_DATE: Record<WeekStart, 1 | 4> = {
+  [WeekStart.SUNDAY]: 1,
+  [WeekStart.MONDAY]: 4,
+};
 
 export const DAYS_PER_WEEK = 7;
 
 export const NOW_TICK_MS = 30_000;
 
 export const HOUR_HEIGHT_PX = 48;
-
-export const SCROLL_TO_HOUR = 8;
 
 export const SCROLL_TOP_OFFSET_PX = 16;
 
@@ -198,6 +204,7 @@ export const SHORTCUTS: Record<
   [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: false, MOD: false, LABEL: "D" },
   [Shortcut.GO_TODAY]: { CODE: "KeyT", ALT: false, MOD: false, LABEL: "T" },
   [Shortcut.SEARCH]: { CODE: "KeyK", ALT: false, MOD: true, LABEL: "⌘K" },
+  [Shortcut.OPEN_SETTINGS]: { CODE: "Comma", ALT: false, MOD: true, LABEL: "⌘," },
 };
 
 export const ACTION_OPTIONS: IconOption<Shortcut>[] = [
@@ -207,6 +214,7 @@ export const ACTION_OPTIONS: IconOption<Shortcut>[] = [
   { value: Shortcut.LAYOUT_SPLIT, label: "Show tasks and calendar", icon: RiLayoutLeft2Line },
   { value: Shortcut.LAYOUT_CALENDAR, label: "Show calendar only", icon: RiCalendar2Line },
   { value: Shortcut.TOGGLE_THEME, label: "Toggle theme", icon: RiContrast2Line },
+  { value: Shortcut.OPEN_SETTINGS, label: "Open settings", icon: RiSettings3Line },
 ];
 
 export const SEARCH_COPY = {
@@ -258,6 +266,7 @@ export const TOOLBAR_COPY = {
   LAYOUT: "Layout",
   ACCOUNT: "Account",
   THEME: "Theme",
+  SETTINGS: "Settings",
   SIGN_OUT: "Sign out",
 } as const;
 

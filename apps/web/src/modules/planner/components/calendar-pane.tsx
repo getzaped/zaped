@@ -14,23 +14,26 @@ import {
   TimeGridNow,
   TimeGridTimezone,
 } from "@zaped/ui/components/time-grid";
-import { addDays, addWeeks, getISOWeek, isSameDay, isWeekend } from "date-fns";
+import { addDays, addWeeks, getWeek, isSameDay, isWeekend } from "date-fns";
 import { useEffect, useRef, type ComponentProps } from "react";
+
+import type { ClockFormat, WeekStart } from "@/constants/preference";
+import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import {
   DAYS_PER_WEEK,
   HOUR_HEIGHT_PX,
   PLANNER_VIEW_OPTIONS,
   PlannerView,
-  SCROLL_TO_HOUR,
   SCROLL_TOP_OFFSET_PX,
   WEEK_BADGE_PREFIX,
-  WEEK_STARTS_ON,
+  WEEK_FIRST_CONTAINS_DATE,
 } from "../constants";
 import {
   atMinutes,
   formatClock,
   formatDayOfMonth,
+  formatHour,
   formatTimezone,
   formatWeekday,
   minutesOf,
@@ -87,12 +90,12 @@ function DroppableColumn({
   );
 }
 
-function dropMarks(drag: DragState | null) {
+function dropMarks(drag: DragState | null, clock: ClockFormat) {
   if (!drag?.target) return [];
   const { day, start, duration } = drag.target;
   return [start, start + duration].map((minutes) => ({
     minutes,
-    label: formatClock(atMinutes(day, minutes)),
+    label: formatClock(atMinutes(day, minutes), clock),
   }));
 }
 
@@ -117,12 +120,14 @@ function CalendarBar({
   now,
   date,
   view,
+  weekStartsOn,
   onDateChange,
   onViewChange,
 }: {
   now: Date;
   date: Date;
   view: PlannerView;
+  weekStartsOn: WeekStart;
   onDateChange: (date: Date) => void;
   onViewChange: (view: PlannerView) => void;
 }) {
@@ -134,12 +139,15 @@ function CalendarBar({
         date={date}
         onDateChange={onDateChange}
         view={view}
-        weekStartsOn={WEEK_STARTS_ON}
+        weekStartsOn={weekStartsOn}
         today={now}
       />
       <Badge>
         {WEEK_BADGE_PREFIX}
-        {getISOWeek(date)}
+        {getWeek(date, {
+          weekStartsOn,
+          firstWeekContainsDate: WEEK_FIRST_CONTAINS_DATE[weekStartsOn],
+        })}
       </Badge>
       <div className="ml-auto flex items-center gap-2">
         <DateNavPager
@@ -182,13 +190,17 @@ export function CalendarPane({
   dnd: TimeblockDnd;
 }) {
   const grid = useRef<HTMLDivElement>(null);
-  const days = visibleDays(date, view);
+  const { preferences } = usePreferences();
+  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour } = preferences;
+  const days = visibleDays(date, view, weekStartsOn);
   const showsToday = days.some((day) => isSameDay(day, now));
   const scheduled = todos.filter(isScheduled);
   const nowMinutes = minutesOf(now);
+  const shaded = (day: Date) => shadeWeekends && isWeekend(day);
+  const startHour = useRef(dayStartHour);
 
   useEffect(() => {
-    grid.current?.scrollTo({ top: HOUR_HEIGHT_PX * SCROLL_TO_HOUR - SCROLL_TOP_OFFSET_PX });
+    grid.current?.scrollTo({ top: HOUR_HEIGHT_PX * startHour.current - SCROLL_TOP_OFFSET_PX });
   }, []);
 
   return (
@@ -197,6 +209,7 @@ export function CalendarPane({
         now={now}
         date={date}
         view={view}
+        weekStartsOn={weekStartsOn}
         onDateChange={onDateChange}
         onViewChange={onViewChange}
       />
@@ -210,22 +223,25 @@ export function CalendarPane({
                 weekday={formatWeekday(day)}
                 date={formatDayOfMonth(day)}
                 today={isSameDay(day, now)}
-                weekend={isWeekend(day)}
+                weekend={shaded(day)}
               />
             ))}
           </TimeGridDays>
         </TimeGridHeader>
         <TimeGridBody>
           <TimeGridGutter
-            now={showsToday ? { minutes: nowMinutes, label: formatClock(now) } : undefined}
-            marks={dropMarks(dnd.drag)}
+            format={(hour) => formatHour(hour, clockFormat)}
+            now={
+              showsToday ? { minutes: nowMinutes, label: formatClock(now, clockFormat) } : undefined
+            }
+            marks={dropMarks(dnd.drag, clockFormat)}
           />
           {days.map((day) => (
             <DroppableColumn
               key={day.toISOString()}
               day={day}
               register={dnd.registerColumn}
-              weekend={isWeekend(day)}
+              weekend={shaded(day)}
             >
               <DayBlocks
                 todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
