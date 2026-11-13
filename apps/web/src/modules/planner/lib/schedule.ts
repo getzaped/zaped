@@ -1,12 +1,17 @@
 import { layoutDay } from "@zaped/ui/components/time-grid";
 import { isSameDay } from "date-fns";
 
-import { DEFAULT_DURATION_MINUTES } from "../constants";
+import { DEFAULT_DURATION_MINUTES, MIN_DURATION_MINUTES, MINUTES_PER_DAY } from "../constants";
 import type { DragTarget } from "../hooks/use-timeblock-dnd";
 import type { ScheduledTodo, Todo } from "../types";
 import { minutesOf } from "./dates";
 
 export const durationOf = (todo: Todo) => todo.duration ?? DEFAULT_DURATION_MINUTES;
+
+export const durationBounds = (todo: ScheduledTodo) => ({
+  min: MIN_DURATION_MINUTES,
+  max: MINUTES_PER_DAY - minutesOf(todo.scheduledAt),
+});
 
 export function findClash(scheduled: ScheduledTodo[], dragged: Todo, target: DragTarget) {
   const end = target.start + target.duration;

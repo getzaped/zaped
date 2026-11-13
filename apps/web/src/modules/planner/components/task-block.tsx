@@ -1,5 +1,12 @@
 import { useDndContext, useDraggable } from "@dnd-kit/core";
-import { RiCheckLine, RiCloseLine, RiDeleteBin6Line, RiTimeLine } from "@remixicon/react";
+import {
+  RiAddLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiDeleteBin6Line,
+  RiSubtractLine,
+  RiTimeLine,
+} from "@remixicon/react";
 import { Button } from "@zaped/ui/components/button";
 import {
   EventBlock,
@@ -25,11 +32,17 @@ import { timeGridSlot, type TimeGridLane } from "@zaped/ui/components/time-grid"
 import { addMinutes, format } from "date-fns";
 import { useState } from "react";
 
-import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES, TASK_CARD_COPY } from "../constants";
+import {
+  DND_ID_PREFIX,
+  DragKind,
+  SHORT_BLOCK_MAX_MINUTES,
+  SNAP_MINUTES,
+  TASK_CARD_COPY,
+} from "../constants";
 import { formatClock, formatDuration, minutesOf } from "../lib/dates";
 import { colorOf } from "../lib/colors";
 import { dndId, dragDataOf, type DragData } from "../lib/dnd";
-import { durationOf } from "../lib/schedule";
+import { durationBounds, durationOf } from "../lib/schedule";
 import { usePlannerLists } from "../lists-context";
 import type { ScheduledTodo, TodoActions } from "../types";
 
@@ -54,6 +67,11 @@ export function TaskBlock({
   const start = todo.scheduledAt;
   const duration = durationOf(todo);
   const startMinutes = minutesOf(start);
+  const bounds = durationBounds(todo);
+  const resizeBy = (minutes: number) =>
+    actions.update(todo, {
+      duration: Math.min(Math.max(duration + minutes, bounds.min), bounds.max),
+    });
   const range = `${formatClock(start)} – ${formatClock(addMinutes(start, duration))}`;
 
   return (
@@ -119,6 +137,24 @@ export function TaskBlock({
           <EventCardRow>
             <RiTimeLine />
             <EventCardRowContent>{formatDuration(duration)}</EventCardRowContent>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={TASK_CARD_COPY.SHORTER}
+              disabled={duration <= bounds.min}
+              onClick={() => resizeBy(-SNAP_MINUTES)}
+            >
+              <RiSubtractLine />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={TASK_CARD_COPY.LONGER}
+              disabled={duration >= bounds.max}
+              onClick={() => resizeBy(SNAP_MINUTES)}
+            >
+              <RiAddLine />
+            </Button>
           </EventCardRow>
           <EventCardFooter>
             <Button
