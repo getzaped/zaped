@@ -11,12 +11,15 @@ import { CalendarPane } from "../components/calendar-pane";
 import { DragChipOverlay } from "../components/drag-chip-overlay";
 import { PlannerToolbar } from "../components/planner-toolbar";
 import { TaskPane } from "../components/task-pane";
-import { LAYOUT_COLUMNS, PlannerLayout, Shortcut } from "../constants";
+import { LAYOUT_COLUMNS, PlannerLayout, Shortcut, TaskTab } from "../constants";
+import { useLists } from "../hooks/use-lists";
 import { useNow } from "../hooks/use-now";
 import { usePlannerShortcuts } from "../hooks/use-planner-shortcuts";
 import { chipAtPointer, useTimeblockDnd } from "../hooks/use-timeblock-dnd";
 import { useTodos } from "../hooks/use-todos";
 import { fromDayKey, toDayKey } from "../lib/dates";
+import { ListsProvider } from "../lists-context";
+import type { TaskView } from "../types";
 
 const route = getRouteApi("/_auth/planner");
 
@@ -37,12 +40,23 @@ export function PlannerPage() {
   const navigate = route.useNavigate();
   const { resolvedTheme, setTheme } = useTheme();
   const { todos, isLoading, isCreating, actions } = useTodos();
+  const lists = useLists();
   const dnd = useTimeblockDnd(actions);
   const quickAddRef = useRef<HTMLInputElement>(null);
   const [wantsQuickAdd, setWantsQuickAdd] = useState(false);
 
   const date = search.date ? fromDayKey(search.date) : now;
   const layout = search.layout;
+  const listMissing =
+    search.tab === TaskTab.LIST &&
+    lists.lists.length > 0 &&
+    !(search.listId && lists.listsById.has(search.listId));
+  const view: TaskView = listMissing
+    ? { tab: TaskTab.INBOX }
+    : { tab: search.tab, listId: search.tab === TaskTab.LIST ? search.listId : undefined };
+
+  const setView = (next: TaskView) =>
+    navigate({ search: (prev) => ({ ...prev, tab: next.tab, listId: next.listId }) });
 
   const setLayout = (next: PlannerLayout) =>
     navigate({ search: (prev) => ({ ...prev, layout: next }) });
@@ -76,50 +90,54 @@ export function PlannerPage() {
   };
 
   return (
-    <DndContext {...dnd.context}>
-      <PlannerShortcuts handlers={shortcuts} />
-      <div
-        data-dragging={dnd.drag ? "" : undefined}
-        className={cn(
-          "grid h-svh bg-background text-foreground data-dragging:cursor-grabbing data-dragging:select-none data-dragging:**:cursor-grabbing",
-          LAYOUT_COLUMNS[layout],
-        )}
-      >
-        {SHOWS_TASKS.has(layout) && (
-          <TaskPane
-            todos={todos}
-            isLoading={isLoading}
-            isCreating={isCreating}
-            today={now}
-            actions={actions}
-            quickAddRef={quickAddRef}
-            className={
-              layout === PlannerLayout.TASKS ? "mx-auto w-full max-w-180 border-r-0" : undefined
-            }
-          />
-        )}
-        {SHOWS_CALENDAR.has(layout) && (
-          <CalendarPane
-            todos={todos}
-            now={now}
-            date={date}
-            view={search.view}
-            onDateChange={setDate}
-            onViewChange={(view) => navigate({ search: (prev) => ({ ...prev, view }) })}
-            actions={actions}
-            dnd={dnd}
-          />
-        )}
-      </div>
-      <PlannerToolbar
-        layout={layout}
-        onLayoutChange={setLayout}
-        onNewTask={focusQuickAdd}
-        onToggleTheme={toggleTheme}
-      />
-      <DragOverlay dropAnimation={null} modifiers={OVERLAY_MODIFIERS}>
-        <DragChipOverlay drag={dnd.drag} />
-      </DragOverlay>
-    </DndContext>
+    <ListsProvider value={lists}>
+      <DndContext {...dnd.context}>
+        <PlannerShortcuts handlers={shortcuts} />
+        <div
+          data-dragging={dnd.drag ? "" : undefined}
+          className={cn(
+            "grid h-svh bg-background text-foreground data-dragging:cursor-grabbing data-dragging:select-none data-dragging:**:cursor-grabbing",
+            LAYOUT_COLUMNS[layout],
+          )}
+        >
+          {SHOWS_TASKS.has(layout) && (
+            <TaskPane
+              todos={todos}
+              isLoading={isLoading}
+              isCreating={isCreating}
+              today={now}
+              actions={actions}
+              view={view}
+              onViewChange={setView}
+              quickAddRef={quickAddRef}
+              className={
+                layout === PlannerLayout.TASKS ? "mx-auto w-full max-w-180 border-r-0" : undefined
+              }
+            />
+          )}
+          {SHOWS_CALENDAR.has(layout) && (
+            <CalendarPane
+              todos={todos}
+              now={now}
+              date={date}
+              view={search.view}
+              onDateChange={setDate}
+              onViewChange={(view) => navigate({ search: (prev) => ({ ...prev, view }) })}
+              actions={actions}
+              dnd={dnd}
+            />
+          )}
+        </div>
+        <PlannerToolbar
+          layout={layout}
+          onLayoutChange={setLayout}
+          onNewTask={focusQuickAdd}
+          onToggleTheme={toggleTheme}
+        />
+        <DragOverlay dropAnimation={null} modifiers={OVERLAY_MODIFIERS}>
+          <DragChipOverlay drag={dnd.drag} />
+        </DragOverlay>
+      </DndContext>
+    </ListsProvider>
   );
 }

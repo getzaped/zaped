@@ -1,3 +1,4 @@
+import { ChipSwatch } from "@zaped/ui/components/chip";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zaped/ui/components/empty";
 import { ScrollArea } from "@zaped/ui/components/scroll-area";
 import { Spinner } from "@zaped/ui/components/spinner";
@@ -9,11 +10,13 @@ import {
   TaskGroupLabel,
 } from "@zaped/ui/components/task-row";
 import { cn } from "@zaped/ui/lib/utils";
-import { useState, type RefObject } from "react";
+import type { RefObject } from "react";
 
-import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskGroupKey, TaskTab } from "../constants";
-import { countOpen, countOpenInGroups, groupTodos } from "../lib/group";
-import type { Todo, TodoActions } from "../types";
+import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskTab } from "../constants";
+import { countOpen, countOpenInGroups, groupsForView } from "../lib/group";
+import { usePlannerLists } from "../lists-context";
+import type { TaskView, Todo, TodoActions } from "../types";
+import { ListMenu } from "./list-menu";
 import { QuickAdd } from "./quick-add";
 import { TaskItem } from "./task-item";
 
@@ -23,6 +26,8 @@ export function TaskPane({
   isCreating,
   today,
   actions,
+  view,
+  onViewChange,
   quickAddRef,
   className,
 }: {
@@ -31,30 +36,40 @@ export function TaskPane({
   isCreating: boolean;
   today: Date;
   actions: TodoActions;
+  view: TaskView;
+  onViewChange: (view: TaskView) => void;
   quickAddRef: RefObject<HTMLInputElement | null>;
   className?: string;
 }) {
-  const [tab, setTab] = useState(TaskTab.TODAY);
-  const groupsFor = groupTodos(todos, today);
-  const groups = groupsFor(tab);
+  const { lists } = usePlannerLists();
+  const groups = groupsForView(view, todos, today, lists);
 
   return (
     <aside className={cn("flex min-h-0 min-w-0 flex-col border-r border-border", className)}>
       <div className="flex h-16 shrink-0 items-center border-b border-border px-3">
-        <Tabs value={tab} onValueChange={(value: TaskTab) => setTab(value)} className="min-w-0">
+        <Tabs
+          value={view.tab}
+          onValueChange={(tab: TaskTab) => {
+            if (tab !== TaskTab.LIST) onViewChange({ tab });
+          }}
+          className="min-w-0"
+        >
           <TabsList variant="pill">
             {TASK_TAB_OPTIONS.map(({ value, label, icon: Icon }) => (
               <TabsTrigger key={value} value={value}>
-                <Icon />
+                {Icon && <Icon />}
                 {label}
-                <TabsCount>{countOpenInGroups(groupsFor(value))}</TabsCount>
+                <TabsCount>
+                  {countOpenInGroups(groupsForView({ tab: value }, todos, today, lists))}
+                </TabsCount>
               </TabsTrigger>
             ))}
+            <ListMenu view={view} todos={todos} onViewChange={onViewChange} />
           </TabsList>
         </Tabs>
       </div>
       <QuickAdd
-        tab={tab}
+        view={view}
         today={today}
         isCreating={isCreating}
         actions={actions}
@@ -75,9 +90,10 @@ export function TaskPane({
         <ScrollArea fade className="flex-1">
           <div className="px-2 pb-20">
             {groups.map((group) => (
-              <TaskGroup key={group.key}>
+              <TaskGroup key={group.id}>
                 <TaskGroupHeader>
-                  <TaskGroupLabel tone={group.key === TaskGroupKey.OVERDUE ? "overdue" : "default"}>
+                  {group.color && <ChipSwatch style={{ background: group.color }} />}
+                  <TaskGroupLabel tone={group.overdue ? "overdue" : "default"}>
                     {group.label}
                   </TaskGroupLabel>
                   <TaskGroupCount>{countOpen(group.tasks)}</TaskGroupCount>

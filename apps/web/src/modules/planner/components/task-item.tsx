@@ -3,6 +3,7 @@ import {
   RiCalendarCloseLine,
   RiDeleteBin6Line,
   RiFlag2Line,
+  RiFolderTransferLine,
   RiMore2Fill,
 } from "@remixicon/react";
 import { useDraggable } from "@dnd-kit/core";
@@ -31,6 +32,7 @@ import {
   TaskRowTitle,
   TaskRowWhen,
 } from "@zaped/ui/components/task-row";
+import { ChipSwatch } from "@zaped/ui/components/chip";
 import { addDays } from "date-fns";
 import type { PointerEvent } from "react";
 
@@ -40,6 +42,7 @@ import {
   DUE_SHORTCUT_OPTIONS,
   NO_PRIORITY_OPTION,
   PRIORITY_OPTIONS,
+  LISTS_COPY,
   TASK_MENU_COPY,
   TASK_ROW_COPY,
 } from "../constants";
@@ -50,7 +53,9 @@ import {
   fromDayKey,
   toDayKey,
 } from "../lib/dates";
+import { colorOf } from "../lib/colors";
 import { dndId, type DragData } from "../lib/dnd";
+import { usePlannerLists } from "../lists-context";
 import type { Todo, TodoActions } from "../types";
 
 const stopPropagation = (event: PointerEvent) => event.stopPropagation();
@@ -76,6 +81,7 @@ function TaskWhen({ todo, today }: { todo: Todo; today: Date }) {
 }
 
 function TaskMenu({ todo, today, actions }: { todo: Todo; today: Date; actions: TodoActions }) {
+  const { lists } = usePlannerLists();
   const hasDate = Boolean(todo.dueOn || todo.scheduledAt);
 
   return (
@@ -109,6 +115,25 @@ function TaskMenu({ todo, today, actions }: { todo: Todo; today: Date; actions: 
             {TASK_MENU_COPY.REMOVE_DATE}
           </DropdownMenuItem>
         )}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <RiFolderTransferLine />
+            {LISTS_COPY.MOVE_TO}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              value={todo.listId}
+              onValueChange={(listId: string) => actions.update(todo, { listId })}
+            >
+              {lists.map((list) => (
+                <DropdownMenuRadioItem key={list.id} value={list.id}>
+                  <ChipSwatch style={{ background: list.color }} />
+                  {list.name}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <RiFlag2Line />
@@ -153,6 +178,7 @@ export function TaskItem({
   today: Date;
   actions: TodoActions;
 }) {
+  const { listsById } = usePlannerLists();
   const data: DragData = { kind: DragKind.SCHEDULE, todo };
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: dndId(DND_ID_PREFIX.TASK, todo),
@@ -176,6 +202,7 @@ export function TaskItem({
       <TaskRowGrip />
       <TaskRowCheck
         onPointerDown={stopPropagation}
+        color={colorOf(todo, listsById)}
         checked={todo.completed}
         onCheckedChange={() => actions.toggle(todo)}
         aria-label={`${TASK_ROW_COPY.COMPLETE} ${todo.text}`}

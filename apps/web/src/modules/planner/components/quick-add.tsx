@@ -2,12 +2,11 @@ import {
   RiAddLine,
   RiCalendarLine,
   RiFlag2Fill,
-  RiInbox2Line,
   RiSunLine,
   RiTimeLine,
   type RemixiconComponentType,
 } from "@remixicon/react";
-import { ChipToken } from "@zaped/ui/components/chip";
+import { ChipSwatch, ChipToken } from "@zaped/ui/components/chip";
 import { ComposerPreview } from "@zaped/ui/components/composer";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zaped/ui/components/input-group";
 import { Kbd } from "@zaped/ui/components/kbd";
@@ -24,12 +23,17 @@ import {
   TaskTab,
 } from "../constants";
 import { toDayKey } from "../lib/dates";
+import { listIdOfView } from "../lib/group";
 import { parseQuickAdd, type ParsedQuickAdd } from "../lib/quick-add";
-import type { TodoActions } from "../types";
+import { usePlannerLists } from "../lists-context";
+import type { List, TaskView, TodoActions } from "../types";
 
 const ESCAPE_KEY = "Escape";
 
-const TOKEN_ICONS: Record<QuickAddTokenKind, RemixiconComponentType> = {
+const TOKEN_ICONS: Record<
+  Exclude<QuickAddTokenKind, QuickAddTokenKind.LIST>,
+  RemixiconComponentType
+> = {
   [QuickAddTokenKind.DATE]: RiCalendarLine,
   [QuickAddTokenKind.DURATION]: RiTimeLine,
   [QuickAddTokenKind.PRIORITY]: RiFlag2Fill,
@@ -37,28 +41,38 @@ const TOKEN_ICONS: Record<QuickAddTokenKind, RemixiconComponentType> = {
 
 const hasDate = (parsed: ParsedQuickAdd) => Boolean(parsed.dueOn || parsed.scheduledAt);
 
-function Destination({ tab, parsed }: { tab: TaskTab; parsed: ParsedQuickAdd }) {
-  if (hasDate(parsed)) return null;
-  const today = tab === TaskTab.TODAY;
-  const Icon = today ? RiSunLine : RiInbox2Line;
-  return (
-    <ChipToken>
-      <Icon />
-      {today ? QUICK_ADD_COPY.TODAY : QUICK_ADD_COPY.INBOX}
-    </ChipToken>
-  );
-}
-
-function Preview({ tab, parsed }: { tab: TaskTab; parsed: ParsedQuickAdd }) {
+function Preview({
+  view,
+  parsed,
+  destination,
+}: {
+  view: TaskView;
+  parsed: ParsedQuickAdd;
+  destination: List | undefined;
+}) {
   if (!parsed.title) return null;
+  const dueToday = view.tab === TaskTab.TODAY && !hasDate(parsed);
+
   return (
     <ComposerPreview className="px-1 pt-2">
       <span>{QUICK_ADD_COPY.ADDS_TO}</span>
-      <Destination tab={tab} parsed={parsed} />
+      {destination && (
+        <ChipToken>
+          <ChipSwatch style={{ background: destination.color }} />
+          {destination.name}
+        </ChipToken>
+      )}
+      {dueToday && (
+        <ChipToken>
+          <RiSunLine />
+          {QUICK_ADD_COPY.TODAY}
+        </ChipToken>
+      )}
       {parsed.tokens
+        .filter((token) => token.kind !== QuickAddTokenKind.LIST)
         .toSorted((a, b) => a.start - b.start)
         .map((token) => {
-          const Icon = TOKEN_ICONS[token.kind];
+          const Icon = TOKEN_ICONS[token.kind as keyof typeof TOKEN_ICONS];
           const tone =
             token.kind === QuickAddTokenKind.PRIORITY && parsed.priority
               ? PRIORITY_TONE[parsed.priority]
@@ -75,28 +89,33 @@ function Preview({ tab, parsed }: { tab: TaskTab; parsed: ParsedQuickAdd }) {
 }
 
 export function QuickAdd({
-  tab,
+  view,
   today,
   isCreating,
   actions,
   inputRef,
 }: {
-  tab: TaskTab;
+  view: TaskView;
   today: Date;
   isCreating: boolean;
   actions: TodoActions;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const { lists, listsById, inbox } = usePlannerLists();
   const [text, setText] = useState("");
-  const parsed = useMemo(() => parseQuickAdd(text, today), [text, today]);
+  const parsed = useMemo(() => parseQuickAdd(text, today, lists), [text, today, lists]);
+  const listId = parsed.listId ?? listIdOfView(view, inbox) ?? inbox?.id;
+  const destination = listId ? listsById.get(listId) : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!parsed.title) return;
     const { title, dueOn, scheduledAt, duration, priority } = parsed;
+    const dueToday = view.tab === TaskTab.TODAY && !dueOn && !scheduledAt;
     await actions.create({
       text: title,
-      dueOn: dueOn ?? (!scheduledAt && tab === TaskTab.TODAY ? toDayKey(today) : undefined),
+      listId,
+      dueOn: dueToday ? toDayKey(today) : dueOn,
       scheduledAt,
       duration,
       priority,
@@ -122,7 +141,7 @@ export function QuickAdd({
           <Kbd>{SHORTCUTS[Shortcut.NEW_TASK].LABEL}</Kbd>
         </InputGroupAddon>
       </InputGroup>
-      <Preview tab={tab} parsed={parsed} />
+      <Preview view={view} parsed={parsed} destination={destination} />
     </form>
   );
 }
