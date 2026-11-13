@@ -10,6 +10,7 @@ import { ThemeName } from "@/constants/theme";
 import { CalendarPane } from "../components/calendar-pane";
 import { DragChipOverlay } from "../components/drag-chip-overlay";
 import { PlannerToolbar } from "../components/planner-toolbar";
+import { SearchPalette } from "../components/search-palette";
 import { TaskPane } from "../components/task-pane";
 import { LAYOUT_COLUMNS, PlannerLayout, Shortcut, TaskTab } from "../constants";
 import { useLists } from "../hooks/use-lists";
@@ -19,7 +20,7 @@ import { chipAtPointer, useTimeblockDnd } from "../hooks/use-timeblock-dnd";
 import { useTodos } from "../hooks/use-todos";
 import { fromDayKey, toDayKey } from "../lib/dates";
 import { ListsProvider } from "../lists-context";
-import type { TaskView } from "../types";
+import { isScheduled, type List, type TaskView, type Todo } from "../types";
 
 const route = getRouteApi("/_auth/planner");
 
@@ -44,6 +45,8 @@ export function PlannerPage() {
   const dnd = useTimeblockDnd(actions);
   const quickAddRef = useRef<HTMLInputElement>(null);
   const [wantsQuickAdd, setWantsQuickAdd] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [pendingReveal, setPendingReveal] = useState<string | null>(null);
 
   const date = search.date ? fromDayKey(search.date) : now;
   const layout = search.layout;
@@ -80,7 +83,44 @@ export function PlannerPage() {
   const toggleTheme = () =>
     setTheme(resolvedTheme === ThemeName.DARK ? ThemeName.LIGHT : ThemeName.DARK);
 
+  const openList = (list: List) =>
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        layout: SHOWS_TASKS.has(prev.layout) ? prev.layout : PlannerLayout.SPLIT,
+        tab: list.isInbox ? TaskTab.INBOX : TaskTab.LIST,
+        listId: list.isInbox ? undefined : list.id,
+      }),
+    });
+
+  const revealTask = (todo: Todo) => {
+    if (isScheduled(todo)) {
+      navigate({
+        search: (prev) => ({
+          ...prev,
+          layout: SHOWS_CALENDAR.has(prev.layout) ? prev.layout : PlannerLayout.SPLIT,
+          date: isSameDay(todo.scheduledAt, now) ? undefined : toDayKey(todo.scheduledAt),
+        }),
+      });
+      setPendingReveal(`[data-slot=time-grid] [data-task-id="${todo.id}"]`);
+      return;
+    }
+    const list = lists.listsById.get(todo.listId);
+    if (list) openList(list);
+    setPendingReveal(`[data-slot=task-row][data-task-id="${todo.id}"] [data-slot=task-row-grip]`);
+  };
+
+  useEffect(() => {
+    if (!pendingReveal || searchOpen) return;
+    const target = document.querySelector<HTMLElement>(pendingReveal);
+    if (!target) return;
+    target.scrollIntoView({ block: "center" });
+    target.focus();
+    setPendingReveal(null);
+  }, [pendingReveal, searchOpen, search, todos]);
+
   const shortcuts: Record<Shortcut, () => void> = {
+    [Shortcut.SEARCH]: () => setSearchOpen((isOpen) => !isOpen),
     [Shortcut.NEW_TASK]: focusQuickAdd,
     [Shortcut.LAYOUT_TASKS]: () => setLayout(PlannerLayout.TASKS),
     [Shortcut.LAYOUT_SPLIT]: () => setLayout(PlannerLayout.SPLIT),
@@ -132,7 +172,17 @@ export function PlannerPage() {
           layout={layout}
           onLayoutChange={setLayout}
           onNewTask={focusQuickAdd}
+          onSearch={() => setSearchOpen(true)}
           onToggleTheme={toggleTheme}
+        />
+        <SearchPalette
+          open={searchOpen}
+          onOpenChange={setSearchOpen}
+          todos={todos}
+          today={now}
+          onRevealTask={revealTask}
+          onOpenList={openList}
+          onAction={(shortcut) => shortcuts[shortcut]()}
         />
         <DragOverlay dropAnimation={null} modifiers={OVERLAY_MODIFIERS}>
           <DragChipOverlay drag={dnd.drag} />

@@ -82,6 +82,7 @@ export function TaskBlock({
             variant="task"
             color={color}
             ref={move.setNodeRef}
+            data-task-id={todo.id}
             {...move.attributes}
             {...move.listeners}
             past={todo.completed || isBeingDragged}

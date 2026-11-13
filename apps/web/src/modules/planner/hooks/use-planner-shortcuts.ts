@@ -17,12 +17,14 @@ export function usePlannerShortcuts(handlers: Record<Shortcut, () => void>) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.repeat) return;
-      if (latest.current.dragging || isTyping(event.target)) return;
+      if (event.defaultPrevented || event.repeat || latest.current.dragging) return;
+      const mod = event.metaKey || event.ctrlKey;
       const match = ENTRIES.find(
-        ([, shortcut]) => shortcut.CODE === event.code && shortcut.ALT === event.altKey,
+        ([, shortcut]) =>
+          shortcut.CODE === event.code && shortcut.ALT === event.altKey && shortcut.MOD === mod,
       );
       if (!match) return;
+      if (!match[1].MOD && isTyping(event.target)) return;
       event.preventDefault();
       latest.current.handlers[match[0]]();
     };
