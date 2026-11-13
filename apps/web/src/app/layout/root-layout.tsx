@@ -1,5 +1,5 @@
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { HeadContent, Outlet } from "@tanstack/react-router";
+import { HeadContent, Outlet, useMatches } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Toaster } from "@zaped/ui/components/sonner";
 
@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Header } from "./header";
 
 export function RootLayout() {
+  const bare = useMatches({ select: (matches) => matches.some((m) => m.staticData.bare) });
+
   return (
     <>
       <HeadContent />
@@ -17,10 +19,14 @@ export function RootLayout() {
         disableTransitionOnChange
         storageKey="vite-ui-theme"
       >
-        <div className="grid grid-rows-[auto_1fr] h-svh">
-          <Header />
+        {bare ? (
           <Outlet />
-        </div>
+        ) : (
+          <div className="grid grid-rows-[auto_1fr] h-svh">
+            <Header />
+            <Outlet />
+          </div>
+        )}
         <Toaster position="bottom-right" />
       </ThemeProvider>
       <TanStackRouterDevtools position="bottom-left" />
