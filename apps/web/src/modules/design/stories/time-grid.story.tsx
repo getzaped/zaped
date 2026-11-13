@@ -4,6 +4,7 @@ import {
   EventBlock,
   EventBlockActions,
   EventBlockDot,
+  EventBlockResize,
   EventBlockTag,
   EventBlockTime,
   EventBlockTitle,
@@ -250,7 +251,7 @@ export const eventBlockStory = defineStory({
   title: "Event block",
   group: "Compounds",
   description:
-    "An event on the grid: a tinted card with a colour bar. task is a time-blocked task (white, ring, list-colour dot); short puts title and time on one line.",
+    "An event on the grid: a tinted card with a colour bar. task is a time-blocked task (white, ring, list-colour dot); short puts title and time on one line. EventBlockResize is the bottom-edge handle for changing the duration; its bar shows on hover.",
   args: {
     color: { control: "select", options: colors, default: "blue" },
     variant: { control: "select", options: ["default", "task"], default: "default" },
@@ -259,6 +260,7 @@ export const eventBlockStory = defineStory({
       options: ["default", "past", "picked", "pending"],
       default: "default",
     },
+    resize: { control: "boolean", default: true },
   },
   render: (a) => (
     <div className="relative h-16 w-48">
@@ -275,6 +277,7 @@ export const eventBlockStory = defineStory({
           Pricing review
         </EventBlockTitle>
         <EventBlockTime>11:00 – 12:00</EventBlockTime>
+        {a.resize && <EventBlockResize />}
       </EventBlock>
     </div>
   ),

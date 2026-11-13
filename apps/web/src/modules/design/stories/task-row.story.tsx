@@ -1,5 +1,7 @@
 import { RiCalendarCheckLine, RiInbox2Line, RiMore2Fill } from "@remixicon/react";
 import { Button } from "@zaped/ui/components/button";
+import { DragChip, DragChipLabel } from "@zaped/ui/components/drag-chip";
+import { EventBlockDot } from "@zaped/ui/components/event-block";
 import {
   TaskGroup,
   TaskGroupCount,
@@ -131,4 +133,28 @@ export const taskRowStory = defineStory({
       "</TaskRow>",
     ].join("\n"),
   matrix: { rows: "state", cols: "layout" },
+});
+
+export const dragChipStory = defineStory({
+  id: "drag-chip",
+  title: "Drag chip",
+  group: "Compounds",
+  description:
+    "What a task shrinks to while you drag it over the calendar: a small dark chip with the list-colour dot. It has no position of its own; the planner places it at the pointer.",
+  args: {
+    title: { control: "text", default: "Draft pitch deck" },
+  },
+  render: (a) => (
+    <DragChip className="[--event-bar:var(--color-blue-500)]">
+      <EventBlockDot />
+      <DragChipLabel>{String(a.title)}</DragChipLabel>
+    </DragChip>
+  ),
+  code: () =>
+    [
+      "<DragChip>",
+      "  <EventBlockDot />",
+      "  <DragChipLabel>Draft pitch deck</DragChipLabel>",
+      "</DragChip>",
+    ].join("\n"),
 });
