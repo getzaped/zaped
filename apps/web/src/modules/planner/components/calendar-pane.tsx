@@ -1,6 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { Badge } from "@zaped/ui/components/badge";
 import { DateNavPager, DateNavTitle } from "@zaped/ui/components/date-nav";
+import { Kbd } from "@zaped/ui/components/kbd";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import {
   TimeGrid,
@@ -14,6 +15,7 @@ import {
   TimeGridNow,
   TimeGridTimezone,
 } from "@zaped/ui/components/time-grid";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@zaped/ui/components/tooltip";
 import { addDays, addMonths, addWeeks, getWeek, isSameDay, isWeekend } from "date-fns";
 import { useEffect, useRef, type ComponentProps } from "react";
 
@@ -24,6 +26,8 @@ import {
   DAYS_PER_WEEK,
   HOUR_HEIGHT_PX,
   PLANNER_VIEW_OPTIONS,
+  SHORTCUTS,
+  VIEW_SHORTCUTS,
   PlannerView,
   SCROLL_TOP_OFFSET_PX,
   WEEK_BADGE_PREFIX,
@@ -164,9 +168,13 @@ function CalendarBar({
         <Tabs value={view} onValueChange={(value: PlannerView) => onViewChange(value)}>
           <TabsList>
             {PLANNER_VIEW_OPTIONS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
+              <Tooltip key={value}>
+                <TooltipTrigger render={<TabsTrigger value={value} />}>{label}</TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {label}
+                  <Kbd>{SHORTCUTS[VIEW_SHORTCUTS[value]].LABEL}</Kbd>
+                </TooltipContent>
+              </Tooltip>
             ))}
           </TabsList>
         </Tabs>
