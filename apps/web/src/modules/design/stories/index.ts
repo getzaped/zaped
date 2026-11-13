@@ -22,6 +22,7 @@ import { mobileCalendarStory, mobileNavStory, swipeRowStory } from "./mobile.sto
 import { monthGridStory } from "./month-grid.story";
 import { chipStory, dateNavStory, searchFieldStory, sectionHeaderStory } from "./molecules.story";
 import { popoverStory } from "./popover.story";
+import { progressStepsStory } from "./progress-steps.story";
 import { radioGroupStory } from "./radio-group.story";
 import { resizableStory } from "./resizable.story";
 import { scrollAreaStory } from "./scroll-area.story";
@@ -81,6 +82,7 @@ export const stories = [
   dragChipStory,
   timeGridStory,
   monthGridStory,
+  progressStepsStory,
   eventBlockStory,
   eventCardStory,
   eventComposerStory,

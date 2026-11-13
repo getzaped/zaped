@@ -1,7 +1,10 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import { authClient } from "@/modules/auth";
+import { ONBOARDING_PATH } from "@/modules/onboarding";
 import { PreferenceTheme } from "@/shared/components/preference-theme";
+import { ProgressTrack } from "@/shared/progress/constants";
+import { requireProgress } from "@/shared/progress/require-progress";
 import { hydratePreferences } from "@/shared/stores/preferences";
 
 function AuthLayout() {
@@ -15,11 +18,18 @@ function AuthLayout() {
 
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context, location }) => {
     const session = await authClient.getSession();
     if (!session.data) {
       throw redirect({
         to: "/login",
+      });
+    }
+    if (location.pathname !== ONBOARDING_PATH) {
+      await requireProgress({
+        queryClient: context.queryClient,
+        track: ProgressTrack.ONBOARDING,
+        redirectTo: ONBOARDING_PATH,
       });
     }
     return { session };
