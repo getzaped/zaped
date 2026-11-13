@@ -153,10 +153,26 @@ function EventBlockActions({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+function EventBlockResize({ className, ...props }: ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="event-block-resize"
+      aria-hidden="true"
+      className={cn(
+        "absolute inset-x-1 bottom-0 h-1.5 cursor-ns-resize",
+        "after:absolute after:bottom-0.5 after:left-1/2 after:h-0.75 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 after:transition-opacity after:duration-200 after:ease-out group-hover/event:after:opacity-40",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export {
   EventBlock,
   EventBlockActions,
   EventBlockDot,
+  EventBlockResize,
   EventBlockTag,
   EventBlockTime,
   EventBlockTitle,
