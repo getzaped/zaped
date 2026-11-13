@@ -24,13 +24,15 @@ const at = (minutes: number): CSSProperties => ({ top: `calc(var(--hour) * ${min
 function TimeGrid({
   className,
   days = 7,
+  size = "default",
   ...props
-}: ComponentProps<"div"> & { days?: keyof typeof columns }) {
+}: ComponentProps<"div"> & { days?: keyof typeof columns; size?: "default" | "lg" }) {
   return (
     <div
       data-slot="time-grid"
+      data-size={size}
       className={cn(
-        "relative min-h-0 overflow-y-auto bg-background text-sm [--gutter:56px] [--hour:48px]",
+        "group/time-grid relative min-h-0 overflow-y-auto bg-background text-sm [--gutter:56px] [--hour:48px] data-[size=lg]:[--gutter:44px] data-[size=lg]:[--hour:64px]",
         columns[days],
         className,
       )}
@@ -58,7 +60,7 @@ function TimeGridTimezone({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="time-grid-timezone"
       className={cn(
-        "flex h-14 items-end justify-end pr-2 pb-1.5 text-2xs text-subtle-foreground",
+        "flex h-14 items-end justify-end pr-2 pb-1.5 text-2xs text-subtle-foreground group-data-[size=lg]/time-grid:h-13",
         className,
       )}
       {...props}
@@ -85,7 +87,7 @@ function TimeGridDay({
       data-today={today || undefined}
       data-weekend={weekend || undefined}
       className={cn(
-        "group/day flex h-14 flex-col items-center justify-center gap-0.5 border-l border-border",
+        "group/day flex h-14 flex-col items-center justify-center gap-0.5 border-l border-border group-data-[size=lg]/time-grid:h-13 group-data-[size=lg]/time-grid:border-l-0",
         className,
       )}
       {...props}
@@ -93,7 +95,7 @@ function TimeGridDay({
       <span className="text-2xs font-medium text-muted-foreground group-data-today/day:text-brand group-data-weekend/day:text-subtle-foreground">
         {weekday}
       </span>
-      <span className="grid size-7 place-items-center rounded-lg font-medium text-foreground tabular-nums group-data-today/day:bg-brand group-data-today/day:text-white group-data-weekend/day:text-subtle-foreground">
+      <span className="grid size-7 place-items-center rounded-lg font-medium group-data-[size=lg]/time-grid:size-7.5 group-data-[size=lg]/time-grid:rounded-full text-foreground tabular-nums group-data-today/day:bg-brand group-data-today/day:text-white group-data-weekend/day:text-subtle-foreground">
         {date}
       </span>
     </div>
@@ -172,7 +174,7 @@ function TimeGridGutter({
           key={hour}
           style={at(hour * 60)}
           data-hidden={near(hour * 60) || undefined}
-          className="absolute right-2 -translate-y-1/2 text-[11px] whitespace-nowrap text-subtle-foreground tabular-nums data-hidden:opacity-0"
+          className="absolute right-2 -translate-y-1/2 text-[11px] whitespace-nowrap text-subtle-foreground tabular-nums data-hidden:opacity-0 group-data-[size=lg]/time-grid:right-1.5"
         >
           {format(hour)}
         </span>

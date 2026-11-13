@@ -3,7 +3,11 @@ import { useRender } from "@base-ui/react/use-render";
 import { RiDraggable, RiFlag2Fill } from "@remixicon/react";
 import { ColorCheck } from "@zaped/ui/components/color-check";
 import { cn } from "@zaped/ui/lib/utils";
-import type { ComponentProps } from "react";
+import { createContext, useContext, type ComponentProps } from "react";
+
+type TaskRowSize = "default" | "lg";
+
+const TaskRowSizeContext = createContext<TaskRowSize>("default");
 
 function TaskRow({
   className,
@@ -11,6 +15,7 @@ function TaskRow({
   scheduled = false,
   dragging = false,
   layout = "stacked",
+  size = "default",
   render,
   ...props
 }: useRender.ComponentProps<"div"> & {
@@ -18,13 +23,17 @@ function TaskRow({
   scheduled?: boolean;
   dragging?: boolean;
   layout?: "stacked" | "inline";
+  size?: TaskRowSize;
 }) {
-  return useRender({
+  const element = useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
         className: cn(
-          "group/task-row relative flex gap-2.5 rounded-10 px-2 py-2.5 text-sm transition duration-200 ease-out hover:bg-muted data-dragging:opacity-35",
+          "group/task-row relative flex transition duration-200 ease-out data-dragging:opacity-35",
+          size === "lg"
+            ? "gap-3 bg-background px-5 py-3 text-base"
+            : "gap-2.5 rounded-10 px-2 py-2.5 text-sm hover:bg-muted",
           layout === "inline" ? "items-center" : "items-start",
           className,
         ),
@@ -38,14 +47,17 @@ function TaskRow({
       scheduled,
       dragging,
       layout,
+      size,
     },
     stateAttributesMapping: {
       done: (v) => (v ? { "data-done": "" } : null),
       scheduled: (v) => (v ? { "data-scheduled": "" } : null),
       dragging: (v) => (v ? { "data-dragging": "" } : null),
       layout: (v) => ({ "data-layout": String(v) }),
+      size: (v) => ({ "data-size": String(v) }),
     },
   });
+  return <TaskRowSizeContext.Provider value={size}>{element}</TaskRowSizeContext.Provider>;
 }
 
 function TaskRowGrip({ className, ...props }: ComponentProps<"span">) {
@@ -65,11 +77,13 @@ function TaskRowGrip({ className, ...props }: ComponentProps<"span">) {
 }
 
 function TaskRowCheck({ className, ...props }: ComponentProps<typeof ColorCheck>) {
+  const size = useContext(TaskRowSizeContext);
   return (
     <ColorCheck
       data-slot="task-row-check"
       shape="round"
-      className={cn("group-data-[layout=stacked]/task-row:mt-0.5", className)}
+      size={size === "lg" ? "lg" : "default"}
+      className={cn(size !== "lg" && "group-data-[layout=stacked]/task-row:mt-0.5", className)}
       {...props}
     />
   );
@@ -80,7 +94,7 @@ function TaskRowContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-content"
       className={cn(
-        "min-w-0 flex-1 group-data-[layout=inline]/task-row:flex group-data-[layout=inline]/task-row:items-center group-data-[layout=inline]/task-row:gap-2",
+        "min-w-0 flex-1 group-data-[size=lg]/task-row:-mb-3 group-data-[size=lg]/task-row:border-b group-data-[size=lg]/task-row:border-border group-data-[size=lg]/task-row:pb-3 group-data-[layout=inline]/task-row:flex group-data-[layout=inline]/task-row:items-center group-data-[layout=inline]/task-row:gap-2",
         className,
       )}
       {...props}
@@ -93,7 +107,7 @@ function TaskRowTitle({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-title"
       className={cn(
-        "font-medium text-foreground decoration-disabled-foreground transition-colors duration-200 ease-out group-data-done/task-row:text-subtle-foreground group-data-done/task-row:line-through group-data-[layout=inline]/task-row:min-w-0 group-data-[layout=inline]/task-row:flex-1 group-data-[layout=inline]/task-row:truncate",
+        "font-medium text-foreground decoration-disabled-foreground transition-colors duration-200 ease-out group-data-done/task-row:text-subtle-foreground group-data-done/task-row:line-through group-data-[layout=inline]/task-row:min-w-0 group-data-[layout=inline]/task-row:flex-1 group-data-[layout=inline]/task-row:truncate group-data-[size=lg]/task-row:text-base/5.5 group-data-[size=lg]/task-row:tracking-[-0.011em]",
         className,
       )}
       {...props}
@@ -117,7 +131,7 @@ function TaskRowMeta({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-meta"
       className={cn(
-        "mt-1 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground transition-opacity duration-200 ease-out empty:hidden group-data-done/task-row:opacity-50 group-data-[layout=inline]/task-row:mt-0 group-data-[layout=inline]/task-row:shrink-0 group-data-[layout=inline]/task-row:flex-nowrap",
+        "mt-1 flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground transition-opacity duration-200 ease-out empty:hidden group-data-done/task-row:opacity-50 group-data-[layout=inline]/task-row:mt-0 group-data-[layout=inline]/task-row:shrink-0 group-data-[layout=inline]/task-row:flex-nowrap group-data-[size=lg]/task-row:text-[13px]",
         className,
       )}
       {...props}
