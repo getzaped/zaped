@@ -2,10 +2,14 @@ import {
   addDays,
   addMinutes,
   differenceInCalendarDays,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
   format,
   isSameDay,
   parseISO,
   startOfDay,
+  startOfMonth,
   startOfWeek,
 } from "date-fns";
 
@@ -50,8 +54,15 @@ export const formatDayOfMonth = (date: Date) => format(date, FORMAT.DAY_OF_MONTH
 
 export const atMinutes = (day: Date, minutes: number) => addMinutes(startOfDay(day), minutes);
 
+export const monthDays = (date: Date, weekStartsOn: WeekStart) =>
+  eachDayOfInterval({
+    start: startOfWeek(startOfMonth(date), { weekStartsOn }),
+    end: endOfWeek(endOfMonth(date), { weekStartsOn }),
+  });
+
 export function visibleDays(date: Date, view: PlannerView, weekStartsOn: WeekStart) {
   if (view === PlannerView.DAY) return [startOfDay(date)];
+  if (view === PlannerView.MONTH) return monthDays(date, weekStartsOn);
   const start = startOfWeek(date, { weekStartsOn });
   return Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDays(start, i));
 }
