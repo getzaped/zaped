@@ -10,9 +10,8 @@ import {
 } from "@zaped/ui/components/field";
 import { SectionHeader, SectionHeaderTitle } from "@zaped/ui/components/section-header";
 import { Switch } from "@zaped/ui/components/switch";
-import { ToggleGroup, ToggleGroupItem } from "@zaped/ui/components/toggle-group";
 import { cn } from "@zaped/ui/lib/utils";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import {
   LAYOUT_OPTIONS,
@@ -22,6 +21,7 @@ import {
   formatHour,
   openingDefaults,
 } from "@/modules/planner";
+import { Choice } from "@/shared/components/choice";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import {
@@ -34,38 +34,7 @@ import {
   SettingsSection,
   THEME_OPTIONS,
   WEEK_START_OPTIONS,
-  type Option,
 } from "../constants";
-
-function Choice<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: (Option<T> & { icon?: ComponentType })[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <ToggleGroup
-      aria-label={label}
-      value={[String(value)]}
-      onValueChange={(values: string[]) => {
-        const next = options.find((option) => String(option.value) === values[0]);
-        if (next) onChange(next.value);
-      }}
-    >
-      {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => (
-        <ToggleGroupItem key={String(optionValue)} value={String(optionValue)}>
-          {Icon && <Icon />}
-          {optionLabel}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
-  );
-}
 
 function Row({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
