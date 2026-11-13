@@ -19,6 +19,7 @@ import { inputStory } from "./input.story";
 import { itemStory } from "./item.story";
 import { kbdStory } from "./kbd.story";
 import { mobileCalendarStory, mobileNavStory, swipeRowStory } from "./mobile.story";
+import { monthGridStory } from "./month-grid.story";
 import { chipStory, dateNavStory, searchFieldStory, sectionHeaderStory } from "./molecules.story";
 import { popoverStory } from "./popover.story";
 import { radioGroupStory } from "./radio-group.story";
@@ -79,6 +80,7 @@ export const stories = [
   taskRowStory,
   dragChipStory,
   timeGridStory,
+  monthGridStory,
   eventBlockStory,
   eventCardStory,
   eventComposerStory,
