@@ -7,9 +7,9 @@ import {
   TodoPriority,
 } from "../constants/todo";
 
-const todoId = z.number().int().positive();
-
 const fields = {
+  id: z.uuid(),
+  listId: z.uuid(),
   text: z.string().trim().min(1).max(TODO_TEXT_MAX_LENGTH),
   dueOn: z.iso.date(),
   scheduledAt: z.coerce.date(),
@@ -19,6 +19,7 @@ const fields = {
 
 export const createTodoInput = z.object({
   text: fields.text,
+  listId: fields.listId.optional(),
   dueOn: fields.dueOn.optional(),
   scheduledAt: fields.scheduledAt.optional(),
   duration: fields.duration.optional(),
@@ -27,8 +28,9 @@ export const createTodoInput = z.object({
 
 export const updateTodoInput = z
   .object({
-    id: todoId,
+    id: fields.id,
     text: fields.text.optional(),
+    listId: fields.listId.optional(),
     dueOn: fields.dueOn.nullable().optional(),
     scheduledAt: fields.scheduledAt.nullable().optional(),
     duration: fields.duration.nullable().optional(),
@@ -38,8 +40,8 @@ export const updateTodoInput = z
     message: "Nothing to update",
   });
 
-export const toggleTodoInput = z.object({ id: todoId, completed: z.boolean() });
-export const todoIdInput = z.object({ id: todoId });
+export const toggleTodoInput = z.object({ id: fields.id, completed: z.boolean() });
+export const todoIdInput = z.object({ id: fields.id });
 
 export type CreateTodoInput = z.infer<typeof createTodoInput>;
 export type UpdateTodoInput = z.infer<typeof updateTodoInput>;
