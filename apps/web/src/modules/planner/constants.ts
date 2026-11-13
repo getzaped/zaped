@@ -44,6 +44,11 @@ export enum DragKind {
   RESIZE = "RESIZE",
 }
 
+export enum DropZone {
+  COLUMN = "COLUMN",
+  DAY = "DAY",
+}
+
 export enum PlannerLayout {
   TASKS = "tasks",
   SPLIT = "split",
