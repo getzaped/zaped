@@ -1,7 +1,4 @@
-import { RiAddLine } from "@remixicon/react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@zaped/ui/components/empty";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@zaped/ui/components/input-group";
-import { Kbd } from "@zaped/ui/components/kbd";
 import { ScrollArea } from "@zaped/ui/components/scroll-area";
 import { Spinner } from "@zaped/ui/components/spinner";
 import { Tabs, TabsCount, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
@@ -12,70 +9,13 @@ import {
   TaskGroupLabel,
 } from "@zaped/ui/components/task-row";
 import { cn } from "@zaped/ui/lib/utils";
-import { useState, type FormEvent, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 
-import {
-  SHORTCUTS,
-  Shortcut,
-  TASK_PANE_COPY,
-  TASK_TAB_OPTIONS,
-  TaskGroupKey,
-  TaskTab,
-} from "../constants";
-
-const ESCAPE_KEY = "Escape";
-import { toDayKey } from "../lib/dates";
+import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskGroupKey, TaskTab } from "../constants";
 import { countOpen, countOpenInGroups, groupTodos } from "../lib/group";
 import type { Todo, TodoActions } from "../types";
+import { QuickAdd } from "./quick-add";
 import { TaskItem } from "./task-item";
-
-function QuickAdd({
-  tab,
-  today,
-  isCreating,
-  actions,
-  inputRef,
-}: {
-  tab: TaskTab;
-  today: Date;
-  isCreating: boolean;
-  actions: TodoActions;
-  inputRef: RefObject<HTMLInputElement | null>;
-}) {
-  const [text, setText] = useState("");
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const value = text.trim();
-    if (!value) return;
-    await actions.create({
-      text: value,
-      dueOn: tab === TaskTab.TODAY ? toDayKey(today) : undefined,
-    });
-    setText("");
-  };
-
-  return (
-    <form onSubmit={submit} className="shrink-0 px-3 pt-3">
-      <InputGroup size="sm">
-        <InputGroupAddon>{isCreating ? <Spinner /> : <RiAddLine />}</InputGroupAddon>
-        <InputGroupInput
-          ref={inputRef}
-          onKeyDown={(event) => {
-            if (event.key === ESCAPE_KEY) event.currentTarget.blur();
-          }}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={TASK_PANE_COPY.QUICK_ADD_PLACEHOLDER}
-          aria-label={TASK_PANE_COPY.QUICK_ADD_LABEL}
-        />
-        <InputGroupAddon align="inline-end">
-          <Kbd>{SHORTCUTS[Shortcut.NEW_TASK].LABEL}</Kbd>
-        </InputGroupAddon>
-      </InputGroup>
-    </form>
-  );
-}
 
 export function TaskPane({
   todos,
