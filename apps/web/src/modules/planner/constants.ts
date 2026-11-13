@@ -164,6 +164,7 @@ export const TASK_PANE_COPY = {
 
 export const TASK_ROW_COPY = {
   COMPLETE: "Complete",
+  MOVE: "Move",
 } as const;
 
 export const TASK_MENU_COPY = {
@@ -179,6 +180,8 @@ export const TASK_CARD_COPY = {
   UNSCHEDULE: "Unschedule",
   MARK_DONE: "Mark done",
   MARK_NOT_DONE: "Mark not done",
+  SHORTER: `Shorter by ${SNAP_MINUTES} minutes`,
+  LONGER: `Longer by ${SNAP_MINUTES} minutes`,
 } as const;
 
 export const SHORTCUTS: Record<Shortcut, { CODE: string; ALT: boolean; LABEL: string }> = {

@@ -187,11 +187,7 @@ export function TaskItem({
 
   return (
     <TaskRow
-      ref={(element: HTMLDivElement | null) => {
-        setNodeRef(element);
-        setActivatorNodeRef(element);
-      }}
-      {...attributes}
+      ref={setNodeRef}
       {...listeners}
       layout="inline"
       done={todo.completed}
@@ -199,7 +195,11 @@ export function TaskItem({
       dragging={isDragging}
       className="cursor-grab"
     >
-      <TaskRowGrip />
+      <TaskRowGrip
+        ref={setActivatorNodeRef}
+        {...attributes}
+        aria-label={`${TASK_ROW_COPY.MOVE} ${todo.text}`}
+      />
       <TaskRowCheck
         onPointerDown={stopPropagation}
         color={colorOf(todo, listsById)}
