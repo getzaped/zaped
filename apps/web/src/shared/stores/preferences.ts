@@ -118,9 +118,7 @@ export async function clearPreferences() {
   setState(EMPTY_STATE);
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => void flushPreferences());
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") void flushPreferences();
-  });
-}
+window.addEventListener("pagehide", () => void flushPreferences());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") void flushPreferences();
+});
