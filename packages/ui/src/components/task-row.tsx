@@ -60,19 +60,19 @@ function TaskRow({
   return <TaskRowSizeContext.Provider value={size}>{element}</TaskRowSizeContext.Provider>;
 }
 
-function TaskRowGrip({ className, ...props }: ComponentProps<"span">) {
+function TaskRowGrip({ className, ...props }: ComponentProps<"button">) {
   return (
-    <span
+    <button
+      type="button"
       data-slot="task-row-grip"
-      aria-hidden="true"
       className={cn(
-        "absolute top-3 -left-0.5 text-disabled-foreground opacity-0 transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 [&>svg]:size-3.5",
+        "absolute top-3 -left-1.5 rounded-sm text-disabled-foreground opacity-0 outline-none transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 focus-visible:text-foreground focus-visible:opacity-100 focus-visible:shadow-focus [&>svg]:size-3.5",
         className,
       )}
       {...props}
     >
-      <RiDraggable />
-    </span>
+      <RiDraggable aria-hidden="true" />
+    </button>
   );
 }
 
