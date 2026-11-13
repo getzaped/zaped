@@ -1,5 +1,7 @@
 import {
+  RiAddLine,
   RiCalendar2Line,
+  RiContrast2Line,
   RiCalendarLine,
   RiInbox2Line,
   RiLayoutLeft2Line,
@@ -52,6 +54,7 @@ export enum Shortcut {
   LAYOUT_CALENDAR = "LAYOUT_CALENDAR",
   TOGGLE_THEME = "TOGGLE_THEME",
   GO_TODAY = "GO_TODAY",
+  SEARCH = "SEARCH",
 }
 
 export type Option<T> = { value: T; label: string };
@@ -184,14 +187,41 @@ export const TASK_CARD_COPY = {
   LONGER: `Longer by ${SNAP_MINUTES} minutes`,
 } as const;
 
-export const SHORTCUTS: Record<Shortcut, { CODE: string; ALT: boolean; LABEL: string }> = {
-  [Shortcut.NEW_TASK]: { CODE: "KeyN", ALT: false, LABEL: "N" },
-  [Shortcut.LAYOUT_TASKS]: { CODE: "Digit1", ALT: true, LABEL: "⌥1" },
-  [Shortcut.LAYOUT_SPLIT]: { CODE: "Digit2", ALT: true, LABEL: "⌥2" },
-  [Shortcut.LAYOUT_CALENDAR]: { CODE: "Digit3", ALT: true, LABEL: "⌥3" },
-  [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: false, LABEL: "D" },
-  [Shortcut.GO_TODAY]: { CODE: "KeyT", ALT: false, LABEL: "T" },
+export const SHORTCUTS: Record<
+  Shortcut,
+  { CODE: string; ALT: boolean; MOD: boolean; LABEL: string }
+> = {
+  [Shortcut.NEW_TASK]: { CODE: "KeyN", ALT: false, MOD: false, LABEL: "N" },
+  [Shortcut.LAYOUT_TASKS]: { CODE: "Digit1", ALT: true, MOD: false, LABEL: "⌥1" },
+  [Shortcut.LAYOUT_SPLIT]: { CODE: "Digit2", ALT: true, MOD: false, LABEL: "⌥2" },
+  [Shortcut.LAYOUT_CALENDAR]: { CODE: "Digit3", ALT: true, MOD: false, LABEL: "⌥3" },
+  [Shortcut.TOGGLE_THEME]: { CODE: "KeyD", ALT: false, MOD: false, LABEL: "D" },
+  [Shortcut.GO_TODAY]: { CODE: "KeyT", ALT: false, MOD: false, LABEL: "T" },
+  [Shortcut.SEARCH]: { CODE: "KeyK", ALT: false, MOD: true, LABEL: "⌘K" },
 };
+
+export const ACTION_OPTIONS: IconOption<Shortcut>[] = [
+  { value: Shortcut.NEW_TASK, label: "New task", icon: RiAddLine },
+  { value: Shortcut.GO_TODAY, label: "Go to today", icon: RiSunLine },
+  { value: Shortcut.LAYOUT_TASKS, label: "Show tasks only", icon: RiListCheck3 },
+  { value: Shortcut.LAYOUT_SPLIT, label: "Show tasks and calendar", icon: RiLayoutLeft2Line },
+  { value: Shortcut.LAYOUT_CALENDAR, label: "Show calendar only", icon: RiCalendar2Line },
+  { value: Shortcut.TOGGLE_THEME, label: "Toggle theme", icon: RiContrast2Line },
+];
+
+export const SEARCH_COPY = {
+  TITLE: "Search",
+  DESCRIPTION: "Search tasks, lists and actions",
+  PLACEHOLDER: "Search tasks, lists or actions…",
+  EMPTY: "No matches",
+  TASKS: "Tasks",
+  LISTS: "Lists",
+  ACTIONS: "Actions",
+  MOVE: "Move",
+  OPEN: "Open",
+  CLOSE: "Close",
+  NO_DATE: "No date",
+} as const;
 
 export const LAYOUT_OPTIONS: (IconOption<PlannerLayout> & { shortcut: Shortcut })[] = [
   {
@@ -223,6 +253,7 @@ export const LAYOUT_COLUMNS: Record<PlannerLayout, string> = {
 export const TOOLBAR_COPY = {
   LABEL: "zaped",
   NEW_TASK: "New task",
+  SEARCH: "Search",
   CHANGE_LAYOUT: "Change layout",
   LAYOUT: "Layout",
   ACCOUNT: "Account",

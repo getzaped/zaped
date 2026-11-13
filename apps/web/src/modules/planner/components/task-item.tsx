@@ -189,6 +189,7 @@ export function TaskItem({
     <TaskRow
       ref={setNodeRef}
       {...listeners}
+      data-task-id={todo.id}
       layout="inline"
       done={todo.completed}
       scheduled={Boolean(todo.scheduledAt)}

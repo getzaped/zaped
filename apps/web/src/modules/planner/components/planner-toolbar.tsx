@@ -1,4 +1,10 @@
-import { RiAddLine, RiContrast2Line, RiLogoutBoxRLine, RiSettings3Line } from "@remixicon/react";
+import {
+  RiAddLine,
+  RiContrast2Line,
+  RiLogoutBoxRLine,
+  RiSearch2Line,
+  RiSettings3Line,
+} from "@remixicon/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Avatar, AvatarFallback } from "@zaped/ui/components/avatar";
 import {
@@ -151,16 +157,23 @@ export function PlannerToolbar({
   layout,
   onLayoutChange,
   onNewTask,
+  onSearch,
   onToggleTheme,
 }: {
   layout: PlannerLayout;
   onLayoutChange: (layout: PlannerLayout) => void;
   onNewTask: () => void;
+  onSearch: () => void;
   onToggleTheme: () => void;
 }) {
   return (
     <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2">
       <Toolbar aria-label={TOOLBAR_COPY.LABEL}>
+        <Tip label={TOOLBAR_COPY.SEARCH} shortcut={Shortcut.SEARCH}>
+          <ToolbarButton aria-label={TOOLBAR_COPY.SEARCH} onClick={onSearch}>
+            <RiSearch2Line />
+          </ToolbarButton>
+        </Tip>
         <Tip label={TOOLBAR_COPY.NEW_TASK} shortcut={Shortcut.NEW_TASK}>
           <ToolbarButton aria-label={TOOLBAR_COPY.NEW_TASK} onClick={onNewTask}>
             <RiAddLine />
