@@ -8,7 +8,7 @@ export const preference = pgTable("preference", {
     .references(() => user.id, { onDelete: "cascade" }),
   theme: text("theme").default("system").notNull(),
   weekStartsOn: smallint("week_starts_on").default(1).notNull(),
-  clockFormat: text("clock_format").default("24h").notNull(),
+  clockFormat: text("clock_format").default("H24").notNull(),
   shadeWeekends: boolean("shade_weekends").default(true).notNull(),
   defaultView: text("default_view").default("week").notNull(),
   defaultLayout: text("default_layout").default("split").notNull(),

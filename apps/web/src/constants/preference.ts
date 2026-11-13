@@ -1,8 +1,8 @@
 import { ThemeName } from "./theme";
 
 export enum ClockFormat {
-  H24 = "24h",
-  H12 = "12h",
+  H24 = "H24",
+  H12 = "H12",
 }
 
 export enum WeekStart {
