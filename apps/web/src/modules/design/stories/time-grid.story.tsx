@@ -22,6 +22,7 @@ import {
   TimeGridHeader,
   TimeGridNow,
   TimeGridTimezone,
+  layoutDay,
   timeGridSlot,
 } from "@zaped/ui/components/time-grid";
 import { useEffect, useRef } from "react";
@@ -68,11 +69,19 @@ const events: Mock[] = [
   { day: 2, start: hm(9), end: hm(11), title: "Design review", color: "blue", past: true },
   { day: 3, start: hm(9, 30), end: hm(9, 45), title: "Standup", color: "orange", past: true },
   { day: 3, start: hm(11), end: hm(12), title: "Pricing review", color: "blue", picked: true },
+  { day: 3, start: hm(11, 30), end: hm(12, 30), title: "Design sync", color: "teal" },
   { day: 3, start: hm(16), end: hm(17), title: "Gym", color: "pink" },
   { day: 4, start: hm(10), end: hm(12), title: "Focus: pitch", color: "teal" },
   { day: 4, start: hm(14), end: hm(15), title: "1:1 Alex", color: "orange" },
   { day: 5, start: hm(11), end: hm(13), title: "Farmers market", color: "green" },
 ];
+
+const lanesFor = (day: number) =>
+  layoutDay(
+    events
+      .filter((e) => e.day === day)
+      .map((e) => ({ id: e.title + e.start, start: e.start, end: e.end })),
+  );
 
 function Week({ a }: { a: Args }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -130,7 +139,7 @@ function Week({ a }: { a: Args }) {
                       past={e.past}
                       picked={Boolean(a.picked) && e.picked}
                       size={e.end - e.start <= 30 ? "short" : "default"}
-                      style={timeGridSlot(e.start, e.end)}
+                      style={timeGridSlot(e.start, e.end, lanesFor(day).get(e.title + e.start))}
                     >
                       <EventBlockTitle>{e.title}</EventBlockTitle>
                       <EventBlockTime>

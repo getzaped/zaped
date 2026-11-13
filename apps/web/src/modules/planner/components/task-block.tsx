@@ -21,7 +21,7 @@ import {
   EventCardTitle,
 } from "@zaped/ui/components/event-card";
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
-import { timeGridSlot } from "@zaped/ui/components/time-grid";
+import { timeGridSlot, type TimeGridLane } from "@zaped/ui/components/time-grid";
 import { addMinutes, format } from "date-fns";
 import { useState } from "react";
 
@@ -35,7 +35,15 @@ import type { ScheduledTodo, TodoActions } from "../types";
 
 const CARD_DATE_FORMAT = "EEE d MMM";
 
-export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: TodoActions }) {
+export function TaskBlock({
+  todo,
+  actions,
+  lane,
+}: {
+  todo: ScheduledTodo;
+  actions: TodoActions;
+  lane?: TimeGridLane;
+}) {
   const [open, setOpen] = useState(false);
   const color = colorOf(todo, usePlannerLists().listsById);
   const moveData: DragData = { kind: DragKind.MOVE, todo };
@@ -60,7 +68,7 @@ export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: Tod
             {...move.listeners}
             past={todo.completed || isBeingDragged}
             size={duration <= SHORT_BLOCK_MAX_MINUTES ? "short" : "default"}
-            style={timeGridSlot(startMinutes, startMinutes + duration)}
+            style={timeGridSlot(startMinutes, startMinutes + duration, lane)}
           />
         }
       >

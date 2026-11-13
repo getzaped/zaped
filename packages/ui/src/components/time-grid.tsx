@@ -12,11 +12,56 @@ const columns = {
 
 const grid = "grid grid-cols-[var(--gutter)_repeat(var(--cols),minmax(0,1fr))]";
 
-function timeGridSlot(start: number, end: number): CSSProperties {
+const MIN_EVENT_MINUTES = 15;
+
+const LANE_INSET = { LEFT_PX: 3, RIGHT_PX: 4, GAP_PX: 2 } as const;
+
+type TimeGridLane = { lane: number; lanes: number };
+
+type TimeGridItem = { id: string; start: number; end: number };
+
+function laneStyle({ lane, lanes }: TimeGridLane): CSSProperties {
+  if (lanes <= 1) return {};
+  const track = `(100% - ${LANE_INSET.LEFT_PX + LANE_INSET.RIGHT_PX}px)`;
+  return {
+    left: `calc(${LANE_INSET.LEFT_PX}px + ${track} * ${lane} / ${lanes})`,
+    width: `calc(${track} / ${lanes} - ${LANE_INSET.GAP_PX}px)`,
+    right: "auto",
+  };
+}
+
+function timeGridSlot(start: number, end: number, lane?: TimeGridLane): CSSProperties {
   return {
     top: `calc(var(--hour) * ${start} / 60)`,
-    height: `calc(var(--hour) * ${Math.max(end - start, 15)} / 60)`,
+    height: `calc(var(--hour) * ${Math.max(end - start, MIN_EVENT_MINUTES)} / 60)`,
+    ...(lane ? laneStyle(lane) : {}),
   };
+}
+
+function layoutDay(items: TimeGridItem[]) {
+  const layout = new Map<string, TimeGridLane>();
+  const sorted = items.toSorted((a, b) => a.start - b.start || b.end - a.end);
+  let cluster: { id: string; lane: number }[] = [];
+  let laneEnds: number[] = [];
+  let clusterEnd = -Infinity;
+
+  const close = () => {
+    for (const { id, lane } of cluster) layout.set(id, { lane, lanes: laneEnds.length });
+    cluster = [];
+    laneEnds = [];
+  };
+
+  for (const item of sorted) {
+    const end = Math.max(item.end, item.start + MIN_EVENT_MINUTES);
+    if (item.start >= clusterEnd) close();
+    let lane = laneEnds.findIndex((laneEnd) => laneEnd <= item.start);
+    if (lane < 0) lane = laneEnds.push(end) - 1;
+    else laneEnds[lane] = end;
+    cluster.push({ id: item.id, lane });
+    clusterEnd = Math.max(clusterEnd, end);
+  }
+  close();
+  return layout;
 }
 
 const at = (minutes: number): CSSProperties => ({ top: `calc(var(--hour) * ${minutes} / 60)` });
@@ -278,5 +323,8 @@ export {
   TimeGridHeader,
   TimeGridNow,
   TimeGridTimezone,
+  layoutDay,
   timeGridSlot,
+  type TimeGridItem,
+  type TimeGridLane,
 };
