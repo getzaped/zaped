@@ -1,3 +1,4 @@
+import { useDndContext, useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   MonthGrid,
   MonthGridBody,
@@ -12,14 +13,23 @@ import {
 } from "@zaped/ui/components/month-grid";
 import { Popover, PopoverTrigger } from "@zaped/ui/components/popover";
 import { compareAsc, format, isSameDay, isSameMonth, isWeekend } from "date-fns";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
-import { DAYS_PER_WEEK, MONTH_COPY, MONTH_LAYOUT_PX } from "../constants";
+import {
+  DAYS_PER_WEEK,
+  DND_ID_PREFIX,
+  DragKind,
+  DropZone,
+  MONTH_COPY,
+  MONTH_LAYOUT_PX,
+} from "../constants";
 import { colorOf } from "../lib/colors";
+import { dndId, dragDataOf, type DragData, type DropData } from "../lib/dnd";
 import { formatClock, formatDayOfMonth, formatWeekday, monthDays, toDayKey } from "../lib/dates";
 import { usePlannerLists } from "../lists-context";
+import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { ScheduledTodo, TodoActions } from "../types";
 import { TaskCardPopup } from "./task-card";
 
@@ -52,11 +62,24 @@ function MonthChip({ todo, actions }: { todo: ScheduledTodo; actions: TodoAction
   const [open, setOpen] = useState(false);
   const color = colorOf(todo, usePlannerLists().listsById);
   const { clockFormat } = usePreferences().preferences;
+  const data: DragData = { kind: DragKind.MOVE, todo };
+  const move = useDraggable({ id: dndId(DND_ID_PREFIX.BLOCK, todo), data });
+  const isBeingDragged = dragDataOf(useDndContext().active)?.todo.id === todo.id;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<MonthGridEvent color={color} done={todo.completed} data-task-id={todo.id} />}
+        render={
+          <MonthGridEvent
+            ref={move.setNodeRef}
+            {...move.attributes}
+            {...move.listeners}
+            color={color}
+            done={todo.completed}
+            dragging={isBeingDragged}
+            data-task-id={todo.id}
+          />
+        }
       >
         <MonthGridEventTime>{formatClock(todo.scheduledAt, clockFormat)}</MonthGridEventTime>
         <MonthGridEventTitle>{todo.text}</MonthGridEventTitle>
@@ -66,18 +89,47 @@ function MonthChip({ todo, actions }: { todo: ScheduledTodo; actions: TodoAction
   );
 }
 
+function DroppableDay({
+  day,
+  register,
+  ...props
+}: ComponentProps<typeof MonthGridDay> & {
+  day: Date;
+  register: TimeblockDnd["registerDay"];
+}) {
+  const data: DropData = { zone: DropZone.DAY, day };
+  const { setNodeRef } = useDroppable({ id: `${DropZone.DAY}-${toDayKey(day)}`, data });
+
+  return (
+    <MonthGridDay
+      ref={(element: HTMLDivElement | null) => {
+        setNodeRef(element);
+        if (!element) return;
+        const unregister = register(day, element);
+        return () => {
+          setNodeRef(null);
+          unregister();
+        };
+      }}
+      {...props}
+    />
+  );
+}
+
 export function MonthPane({
   scheduled,
   date,
   now,
   actions,
   onOpenDay,
+  dnd,
 }: {
   scheduled: ScheduledTodo[];
   date: Date;
   now: Date;
   actions: TodoActions;
   onOpenDay: (day: Date) => void;
+  dnd: TimeblockDnd;
 }) {
   const { weekStartsOn, shadeWeekends } = usePreferences().preferences;
   const days = monthDays(date, weekStartsOn);
@@ -107,11 +159,14 @@ export function MonthPane({
           const hidden = todos.length - shown;
           const label = MONTH_COPY.OPEN_DAY(format(day, DAY_LABEL_FORMAT));
           return (
-            <MonthGridDay
+            <DroppableDay
               key={day.toISOString()}
+              day={day}
+              register={dnd.registerDay}
               outside={!isSameMonth(day, date)}
               today={isSameDay(day, now)}
               weekend={shaded(day)}
+              target={Boolean(dnd.drag?.target && isSameDay(dnd.drag.target.day, day))}
             >
               <MonthGridDate aria-label={label} onClick={() => onOpenDay(day)}>
                 {formatDayOfMonth(day)}
@@ -124,7 +179,7 @@ export function MonthPane({
                   {MONTH_COPY.MORE(hidden)}
                 </MonthGridMore>
               )}
-            </MonthGridDay>
+            </DroppableDay>
           );
         })}
       </MonthGridBody>

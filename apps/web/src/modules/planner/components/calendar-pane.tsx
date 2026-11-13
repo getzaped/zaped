@@ -24,6 +24,7 @@ import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import {
   DAYS_PER_WEEK,
+  DropZone,
   HOUR_HEIGHT_PX,
   PLANNER_VIEW_OPTIONS,
   SHORTCUTS,
@@ -45,7 +46,7 @@ import {
   visibleDays,
 } from "../lib/dates";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
-import type { ColumnData } from "../lib/dnd";
+import type { DropData } from "../lib/dnd";
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { MonthPane } from "./month-pane";
@@ -78,7 +79,7 @@ function DroppableColumn({
   day: Date;
   register: TimeblockDnd["registerColumn"];
 }) {
-  const data: ColumnData = { day };
+  const data: DropData = { zone: DropZone.COLUMN, day };
   const { setNodeRef } = useDroppable({ id: toDayKey(day), data });
 
   return (
@@ -237,6 +238,7 @@ export function CalendarPane({
           now={now}
           actions={actions}
           onOpenDay={onOpenDay}
+          dnd={dnd}
         />
       ) : (
         <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1">
