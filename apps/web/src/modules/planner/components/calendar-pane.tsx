@@ -39,7 +39,7 @@ import {
 } from "../lib/dates";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { ColumnData } from "../lib/dnd";
-import { findClash } from "../lib/schedule";
+import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { TaskBlock } from "./task-block";
 
@@ -52,6 +52,13 @@ const GRID_DAYS_BY_VIEW = {
   [PlannerView.DAY]: 1,
   [PlannerView.WEEK]: DAYS_PER_WEEK,
 } as const;
+
+function DayBlocks({ todos, actions }: { todos: ScheduledTodo[]; actions: TodoActions }) {
+  const lanes = lanesOf(todos);
+  return todos.map((todo) => (
+    <TaskBlock key={todo.id} todo={todo} actions={actions} lane={lanes.get(todo.id)} />
+  ));
+}
 
 function DroppableColumn({
   day,
@@ -220,11 +227,10 @@ export function CalendarPane({
               register={dnd.registerColumn}
               weekend={isWeekend(day)}
             >
-              {scheduled
-                .filter((todo) => isSameDay(todo.scheduledAt, day))
-                .map((todo) => (
-                  <TaskBlock key={todo.id} todo={todo} actions={actions} />
-                ))}
+              <DayBlocks
+                todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
+                actions={actions}
+              />
               <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
             </DroppableColumn>
           ))}

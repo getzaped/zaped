@@ -1,3 +1,4 @@
+import { layoutDay } from "@zaped/ui/components/time-grid";
 import { isSameDay } from "date-fns";
 
 import { DEFAULT_DURATION_MINUTES } from "../constants";
@@ -15,3 +16,11 @@ export function findClash(scheduled: ScheduledTodo[], dragged: Todo, target: Dra
     return start < end && start + durationOf(todo) > target.start;
   });
 }
+
+export const spanOf = (todo: ScheduledTodo) => {
+  const start = minutesOf(todo.scheduledAt);
+  return { start, end: start + durationOf(todo) };
+};
+
+export const lanesOf = (todos: ScheduledTodo[]) =>
+  layoutDay(todos.map((todo) => ({ id: todo.id, ...spanOf(todo) })));
