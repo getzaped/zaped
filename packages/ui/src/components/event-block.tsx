@@ -102,7 +102,7 @@ function EventBlockTime({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="event-block-time"
       className={cn(
-        "block shrink-0 text-[11px]/3.5 whitespace-nowrap tabular-nums opacity-72 group-data-[size=short]/event:flex-none group-data-[variant=task]/event:text-muted-foreground group-data-[variant=task]/event:opacity-100",
+        "block shrink-0 text-[11px]/3.5 whitespace-nowrap tabular-nums opacity-72 group-data-[size=short]/event:min-w-0 group-data-[size=short]/event:shrink-[999] group-data-[size=short]/event:overflow-hidden group-data-[variant=task]/event:text-muted-foreground group-data-[variant=task]/event:opacity-100",
         className,
       )}
       {...props}
