@@ -10,7 +10,7 @@ import {
   TaskGroupLabel,
 } from "@zaped/ui/components/task-row";
 import { cn } from "@zaped/ui/lib/utils";
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 import { TASK_PANE_COPY, TASK_TAB_OPTIONS, TaskTab } from "../constants";
 import { countOpen, countOpenInGroups, groupsForView } from "../lib/group";
@@ -19,6 +19,8 @@ import type { TaskView, Todo, TodoActions } from "../types";
 import { ListMenu } from "./list-menu";
 import { QuickAdd } from "./quick-add";
 import { TaskItem } from "./task-item";
+
+const ACTIVE_TAB_SELECTOR = "[role=tab][data-active]";
 
 export function TaskPane({
   todos,
@@ -43,16 +45,24 @@ export function TaskPane({
 }) {
   const { lists } = usePlannerLists();
   const groups = groupsForView(view, todos, today, lists);
+  const tabs = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    tabs.current
+      ?.querySelector(ACTIVE_TAB_SELECTOR)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [view.tab, view.listId, lists]);
 
   return (
     <aside className={cn("flex min-h-0 min-w-0 flex-col border-r border-border", className)}>
       <div className="flex h-16 shrink-0 items-center border-b border-border px-3">
         <Tabs
+          ref={tabs}
           value={view.tab}
           onValueChange={(tab: TaskTab) => {
             if (tab !== TaskTab.LIST) onViewChange({ tab });
           }}
-          className="min-w-0"
+          className="min-w-0 overflow-x-auto scrollbar-none"
         >
           <TabsList variant="pill">
             {TASK_TAB_OPTIONS.map(({ value, label, icon: Icon }) => (
