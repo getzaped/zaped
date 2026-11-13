@@ -23,7 +23,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
 import { timeGridSlot } from "@zaped/ui/components/time-grid";
 import { addMinutes, format } from "date-fns";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import {
   DND_ID_PREFIX,
@@ -38,10 +38,6 @@ import { durationOf } from "../lib/schedule";
 import type { ScheduledTodo, TodoActions } from "../types";
 
 const CARD_DATE_FORMAT = "EEE d MMM";
-
-const CARD_DOT_STYLE = {
-  "--event-bar": `var(--color-${TASK_BLOCK_COLOR}-500)`,
-} as CSSProperties;
 
 export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: TodoActions }) {
   const [open, setOpen] = useState(false);
@@ -89,7 +85,7 @@ export function TaskBlock({ todo, actions }: { todo: ScheduledTodo; actions: Tod
             <EventCardBar color={TASK_BLOCK_COLOR} />
             <EventCardHeading>
               <EventCardTitle>
-                <EventBlockDot style={CARD_DOT_STYLE} />
+                <EventBlockDot color={TASK_BLOCK_COLOR} />
                 {todo.text}
               </EventCardTitle>
               <EventCardTime>

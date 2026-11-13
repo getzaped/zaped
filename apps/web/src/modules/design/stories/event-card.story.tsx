@@ -77,10 +77,10 @@ export const eventCardStory = defineStory({
       <div className={`w-90 p-5 ${surface}`}>
         <EventCard>
           <EventCardHeader>
-            <EventCardBar color="blue" />
+            <EventCardBar color="var(--color-blue-500)" />
             <EventCardHeading>
               <EventCardTitle>
-                {task && <EventBlockDot className="[--event-bar:var(--color-blue-500)]" />}
+                {task && <EventBlockDot color="var(--color-blue-500)" />}
                 {task ? "Pitch deck" : "Pricing review"}
               </EventCardTitle>
               <EventCardTime>
@@ -184,7 +184,7 @@ export const eventCardStory = defineStory({
       '<PopoverContent className="w-90 rounded-[20px]">',
       "  <EventCard>",
       "    <EventCardHeader>",
-      '      <EventCardBar color="blue" />',
+      '      <EventCardBar color="var(--color-blue-500)" />',
       "      <EventCardHeading>",
       "        <EventCardTitle>Pricing review</EventCardTitle>",
       "        <EventCardTime>Thu 12 Nov · 11:00 – 12:00</EventCardTime>",

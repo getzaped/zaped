@@ -23,7 +23,6 @@ import {
   EventBlockTag,
   EventBlockTime,
   EventBlockTitle,
-  type EventColor,
 } from "@zaped/ui/components/event-block";
 import {
   MobileDockField,
@@ -329,6 +328,8 @@ export const swipeRowStory = defineStory({
     ].join("\n"),
 });
 
+const tone = (name: string) => `var(--color-${name}-500)`;
+
 const hm = (h: number, m = 0) => h * 60 + m;
 const time = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
 
@@ -338,7 +339,7 @@ const days = [
   { weekday: "Fri", date: 13 },
 ];
 
-const events: { day: number; start: number; end: number; title: string; color: EventColor }[] = [
+const events: { day: number; start: number; end: number; title: string; color: string }[] = [
   { day: 0, start: hm(9), end: hm(10, 30), title: "Design review", color: "blue" },
   { day: 0, start: hm(13), end: hm(15), title: "Deep work", color: "teal" },
   { day: 1, start: hm(9, 30), end: hm(10), title: "Standup", color: "orange" },
@@ -377,7 +378,7 @@ function ThreeDay({ a }: { a: Args }) {
                 .map((e) => (
                   <EventBlock
                     key={e.title}
-                    color={e.color}
+                    color={tone(e.color)}
                     past={e.end <= NOW && day <= 1}
                     style={timeGridSlot(e.start, e.end)}
                   >

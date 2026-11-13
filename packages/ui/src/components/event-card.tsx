@@ -1,5 +1,5 @@
 import { RiCheckLine, RiCloseLine, RiQuestionMark } from "@remixicon/react";
-import { eventTones, type EventColor } from "@zaped/ui/components/event-block";
+import { DEFAULT_EVENT_COLOR, eventColorStyle } from "@zaped/ui/components/event-block";
 import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
@@ -25,18 +25,16 @@ function EventCardHeader({ className, ...props }: ComponentProps<"div">) {
 
 function EventCardBar({
   className,
-  color = "blue",
+  color = DEFAULT_EVENT_COLOR,
+  style,
   ...props
-}: ComponentProps<"span"> & { color?: EventColor }) {
+}: ComponentProps<"span"> & { color?: string }) {
   return (
     <span
       data-slot="event-card-bar"
       aria-hidden="true"
-      className={cn(
-        eventTones[color],
-        "mx-1.5 w-1 shrink-0 self-stretch rounded-xs bg-(--event-bar)",
-        className,
-      )}
+      style={{ ...eventColorStyle(color), ...style }}
+      className={cn("mx-1.5 w-1 shrink-0 self-stretch rounded-xs bg-(--event-color)", className)}
       {...props}
     />
   );

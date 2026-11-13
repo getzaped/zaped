@@ -7,6 +7,7 @@ import { calendarStory } from "./calendar.story";
 import { calendarSwitcherStory, listTabsStory } from "./calendar-switcher.story";
 import { bubbleStory, chatStory } from "./chat.story";
 import { checkboxStory } from "./checkbox.story";
+import { colorPickerStory, colorSwatchesStory } from "./color.story";
 import { commandStory } from "./command.story";
 import { dialogStory } from "./dialog.story";
 import { drawerStory } from "./drawer.story";
@@ -73,6 +74,8 @@ export const stories = [
   chipStory,
   sectionHeaderStory,
   dateNavStory,
+  colorSwatchesStory,
+  colorPickerStory,
   taskRowStory,
   dragChipStory,
   timeGridStory,
