@@ -2,7 +2,7 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import { authClient } from "@/modules/auth";
 import { PreferenceTheme } from "@/shared/components/preference-theme";
-import { preferencesQuery } from "@/shared/hooks/use-preferences";
+import { hydratePreferences } from "@/shared/stores/preferences";
 
 function AuthLayout() {
   return (
@@ -24,5 +24,8 @@ export const Route = createFileRoute("/_auth")({
     }
     return { session };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(preferencesQuery()),
+  loader: async ({ context }) => {
+    const userId = context.session.data?.user.id;
+    if (userId) await hydratePreferences(userId);
+  },
 });
