@@ -1,4 +1,4 @@
-import { eventTones, type EventColor } from "@zaped/ui/components/event-block";
+import { DEFAULT_EVENT_COLOR, eventColorStyle, eventTint } from "@zaped/ui/components/event-block";
 import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps, CSSProperties } from "react";
 
@@ -124,18 +124,18 @@ function TimeGridAllDay({
 
 function TimeGridAllDayChip({
   className,
-  color = "blue",
+  color = DEFAULT_EVENT_COLOR,
   day,
   span = 1,
   ...props
-}: ComponentProps<"div"> & { color?: EventColor; day: number; span?: number }) {
+}: ComponentProps<"div"> & { color?: string; day: number; span?: number }) {
   return (
     <div
       data-slot="time-grid-all-day-chip"
-      style={{ gridColumn: `${day + 2} / span ${span}` }}
+      style={{ ...eventColorStyle(color), gridColumn: `${day + 2} / span ${span}` }}
       className={cn(
         "mx-1 flex h-5.5 items-center truncate rounded-md px-2 text-xs font-medium",
-        eventTones[color],
+        eventTint,
         className,
       )}
       {...props}

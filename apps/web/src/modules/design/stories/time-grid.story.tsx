@@ -8,7 +8,6 @@ import {
   EventBlockTag,
   EventBlockTime,
   EventBlockTitle,
-  type EventColor,
 } from "@zaped/ui/components/event-block";
 import {
   TimeGrid,
@@ -39,6 +38,8 @@ const week = [
   { weekday: "Sun", date: 15, weekend: true },
 ];
 
+const tone = (name: string) => `var(--color-${name}-500)`;
+
 const hm = (h: number, m = 0) => h * 60 + m;
 const time = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
 
@@ -47,7 +48,7 @@ type Mock = {
   start: number;
   end: number;
   title: string;
-  color: EventColor;
+  color: string;
   past?: boolean;
   picked?: boolean;
 };
@@ -95,10 +96,10 @@ function Week({ a }: { a: Args }) {
           </TimeGridDays>
           {days === 7 && (
             <TimeGridAllDay>
-              <TimeGridAllDayChip day={1} span={2} color="purple">
+              <TimeGridAllDayChip day={1} span={2} color={tone("purple")}>
                 Offsite
               </TimeGridAllDayChip>
-              <TimeGridAllDayChip day={4} color="pink">
+              <TimeGridAllDayChip day={4} color={tone("pink")}>
                 Mum's birthday
               </TimeGridAllDayChip>
             </TimeGridAllDay>
@@ -125,7 +126,7 @@ function Week({ a }: { a: Args }) {
                   .map((e) => (
                     <EventBlock
                       key={e.title + e.start}
-                      color={e.color}
+                      color={tone(e.color)}
                       past={e.past}
                       picked={Boolean(a.picked) && e.picked}
                       size={e.end - e.start <= 30 ? "short" : "default"}
@@ -141,7 +142,7 @@ function Week({ a }: { a: Args }) {
                   <>
                     <EventBlock
                       variant="task"
-                      color="blue"
+                      color={tone("blue")}
                       style={timeGridSlot(hm(14), hm(15, 30))}
                     >
                       <EventBlockTitle>
@@ -153,7 +154,7 @@ function Week({ a }: { a: Args }) {
                     {a.peer && (
                       <EventBlock
                         variant="peer"
-                        color="purple"
+                        color={tone("purple")}
                         render={<div />}
                         style={timeGridSlot(hm(12, 30), hm(13, 30))}
                       >
@@ -193,7 +194,7 @@ function Week({ a }: { a: Args }) {
                   </EventBlock>
                 )}
                 {day === 2 && a.pending && (
-                  <EventBlock pending color="blue" style={timeGridSlot(hm(14), hm(15))}>
+                  <EventBlock pending color={tone("blue")} style={timeGridSlot(hm(14), hm(15))}>
                     <EventBlockTitle />
                     <EventBlockTime>14:00 – 15:00</EventBlockTime>
                   </EventBlock>
@@ -236,7 +237,7 @@ export const timeGridStory = defineStory({
       "  <TimeGridBody>",
       '    <TimeGridGutter now={{ minutes: 624, label: "10:24" }} />',
       "    <TimeGridColumn>",
-      '      <EventBlock color="blue" style={timeGridSlot(660, 720)}>…</EventBlock>',
+      '      <EventBlock color="var(--color-blue-500)" style={timeGridSlot(660, 720)}>…</EventBlock>',
       "    </TimeGridColumn>",
       "    <TimeGridNow minutes={624} />",
       "  </TimeGridBody>",
@@ -244,7 +245,7 @@ export const timeGridStory = defineStory({
     ].join("\n"),
 });
 
-const colors: EventColor[] = ["blue", "teal", "orange", "green", "pink", "purple"];
+const colors: string[] = ["blue", "teal", "orange", "green", "pink", "purple"];
 
 export const eventBlockStory = defineStory({
   id: "event-block",
@@ -265,7 +266,7 @@ export const eventBlockStory = defineStory({
   render: (a) => (
     <div className="relative h-16 w-48">
       <EventBlock
-        color={a.color as EventColor}
+        color={tone(String(a.color))}
         variant={a.variant as "default" | "task"}
         past={a.state === "past"}
         picked={a.state === "picked"}

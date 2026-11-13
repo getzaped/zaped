@@ -7,7 +7,6 @@ import {
   RiSunLine,
   type RemixiconComponentType,
 } from "@remixicon/react";
-import type { EventColor } from "@zaped/ui/components/event-block";
 import { TodoPriority } from "@/constants/todo";
 
 export enum PlannerView {
@@ -105,7 +104,7 @@ export const DRAG_ANNOUNCEMENTS = {
 
 export const SHORT_BLOCK_MAX_MINUTES = 30;
 
-export const TASK_BLOCK_COLOR: EventColor = "blue";
+export const TASK_BLOCK_COLOR = "var(--color-blue-500)";
 
 export const PRIORITY_SORT_LAST = Number.MAX_SAFE_INTEGER;
 

@@ -2,37 +2,31 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
-const tones = {
-  gray: "bg-gray-lighter text-gray-dark [--event-bar:var(--color-gray-500)]",
-  blue: "bg-blue-lighter text-blue-dark [--event-bar:var(--color-blue-500)]",
-  orange: "bg-orange-lighter text-orange-dark [--event-bar:var(--color-orange-500)]",
-  red: "bg-red-lighter text-red-dark [--event-bar:var(--color-red-500)]",
-  green: "bg-green-lighter text-green-dark [--event-bar:var(--color-green-500)]",
-  yellow: "bg-yellow-lighter text-yellow-dark [--event-bar:var(--color-yellow-500)]",
-  purple: "bg-purple-lighter text-purple-dark [--event-bar:var(--color-purple-500)]",
-  sky: "bg-sky-lighter text-sky-dark [--event-bar:var(--color-sky-500)]",
-  pink: "bg-pink-lighter text-pink-dark [--event-bar:var(--color-pink-500)]",
-  teal: "bg-teal-lighter text-teal-dark [--event-bar:var(--color-teal-500)]",
-} as const;
+const DEFAULT_EVENT_COLOR = "var(--color-blue-500)";
 
-type EventColor = keyof typeof tones;
+const DRAFT_EVENT_COLOR = "var(--color-purple-500)";
+
+const eventColorStyle = (color: string) => ({ "--event-color": color }) as CSSProperties;
+
+const eventTint =
+  "bg-[color:color-mix(in_srgb,var(--event-color)_14%,var(--background))] text-[color:color-mix(in_srgb,var(--event-color)_60%,var(--foreground))]";
 
 const eventBlockVariants = cva(
   [
     "group/event absolute right-1 left-0.75 flex flex-col justify-start overflow-hidden rounded-md py-1 pr-1.5 pl-2.75 text-left outline-none transition-shadow duration-200 ease-out group-data-[size=lg]/time-grid:right-0.75 group-data-[size=lg]/time-grid:rounded-10 group-data-[size=lg]/time-grid:py-1.5",
-    "before:absolute before:inset-y-0.75 group-data-[size=lg]/time-grid:before:inset-y-1 before:left-0.75 before:w-0.75 before:rounded-xs before:bg-(--event-bar)",
+    "before:absolute before:inset-y-0.75 group-data-[size=lg]/time-grid:before:inset-y-1 before:left-0.75 before:w-0.75 before:rounded-xs before:bg-(--event-color)",
     "focus-visible:shadow-focus",
   ],
   {
     variants: {
       variant: {
-        default: "cursor-pointer hover:z-2 hover:shadow-md",
+        default: ["cursor-pointer hover:z-2 hover:shadow-md", eventTint],
         task: "cursor-pointer bg-background text-foreground shadow-xs inset-ring inset-ring-border hover:z-2 hover:shadow-md",
-        peer: "left-1/2 z-1 cursor-default bg-[image:repeating-linear-gradient(-45deg,color-mix(in_srgb,var(--event-bar)_14%,transparent)_0_5px,transparent_5px_10px)] bg-[color:color-mix(in_srgb,var(--background)_85%,transparent)] text-muted-foreground inset-ring inset-ring-[color-mix(in_srgb,var(--event-bar)_45%,transparent)]",
+        peer: "left-1/2 z-1 cursor-default bg-[image:repeating-linear-gradient(-45deg,color-mix(in_srgb,var(--event-color)_14%,transparent)_0_5px,transparent_5px_10px)] bg-[color:color-mix(in_srgb,var(--background)_85%,transparent)] text-muted-foreground inset-ring inset-ring-[color-mix(in_srgb,var(--event-color)_45%,transparent)]",
         draft:
-          "cursor-pointer bg-[image:repeating-linear-gradient(-45deg,var(--purple-lighter)_0_6px,transparent_6px_12px)] bg-background text-purple-dark outline-[1.5px] -outline-offset-[1.5px] outline-purple-500 outline-dashed [--event-bar:var(--color-purple-500)]",
+          "cursor-pointer bg-[image:repeating-linear-gradient(-45deg,var(--purple-lighter)_0_6px,transparent_6px_12px)] bg-background text-purple-dark outline-[1.5px] -outline-offset-[1.5px] outline-purple-500 outline-dashed",
       },
       size: {
         default: "",
@@ -48,7 +42,7 @@ const eventBlockVariants = cva(
 
 function EventBlock({
   className,
-  color = "blue",
+  color = DEFAULT_EVENT_COLOR,
   variant = "default",
   size = "default",
   past = false,
@@ -58,7 +52,7 @@ function EventBlock({
   ...props
 }: useRender.ComponentProps<"button"> &
   VariantProps<typeof eventBlockVariants> & {
-    color?: EventColor;
+    color?: string;
     past?: boolean;
     picked?: boolean;
     pending?: boolean;
@@ -67,12 +61,12 @@ function EventBlock({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
+        style: eventColorStyle(variant === "draft" ? DRAFT_EVENT_COLOR : color),
         className: cn(
-          variant !== "draft" && tones[color],
           eventBlockVariants({ variant, size }),
           "data-past:opacity-55",
-          "data-picked:z-3 data-picked:shadow-[var(--shadow-md),0_0_0_2px_var(--background),0_0_0_3.5px_var(--event-bar)]",
-          "data-pending:pointer-events-none data-pending:z-5 data-pending:bg-[color:color-mix(in_srgb,var(--event-bar)_22%,var(--background))] data-pending:text-foreground data-pending:shadow-md data-pending:inset-ring-[1.5px] data-pending:inset-ring-(--event-bar)",
+          "data-picked:z-3 data-picked:shadow-[var(--shadow-md),0_0_0_2px_var(--background),0_0_0_3.5px_var(--event-color)]",
+          "data-pending:pointer-events-none data-pending:z-5 data-pending:bg-[color:color-mix(in_srgb,var(--event-color)_22%,var(--background))] data-pending:text-foreground data-pending:shadow-md data-pending:inset-ring-[1.5px] data-pending:inset-ring-(--event-color)",
           className,
         ),
       },
@@ -116,13 +110,19 @@ function EventBlockTime({ className, ...props }: ComponentProps<"span">) {
   );
 }
 
-function EventBlockDot({ className, ...props }: ComponentProps<"span">) {
+function EventBlockDot({
+  className,
+  color,
+  style,
+  ...props
+}: ComponentProps<"span"> & { color?: string }) {
   return (
     <span
       data-slot="event-block-dot"
       aria-hidden="true"
+      style={color ? { ...eventColorStyle(color), ...style } : style}
       className={cn(
-        "size-2.5 shrink-0 rounded-full inset-ring-[1.5px] inset-ring-(--event-bar)",
+        "size-2.5 shrink-0 rounded-full inset-ring-[1.5px] inset-ring-(--event-color)",
         className,
       )}
       {...props}
@@ -169,6 +169,7 @@ function EventBlockResize({ className, ...props }: ComponentProps<"span">) {
 }
 
 export {
+  DEFAULT_EVENT_COLOR,
   EventBlock,
   EventBlockActions,
   EventBlockDot,
@@ -176,6 +177,6 @@ export {
   EventBlockTag,
   EventBlockTime,
   EventBlockTitle,
-  tones as eventTones,
-  type EventColor,
+  eventColorStyle,
+  eventTint,
 };

@@ -145,8 +145,8 @@ export const dragChipStory = defineStory({
     title: { control: "text", default: "Draft pitch deck" },
   },
   render: (a) => (
-    <DragChip className="[--event-bar:var(--color-blue-500)]">
-      <EventBlockDot />
+    <DragChip>
+      <EventBlockDot color="var(--color-blue-500)" />
       <DragChipLabel>{String(a.title)}</DragChipLabel>
     </DragChip>
   ),
