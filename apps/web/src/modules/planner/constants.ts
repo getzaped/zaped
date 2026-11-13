@@ -262,6 +262,10 @@ export const QUICK_ADD_COPY = {
   TODAY: "Today",
 } as const;
 
+export const TODO_ERRORS = {
+  SAVE_FAILED: "Couldn't save that change, so it was undone.",
+} as const;
+
 export const LISTS_COPY = {
   LISTS: "Lists",
   NEW_LIST: "New list",
