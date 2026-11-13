@@ -21,8 +21,8 @@ type EventColor = keyof typeof tones;
 
 const eventBlockVariants = cva(
   [
-    "group/event absolute right-1 left-0.75 overflow-hidden rounded-md py-1 pr-1.5 pl-2.75 text-left outline-none transition-shadow duration-200 ease-out",
-    "before:absolute before:inset-y-0.75 before:left-0.75 before:w-0.75 before:rounded-xs before:bg-(--event-bar)",
+    "group/event absolute right-1 left-0.75 flex flex-col justify-start overflow-hidden rounded-md py-1 pr-1.5 pl-2.75 text-left outline-none transition-shadow duration-200 ease-out group-data-[size=lg]/time-grid:right-0.75 group-data-[size=lg]/time-grid:rounded-10 group-data-[size=lg]/time-grid:py-1.5",
+    "before:absolute before:inset-y-0.75 group-data-[size=lg]/time-grid:before:inset-y-1 before:left-0.75 before:w-0.75 before:rounded-xs before:bg-(--event-bar)",
     "focus-visible:shadow-focus",
   ],
   {
@@ -36,7 +36,7 @@ const eventBlockVariants = cva(
       },
       size: {
         default: "",
-        short: "flex items-center gap-1.5 py-0",
+        short: "flex-row items-center justify-start gap-1.5 py-0",
       },
     },
     defaultVariants: {
@@ -95,7 +95,7 @@ function EventBlockTitle({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="event-block-title"
       className={cn(
-        "block truncate text-xs font-medium group-data-[variant=task]/event:flex group-data-[variant=task]/event:items-center group-data-[variant=task]/event:gap-1.25 empty:before:text-subtle-foreground empty:before:content-['New_event'] group-data-[size=short]/event:min-w-0 group-data-[size=short]/event:flex-initial",
+        "block shrink-0 truncate text-xs font-medium group-data-[size=short]/event:shrink group-data-[size=lg]/time-grid:text-[13px]/4 group-data-[variant=task]/event:flex group-data-[variant=task]/event:items-center group-data-[variant=task]/event:gap-1.25 empty:before:text-subtle-foreground empty:before:content-['New_event'] group-data-[size=short]/event:min-w-0 group-data-[size=short]/event:flex-initial",
         className,
       )}
       {...props}
@@ -108,7 +108,7 @@ function EventBlockTime({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="event-block-time"
       className={cn(
-        "block text-[11px]/3.5 whitespace-nowrap tabular-nums opacity-72 group-data-[size=short]/event:flex-none group-data-[variant=task]/event:text-muted-foreground group-data-[variant=task]/event:opacity-100",
+        "block shrink-0 text-[11px]/3.5 whitespace-nowrap tabular-nums opacity-72 group-data-[size=short]/event:flex-none group-data-[variant=task]/event:text-muted-foreground group-data-[variant=task]/event:opacity-100",
         className,
       )}
       {...props}
