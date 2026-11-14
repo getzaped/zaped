@@ -3,53 +3,173 @@ import { cn } from "@zaped/ui/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none border border-transparent bg-clip-padding text-xs font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  [
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center text-sm font-medium whitespace-nowrap outline-none select-none",
+    "inset-ring inset-ring-transparent transition duration-200 ease-out",
+    "disabled:pointer-events-none disabled:bg-muted disabled:text-disabled-foreground disabled:shadow-none disabled:inset-ring-transparent",
+    "[&_svg]:pointer-events-none [&_svg]:-mx-1 [&_svg]:size-5 [&_svg]:shrink-0",
+  ],
   {
     variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
+      variant: { default: "", secondary: "", outline: "", ghost: "", link: "" },
+      color: { neutral: "", brand: "", destructive: "" },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-none px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-none px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs": "size-6 rounded-none [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-none",
-        "icon-lg": "size-9",
+        xs: "h-7 gap-2.5 rounded-lg px-2",
+        sm: "h-8 gap-2.5 rounded-lg px-2.5",
+        default: "h-9 gap-3 rounded-lg px-3",
+        lg: "h-10 gap-3 rounded-10 px-3.5",
+        "icon-xs": "size-7 rounded-lg",
+        "icon-sm": "size-8 rounded-lg",
+        icon: "size-9 rounded-lg",
+        "icon-lg": "size-10 rounded-10",
       },
+      fancy: { true: "", false: "" },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
+    compoundVariants: [
+      {
+        variant: "default",
+        color: "neutral",
+        className: "bg-primary text-primary-foreground hover:bg-surface focus-visible:shadow-focus",
+      },
+      {
+        variant: "default",
+        color: "brand",
+        className: "bg-brand text-white hover:bg-brand-darker focus-visible:shadow-focus-brand",
+      },
+      {
+        variant: "default",
+        color: "destructive",
+        className:
+          "bg-destructive text-white hover:bg-red-700 focus-visible:shadow-focus-destructive",
+      },
+
+      {
+        variant: "outline",
+        color: "neutral",
+        className:
+          "bg-background text-muted-foreground hover:bg-muted hover:text-foreground hover:shadow-none hover:inset-ring-transparent focus-visible:text-foreground focus-visible:shadow-focus focus-visible:inset-ring-foreground",
+      },
+      {
+        variant: "outline",
+        color: "neutral",
+        fancy: false,
+        className: "shadow-xs inset-ring-border",
+      },
+      {
+        variant: "outline",
+        color: "brand",
+        className:
+          "bg-background text-brand inset-ring-brand hover:bg-brand-lighter hover:inset-ring-transparent focus-visible:shadow-focus-brand",
+      },
+      {
+        variant: "outline",
+        color: "destructive",
+        className:
+          "bg-background text-destructive inset-ring-destructive hover:bg-destructive-lighter hover:inset-ring-transparent focus-visible:shadow-focus-destructive",
+      },
+
+      {
+        variant: "secondary",
+        color: "neutral",
+        className:
+          "bg-muted text-muted-foreground hover:bg-background hover:text-foreground hover:shadow-xs hover:inset-ring-border focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-focus focus-visible:inset-ring-foreground",
+      },
+      {
+        variant: "secondary",
+        color: "brand",
+        className:
+          "bg-brand-lighter text-brand hover:bg-background hover:inset-ring-brand focus-visible:bg-background focus-visible:shadow-focus-brand focus-visible:inset-ring-brand",
+      },
+      {
+        variant: "secondary",
+        color: "destructive",
+        className:
+          "bg-destructive-lighter text-destructive hover:bg-background hover:inset-ring-destructive focus-visible:bg-background focus-visible:shadow-focus-destructive focus-visible:inset-ring-destructive",
+      },
+
+      {
+        variant: "ghost",
+        color: "neutral",
+        className:
+          "bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:bg-background focus-visible:text-foreground focus-visible:shadow-focus focus-visible:inset-ring-foreground",
+      },
+      {
+        variant: "ghost",
+        color: "brand",
+        className:
+          "bg-transparent text-brand hover:bg-brand-lighter focus-visible:bg-background focus-visible:shadow-focus-brand focus-visible:inset-ring-brand",
+      },
+      {
+        variant: "ghost",
+        color: "destructive",
+        className:
+          "bg-transparent text-destructive hover:bg-destructive-lighter focus-visible:bg-background focus-visible:shadow-focus-destructive focus-visible:inset-ring-destructive",
+      },
+
+      {
+        variant: "link",
+        className:
+          "h-auto px-0 underline-offset-4 hover:underline focus-visible:underline disabled:bg-transparent",
+      },
+      {
+        variant: "link",
+        color: "neutral",
+        className: "text-muted-foreground hover:text-foreground focus-visible:text-foreground",
+      },
+      { variant: "link", color: "brand", className: "text-brand" },
+      { variant: "link", color: "destructive", className: "text-destructive" },
+
+      {
+        fancy: true,
+        variant: "default",
+        className: [
+          "isolate [&_svg]:relative [&_svg]:z-10",
+          "before:pointer-events-none before:absolute before:inset-0 before:z-10 before:rounded-[inherit] before:bg-linear-to-b before:from-white/12 before:to-transparent before:p-px",
+          "before:[mask-clip:content-box,border-box] before:[mask-composite:exclude] before:[mask-image:linear-gradient(#fff_0_0),linear-gradient(#fff_0_0)]",
+          "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-linear-to-b after:from-white after:to-transparent after:opacity-16 after:transition after:duration-200 hover:after:opacity-24",
+          "disabled:bg-none disabled:before:hidden disabled:after:hidden",
+        ],
+      },
+      {
+        fancy: true,
+        variant: "default",
+        color: "neutral",
+        className: "shadow-fancy hover:bg-primary",
+      },
+      {
+        fancy: true,
+        variant: "default",
+        color: "brand",
+        className: "shadow-fancy-brand hover:bg-brand",
+      },
+      {
+        fancy: true,
+        variant: "default",
+        color: "destructive",
+        className: "shadow-fancy-destructive hover:bg-destructive",
+      },
+      {
+        fancy: true,
+        variant: "outline",
+        color: "neutral",
+        className: "shadow-fancy-basic inset-ring-transparent hover:shadow-none",
+      },
+    ],
+    defaultVariants: { variant: "default", color: "neutral", size: "default", fancy: false },
   },
 );
 
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+type ButtonProps = Omit<ButtonPrimitive.Props, "color"> & VariantProps<typeof buttonVariants>;
+
+function Button({ className, variant, color, size, fancy, ...props }: ButtonProps) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-variant={variant ?? "default"}
+      className={cn(buttonVariants({ variant, color, size, fancy }), className)}
       {...props}
     />
   );
 }
 
-export { Button, buttonVariants };
+export { Button, buttonVariants, type ButtonProps };

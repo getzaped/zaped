@@ -6,7 +6,7 @@ import { ModeToggle } from "@/shared/components/mode-toggle";
 const links = [
   { to: "/", label: "Home" },
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/todos", label: "Todos" },
+  { to: "/planner", label: "Planner" },
 ] as const;
 
 export function Header() {
