@@ -6,10 +6,14 @@ import { ENV, desktopOrigins } from "../config/env.server";
 
 // infrastructure
 export const db = createDb(ENV);
-export const auth = createAuth(ENV, db, desktopOrigins); // auth:generate loads this file
 
 // layers, in dependency order
 const repository = new Repository(db);
 const service = new Service(repository);
+
+// auth:generate loads this file
+export const auth = createAuth(ENV, db, desktopOrigins, {
+  onUserCreated: (user) => service.list.ensureInbox(user.id),
+});
 
 export const router = createRouter(service);

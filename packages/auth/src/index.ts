@@ -11,12 +11,26 @@ export type AuthConfig = {
   CORS_ORIGIN: string;
 };
 
+export type AuthHooks = {
+  onUserCreated?: (user: { id: string }) => Promise<unknown>;
+};
+
 export function createAuth(
   env: AuthConfig,
   database: Database,
   desktopOrigins: readonly string[] = [],
+  hooks: AuthHooks = {},
 ) {
   return betterAuth({
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await hooks.onUserCreated?.(user);
+          },
+        },
+      },
+    },
     database: drizzleAdapter(database, {
       provider: "pg",
       schema,
@@ -34,6 +48,7 @@ export function createAuth(
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     advanced: {
+      database: { generateId: () => crypto.randomUUID() },
       defaultCookieAttributes: {
         sameSite: "none",
         secure: true,
