@@ -1,0 +1,48 @@
+import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
+import { cn } from "@zaped/ui/lib/utils";
+import { cva, type VariantProps } from "class-variance-authority";
+
+const toggleVariants = cva(
+  "group/toggle relative inline-flex cursor-pointer items-center justify-center font-medium whitespace-nowrap text-muted-foreground outline-none transition duration-200 ease-out hover:bg-muted focus:bg-muted aria-pressed:bg-muted aria-pressed:text-foreground data-pressed:bg-muted data-pressed:text-foreground disabled:pointer-events-none disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:-mx-2 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-background inset-ring inset-ring-border disabled:bg-muted",
+        tile: "",
+      },
+      size: {
+        sm: "h-6 gap-3 rounded-md px-3 text-xs [&_svg:not([class*='size-'])]:size-4",
+        default: "h-8 gap-3.5 rounded-lg px-3.5 text-sm [&_svg:not([class*='size-'])]:size-5",
+        lg: "h-9 gap-4 rounded-lg px-4 text-sm [&_svg:not([class*='size-'])]:size-5",
+      },
+    },
+    compoundVariants: [
+      {
+        variant: "tile",
+        className:
+          "h-auto w-21 flex-col gap-1 rounded-10 bg-transparent px-1 pt-2 pb-1.5 text-xs inset-ring inset-ring-transparent focus:bg-transparent focus-visible:bg-muted hover:bg-muted data-pressed:bg-muted data-pressed:inset-ring-border [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-5",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  },
+);
+
+function Toggle({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+  return (
+    <TogglePrimitive
+      data-slot="toggle"
+      className={cn(toggleVariants({ variant, size }), className)}
+      {...props}
+    />
+  );
+}
+
+export { Toggle, toggleVariants };
