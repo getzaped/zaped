@@ -20,6 +20,5 @@ catalog:
   "@tanstack/react-query": ^5.104.2
   "@tanstack/react-form": ^1.33.5
   tailwindcss: ^4.3.3
-  "@better-auth/expo": 1.7.12
   drizzle-orm: 1.0.0-rc.5
   "@types/pg": ^8.23.1

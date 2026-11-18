@@ -1,5 +1,4 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { expo } from "@better-auth/expo";
 import type { Database } from "@zaped/db";
 import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
@@ -35,13 +34,7 @@ export function createAuth(
       provider: "pg",
       schema,
     }),
-    trustedOrigins: [
-      env.CORS_ORIGIN,
-      ...desktopOrigins,
-      "zaped://",
-      // Expo dev client and Metro; never trusted in production
-      ...(env.NODE_ENV === "production" ? [] : ["exp://", "http://localhost:8081"]),
-    ],
+    trustedOrigins: [env.CORS_ORIGIN, ...desktopOrigins],
     emailAndPassword: { enabled: true },
     // built-in limits in every environment: 3 sign-in/sign-up attempts per 10s per IP
     rateLimit: { enabled: true },
@@ -55,7 +48,6 @@ export function createAuth(
         httpOnly: true,
       },
     },
-    plugins: [expo()],
   });
 }
 
