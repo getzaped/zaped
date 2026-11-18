@@ -6,6 +6,7 @@ import { Label } from "@zaped/ui/components/label";
 import { toast } from "sonner";
 import z from "zod";
 
+import { GoogleSignInButton } from "./google-sign-in-button";
 import { authClient } from "../lib/auth-client";
 
 import { Loader } from "@/shared/components/loader";
@@ -145,6 +146,10 @@ export function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () => void 
           )}
         </form.Subscribe>
       </form>
+
+      <div className="mt-4">
+        <GoogleSignInButton />
+      </div>
 
       <div className="mt-4 text-center">
         <Button
