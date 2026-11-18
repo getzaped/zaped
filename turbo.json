@@ -60,7 +60,6 @@
     "CI",
     "CORS_ORIGIN",
     "DATABASE_URL",
-    "EXPO_PUBLIC_SERVER_URL",
     "NODE_ENV",
     "VERCEL",
     "VERCEL_ENV",
