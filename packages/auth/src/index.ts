@@ -8,6 +8,8 @@ export type AuthConfig = {
   BETTER_AUTH_URL: string;
   BETTER_AUTH_SECRET: string;
   CORS_ORIGIN: string;
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
 };
 
 export type AuthHooks = {
@@ -36,6 +38,18 @@ export function createAuth(
     }),
     trustedOrigins: [env.CORS_ORIGIN, ...desktopOrigins],
     emailAndPassword: { enabled: true },
+    socialProviders: {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        accessType: "offline",
+        prompt: "select_account",
+      },
+    },
+    account: {
+      encryptOAuthTokens: true,
+      accountLinking: { allowDifferentEmails: true },
+    },
     // built-in limits in every environment: 3 sign-in/sign-up attempts per 10s per IP
     rateLimit: { enabled: true },
     secret: env.BETTER_AUTH_SECRET,
