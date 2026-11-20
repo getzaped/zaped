@@ -1,9 +1,9 @@
 import type { Database } from "@zaped/db";
 import { calendar, calendarEvent } from "@zaped/db/schema/calendar";
+import { excluded } from "@zaped/db/upsert";
 import { and, asc, eq, getColumns, gt, inArray, lt, notInArray, or } from "drizzle-orm";
 
 import type { CalendarEventInput } from "../dto/calendar.dto";
-import { excluded } from "./sql";
 
 export type CalendarEventRange = {
   from: Date;
