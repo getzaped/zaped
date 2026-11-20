@@ -1,4 +1,5 @@
 import { DBOS } from "@dbos-inc/dbos-sdk";
+import { JOBS } from "@zaped/jobs";
 import { log } from "evlog";
 
 import { WORKFLOW_HISTORY } from "../constants/history";
@@ -31,7 +32,7 @@ export function registerHistoryWorkflows() {
       } while (batch === WORKFLOW_HISTORY.BATCH_SIZE);
       log.info({ action: "workflow.prune", cutoff: cutoff.toISOString(), deleted });
     },
-    { name: WORKFLOW_HISTORY.WORKFLOW },
+    { name: JOBS.WORKFLOWS.HISTORY_PRUNE },
   );
 
   return {
