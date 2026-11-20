@@ -4,12 +4,6 @@ import type {
   CalendarResponseStatus,
 } from "../constants/calendar";
 
-export type CalendarConnectionInput = {
-  userId: string;
-  accountId: string;
-  email: string;
-};
-
 export type CalendarInput = {
   externalId: string;
   name: string;

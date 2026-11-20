@@ -3,7 +3,6 @@ import { calendarConnection } from "@zaped/db/schema/calendar";
 import { and, asc, eq } from "drizzle-orm";
 
 import { CalendarConnectionStatus } from "../constants/calendar";
-import type { CalendarConnectionInput } from "../dto/calendar.dto";
 
 export class CalendarConnectionRepository {
   constructor(private readonly db: Database) {}
@@ -37,23 +36,6 @@ export class CalendarConnectionRepository {
       .select()
       .from(calendarConnection)
       .where(eq(calendarConnection.status, CalendarConnectionStatus.ACTIVE));
-  }
-
-  async upsertForAccount(input: CalendarConnectionInput) {
-    const [row] = await this.db
-      .insert(calendarConnection)
-      .values({ ...input, status: CalendarConnectionStatus.ACTIVE })
-      .onConflictDoUpdate({
-        target: calendarConnection.accountId,
-        set: {
-          email: input.email,
-          status: CalendarConnectionStatus.ACTIVE,
-          lastError: null,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return row;
   }
 
   async markSynced(id: string, syncedAt: Date) {
