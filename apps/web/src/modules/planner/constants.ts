@@ -42,6 +42,8 @@ export enum DragKind {
   SCHEDULE = "SCHEDULE",
   MOVE = "MOVE",
   RESIZE = "RESIZE",
+  EVENT_MOVE = "EVENT_MOVE",
+  EVENT_RESIZE = "EVENT_RESIZE",
 }
 
 export enum DropZone {
@@ -112,6 +114,8 @@ export const DND_ID_PREFIX = {
   TASK: "task",
   BLOCK: "block",
   RESIZE: "resize",
+  EVENT: "event",
+  EVENT_RESIZE: "event-resize",
 } as const;
 
 export const DRAG_ANNOUNCEMENTS = {
