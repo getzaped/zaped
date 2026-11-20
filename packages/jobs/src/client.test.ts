@@ -1,10 +1,14 @@
 import { DBOSClient } from "@dbos-inc/dbos-sdk";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { JobClient } from "./client";
-import { JOBS } from "./constants";
+import { JOB_RESULT, JOBS } from "./constants";
 
-const handle = { workflowID: "workflow-1" };
+const handle = {
+  workflowID: "workflow-1",
+  getStatus: vi.fn(async () => ({ status: "SUCCESS" })),
+  getResult: vi.fn(async (): Promise<unknown> => "SYNCED"),
+};
 const fake = {
   enqueue: vi.fn(async () => handle),
   destroy: vi.fn(async () => undefined),
@@ -23,6 +27,10 @@ const job = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("JobClient", () => {
@@ -73,5 +81,47 @@ describe("JobClient", () => {
     await jobs.enqueue(job);
     await jobs.close();
     expect(fake.destroy).toHaveBeenCalledOnce();
+  });
+});
+
+describe("JobClient.run", () => {
+  const status = (value: string) => ({ status: value });
+
+  it("returns the result of a job that finishes in time", async () => {
+    const jobs = new JobClient(config);
+    await expect(jobs.run(job, 1_000, "connection-1")).resolves.toEqual({
+      finished: true,
+      result: "SYNCED",
+    });
+  });
+
+  it("checks again until the job finishes", async () => {
+    vi.useFakeTimers();
+    handle.getStatus
+      .mockResolvedValueOnce(status("ENQUEUED"))
+      .mockResolvedValueOnce(status("PENDING"))
+      .mockResolvedValueOnce(status("SUCCESS"));
+    const result = new JobClient(config).run(job, 5_000);
+    await vi.advanceTimersByTimeAsync(JOB_RESULT.POLL_MS * 2);
+    await expect(result).resolves.toEqual({ finished: true, result: "SYNCED" });
+    expect(handle.getStatus).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops checking at the deadline and reports the job as unfinished", async () => {
+    vi.useFakeTimers();
+    handle.getStatus.mockResolvedValue(status("PENDING"));
+    const result = new JobClient(config).run(job, 1_200);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await expect(result).resolves.toEqual({ finished: false });
+    const checks = handle.getStatus.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(handle.getStatus).toHaveBeenCalledTimes(checks);
+    expect(handle.getResult).not.toHaveBeenCalled();
+  });
+
+  it("rethrows the error of a job that failed", async () => {
+    handle.getStatus.mockResolvedValue(status("ERROR"));
+    handle.getResult.mockRejectedValue(new Error("rate limited"));
+    await expect(new JobClient(config).run(job, 1_000)).rejects.toThrow("rate limited");
   });
 });

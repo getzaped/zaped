@@ -1,2 +1,2 @@
-export { JobClient, type Job, type JobClientConfig } from "./client";
-export { JOBS, type JobQueue, type JobWorkflow } from "./constants";
+export { JobClient, type Job, type JobClientConfig, type JobResult } from "./client";
+export { JOB_RESULT, JOBS, type JobQueue, type JobWorkflow } from "./constants";
