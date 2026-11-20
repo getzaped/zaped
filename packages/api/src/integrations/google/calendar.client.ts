@@ -1,4 +1,5 @@
-import { auth, calendar, type calendar_v3 } from "@googleapis/calendar";
+import { calendar, type calendar_v3 } from "@googleapis/calendar";
+import type { OAuth2Client } from "google-auth-library";
 import z from "zod";
 
 import { GOOGLE_CALENDAR } from "../../constants/calendar";
@@ -24,9 +25,7 @@ async function* pagesFrom(fetchPage: FetchPage, pageToken?: string): AsyncGenera
 }
 
 export class GoogleCalendarClient {
-  private api(accessToken: string): calendar_v3.Calendar {
-    const client = new auth.OAuth2();
-    client.setCredentials({ access_token: accessToken });
+  private api(client: OAuth2Client): calendar_v3.Calendar {
     return calendar({
       version: "v3",
       auth: client,
@@ -36,10 +35,10 @@ export class GoogleCalendarClient {
   }
 
   private eventPages(
-    accessToken: string,
+    client: OAuth2Client,
     params: calendar_v3.Params$Resource$Events$List,
   ): AsyncGenerator<GooglePage> {
-    const api = this.api(accessToken);
+    const api = this.api(client);
     return pagesFrom((pageToken) =>
       api.events.list({
         ...params,
@@ -50,8 +49,8 @@ export class GoogleCalendarClient {
     );
   }
 
-  async listCalendars(accessToken: string): Promise<unknown[]> {
-    const api = this.api(accessToken);
+  async listCalendars(client: OAuth2Client): Promise<unknown[]> {
+    const api = this.api(client);
     const pages = await Array.fromAsync(
       pagesFrom((pageToken) =>
         api.calendarList.list({ maxResults: GOOGLE_CALENDAR.PAGE_SIZE, pageToken }),
@@ -61,20 +60,20 @@ export class GoogleCalendarClient {
   }
 
   listEventsSince(
-    accessToken: string,
+    client: OAuth2Client,
     calendarId: string,
     syncToken: string,
   ): AsyncGenerator<GooglePage> {
-    return this.eventPages(accessToken, { calendarId, syncToken });
+    return this.eventPages(client, { calendarId, syncToken });
   }
 
   listEventsBetween(
-    accessToken: string,
+    client: OAuth2Client,
     calendarId: string,
     from: Date,
     to: Date,
   ): AsyncGenerator<GooglePage> {
-    return this.eventPages(accessToken, {
+    return this.eventPages(client, {
       calendarId,
       timeMin: from.toISOString(),
       timeMax: to.toISOString(),

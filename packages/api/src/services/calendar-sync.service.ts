@@ -1,4 +1,4 @@
-import { APIError, type Auth } from "@zaped/auth";
+import type { OAuth2Client } from "google-auth-library";
 
 import {
   CALENDAR_SYNC,
@@ -15,6 +15,10 @@ import { toCalendars, toEventChanges } from "../integrations/google/calendar.map
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
+import type {
+  CalendarCredentialService,
+  ConnectionCredentials,
+} from "./calendar-credential.service";
 
 export type CalendarEventSyncResult = {
   calendarId: string;
@@ -28,10 +32,8 @@ export type CalendarSyncResult = {
   calendars: CalendarEventSyncResult[];
 };
 
-type SyncConnection = {
-  id: string;
+type SyncConnection = ConnectionCredentials & {
   userId: string;
-  accountId: string;
 };
 
 type SyncCalendar = {
@@ -55,7 +57,6 @@ const hasReason = (error: unknown, ...reasons: GoogleCalendarErrorReason[]) =>
   error instanceof GoogleCalendarError && reasons.includes(error.reason);
 
 function reconnectReasonOf(error: unknown): CalendarConnectionError | null {
-  if (error instanceof APIError) return CalendarConnectionError.TOKEN_UNAVAILABLE;
   if (hasReason(error, GoogleCalendarErrorReason.UNAUTHORIZED)) {
     return CalendarConnectionError.UNAUTHORIZED;
   }
@@ -78,7 +79,7 @@ export class CalendarSyncService {
     private readonly calendars: CalendarRepository,
     private readonly events: CalendarEventRepository,
     private readonly google: GoogleCalendarClient,
-    private readonly auth: Auth,
+    private readonly credentials: CalendarCredentialService,
   ) {}
 
   async syncConnection(connectionId: string, mode: CalendarSyncMode): Promise<CalendarSyncResult> {
@@ -98,19 +99,17 @@ export class CalendarSyncService {
     connection: SyncConnection,
     mode: CalendarSyncMode,
   ): Promise<CalendarSyncResult> {
-    const { accessToken } = await this.auth.api.getAccessToken({
-      body: { accountId: connection.accountId, userId: connection.userId },
-    });
-    const calendars = await this.syncCalendars(connection, accessToken);
+    const client = await this.credentials.clientFor(connection);
+    const calendars = await this.syncCalendars(connection, client);
     const results = await Array.fromAsync(calendars, (calendar) =>
-      this.syncCalendar(connection.userId, calendar, accessToken, mode),
+      this.syncCalendar(connection.userId, calendar, client, mode),
     );
     await this.connections.markSynced(connection.id, new Date());
     return { outcome: CalendarSyncOutcome.SYNCED, calendars: results };
   }
 
-  private async syncCalendars(connection: SyncConnection, accessToken: string) {
-    const found = toCalendars(await this.google.listCalendars(accessToken));
+  private async syncCalendars(connection: SyncConnection, client: OAuth2Client) {
+    const found = toCalendars(await this.google.listCalendars(client));
     const saved = await this.calendars.upsertMany(connection.userId, connection.id, found);
     await this.calendars.deleteMissing(
       connection.id,
@@ -122,11 +121,11 @@ export class CalendarSyncService {
   private async syncCalendar(
     userId: string,
     calendar: SyncCalendar,
-    accessToken: string,
+    client: OAuth2Client,
     mode: CalendarSyncMode,
   ): Promise<CalendarEventSyncResult> {
     try {
-      const counts = await this.syncEvents(userId, calendar, accessToken, mode);
+      const counts = await this.syncEvents(userId, calendar, client, mode);
       return { calendarId: calendar.id, outcome: CalendarEventSyncOutcome.SYNCED, ...counts };
     } catch (error) {
       if (
@@ -146,27 +145,27 @@ export class CalendarSyncService {
   private async syncEvents(
     userId: string,
     calendar: SyncCalendar,
-    accessToken: string,
+    client: OAuth2Client,
     mode: CalendarSyncMode,
   ): Promise<EventCounts> {
     if (mode === CalendarSyncMode.INCREMENTAL && calendar.syncToken) {
       try {
-        return await this.syncChanges(userId, calendar, accessToken, calendar.syncToken);
+        return await this.syncChanges(userId, calendar, client, calendar.syncToken);
       } catch (error) {
         if (!hasReason(error, GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED)) throw error;
         await this.calendars.clearSyncToken(calendar.id);
       }
     }
-    return this.syncAll(userId, calendar, accessToken);
+    return this.syncAll(userId, calendar, client);
   }
 
   private async syncChanges(
     userId: string,
     calendar: SyncCalendar,
-    accessToken: string,
+    client: OAuth2Client,
     syncToken: string,
   ): Promise<EventCounts> {
-    const pages = this.google.listEventsSince(accessToken, calendar.externalId, syncToken);
+    const pages = this.google.listEventsSince(client, calendar.externalId, syncToken);
     const result = await this.savePages(userId, calendar.id, pages);
     await this.saveSyncToken(calendar.id, result.nextSyncToken);
     return { saved: result.savedIds.length, deleted: result.deleted };
@@ -175,10 +174,10 @@ export class CalendarSyncService {
   private async syncAll(
     userId: string,
     calendar: SyncCalendar,
-    accessToken: string,
+    client: OAuth2Client,
   ): Promise<EventCounts> {
     const { from, to } = syncWindow(new Date());
-    const pages = this.google.listEventsBetween(accessToken, calendar.externalId, from, to);
+    const pages = this.google.listEventsBetween(client, calendar.externalId, from, to);
     const result = await this.savePages(userId, calendar.id, pages);
     const missing = await this.events.deleteMissing(calendar.id, result.savedIds);
     await this.saveSyncToken(calendar.id, result.nextSyncToken);

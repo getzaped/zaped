@@ -48,7 +48,6 @@ export enum CalendarEventSyncOutcome {
 }
 
 export enum CalendarConnectionError {
-  TOKEN_UNAVAILABLE = "TOKEN_UNAVAILABLE",
   UNAUTHORIZED = "UNAUTHORIZED",
   FORBIDDEN = "FORBIDDEN",
 }

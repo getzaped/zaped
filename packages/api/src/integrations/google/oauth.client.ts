@@ -26,6 +26,12 @@ export type GoogleTokens = GoogleCredentials & {
   idToken: string;
 };
 
+export type AuthorizedGoogleClient = {
+  client: OAuth2Client;
+  accessToken: string;
+  accessTokenExpiresAt: Date;
+};
+
 export type GoogleIdentity = {
   googleAccountId: string;
   email: string;
@@ -54,6 +60,13 @@ const googleIdentity = z
     email_verified: z.literal(true),
   })
   .transform((payload): GoogleIdentity => ({ googleAccountId: payload.sub, email: payload.email }));
+
+const currentAccessToken = z
+  .object({ access_token: z.string().min(1), expiry_date: z.number() })
+  .transform((credentials) => ({
+    accessToken: credentials.access_token,
+    accessTokenExpiresAt: new Date(credentials.expiry_date),
+  }));
 
 const rethrow = (error: unknown): never => {
   throw toGoogleCalendarError(error);
@@ -107,14 +120,15 @@ export class GoogleOAuth {
     return GOOGLE_OAUTH.CALENDAR_SCOPES.every((required) => granted.has(required));
   }
 
-  client(credentials: GoogleCredentials) {
+  async authorize(credentials: GoogleCredentials): Promise<AuthorizedGoogleClient> {
     const client = this.newClient();
     client.setCredentials({
       refresh_token: credentials.refreshToken,
       access_token: credentials.accessToken,
       expiry_date: credentials.accessTokenExpiresAt.getTime(),
     });
-    return client;
+    await client.getAccessToken().catch(rethrow);
+    return { client, ...currentAccessToken.parse(client.credentials) };
   }
 
   async revoke(token: string) {

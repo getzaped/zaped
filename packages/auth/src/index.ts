@@ -3,8 +3,6 @@ import type { Database } from "@zaped/db";
 import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
 
-export { APIError } from "better-auth/api";
-
 export type AuthConfig = {
   NODE_ENV: "development" | "production" | "test";
   BETTER_AUTH_URL: string;
@@ -44,13 +42,11 @@ export function createAuth(
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
         clientSecret: env.GOOGLE_CLIENT_SECRET,
-        accessType: "offline",
         prompt: "select_account",
       },
     },
     account: {
       encryptOAuthTokens: true,
-      accountLinking: { allowDifferentEmails: true },
     },
     // built-in limits in every environment: 3 sign-in/sign-up attempts per 10s per IP
     rateLimit: { enabled: true },
