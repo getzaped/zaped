@@ -142,3 +142,21 @@ export const calendarEvent = pgTable(
     ),
   ],
 );
+
+export const calendarChannel = pgTable(
+  "calendar_channel",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    calendarId: uuid("calendar_id")
+      .notNull()
+      .references(() => calendar.id, { onDelete: "cascade" }),
+    resourceId: text("resource_id").notNull(),
+    token: text("token").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [uniqueIndex("calendar_channel_calendar_idx").on(table.calendarId)],
+);
