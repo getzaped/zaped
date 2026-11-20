@@ -1,3 +1,4 @@
+import type { calendar_v3 } from "@googleapis/calendar";
 import z from "zod";
 
 import {
@@ -10,7 +11,9 @@ import type {
   AllDayEventTimes,
   CalendarAttendeeInput,
   CalendarEventDetails,
+  CalendarEventFields,
   CalendarEventInput,
+  CalendarEventTimesInput,
   CalendarInput,
   TimedEventTimes,
 } from "../../dto/calendar.dto";
@@ -164,6 +167,13 @@ export function toCalendars(items: unknown[]): CalendarInput[] {
   return parseEach(googleCalendar, items);
 }
 
+export function toEvent(item: unknown): CalendarEventInput | null {
+  const details = googleEvent.safeParse(item);
+  const times = eventTimes.safeParse(item);
+  if (!details.success || !times.success) return null;
+  return { ...details.data, ...times.data };
+}
+
 export function toEventChanges(items: unknown[]): CalendarEventChanges {
   const changes: CalendarEventChanges = { upserts: [], deletes: [] };
   for (const item of items) {
@@ -172,11 +182,31 @@ export function toEventChanges(items: unknown[]): CalendarEventChanges {
       changes.deletes.push(cancelled.data.id);
       continue;
     }
-    const details = googleEvent.safeParse(item);
-    const times = eventTimes.safeParse(item);
-    if (details.success && times.success) {
-      changes.upserts.push({ ...details.data, ...times.data });
-    }
+    const event = toEvent(item);
+    if (event) changes.upserts.push(event);
   }
   return changes;
+}
+
+function toGoogleTimes(times: CalendarEventTimesInput): calendar_v3.Schema$Event {
+  if ("startsAt" in times) {
+    const timeZone = times.timeZone ?? null;
+    return {
+      start: { dateTime: times.startsAt.toISOString(), timeZone, date: null },
+      end: { dateTime: times.endsAt.toISOString(), timeZone, date: null },
+    };
+  }
+  return {
+    start: { date: times.startDate, dateTime: null, timeZone: null },
+    end: { date: times.endDate, dateTime: null, timeZone: null },
+  };
+}
+
+export function toGoogleEvent(fields: CalendarEventFields): calendar_v3.Schema$Event {
+  return {
+    summary: fields.title,
+    description: fields.description,
+    location: fields.location,
+    ...(fields.times && toGoogleTimes(fields.times)),
+  };
 }
