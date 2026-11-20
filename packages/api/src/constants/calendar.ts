@@ -28,6 +28,7 @@ export enum GoogleCalendarErrorReason {
   NOT_FOUND = "NOT_FOUND",
   SYNC_TOKEN_EXPIRED = "SYNC_TOKEN_EXPIRED",
   RATE_LIMITED = "RATE_LIMITED",
+  CONFLICT = "CONFLICT",
   UNKNOWN = "UNKNOWN",
 }
 
@@ -83,6 +84,8 @@ export const GOOGLE_CALENDAR = {
   TIMEOUT_MS: 15_000,
   DEFAULT_COLOR: "#039be5",
   RATE_LIMIT_REASONS: ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"],
+  SEND_UPDATES: "all",
+  IF_MATCH_HEADER: "If-Match",
 } as const;
 
 export const GOOGLE_OAUTH = {

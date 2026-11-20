@@ -19,6 +19,7 @@ describe("toGoogleCalendarError", () => {
     expect(reasonOf(401)).toBe(GoogleCalendarErrorReason.UNAUTHORIZED);
     expect(reasonOf(404)).toBe(GoogleCalendarErrorReason.NOT_FOUND);
     expect(reasonOf(410)).toBe(GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED);
+    expect(reasonOf(412)).toBe(GoogleCalendarErrorReason.CONFLICT);
     expect(reasonOf(429)).toBe(GoogleCalendarErrorReason.RATE_LIMITED);
   });
 
