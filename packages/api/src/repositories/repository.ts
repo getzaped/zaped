@@ -1,5 +1,6 @@
 import type { Database } from "@zaped/db";
 
+import { CalendarChannelRepository } from "./calendar-channel.repository";
 import { CalendarConnectionRepository } from "./calendar-connection.repository";
 import { CalendarEventRepository } from "./calendar-event.repository";
 import { CalendarOAuthStateRepository } from "./calendar-oauth-state.repository";
@@ -12,6 +13,7 @@ import { TodoRepository } from "./todo.repository";
 /** Holds every repository. Each one receives only the database. */
 export class Repository {
   readonly calendar: CalendarRepository;
+  readonly calendarChannel: CalendarChannelRepository;
   readonly calendarConnection: CalendarConnectionRepository;
   readonly calendarEvent: CalendarEventRepository;
   readonly calendarOAuthState: CalendarOAuthStateRepository;
@@ -22,6 +24,7 @@ export class Repository {
 
   constructor(db: Database) {
     this.calendar = new CalendarRepository(db);
+    this.calendarChannel = new CalendarChannelRepository(db);
     this.calendarConnection = new CalendarConnectionRepository(db);
     this.calendarEvent = new CalendarEventRepository(db);
     this.calendarOAuthState = new CalendarOAuthStateRepository(db);

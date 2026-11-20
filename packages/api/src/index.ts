@@ -1,6 +1,7 @@
 export { Repository } from "./repositories/repository";
 export { Service, type ServiceConfig } from "./services/service";
 export {
+  CALENDAR_CHANNELS,
   GOOGLE_OAUTH,
   CalendarEventSyncOutcome,
   CalendarSyncMode,
@@ -10,6 +11,7 @@ export type {
   CalendarEventSyncResult,
   CalendarSyncService,
 } from "./services/calendar-sync.service";
+export type { CalendarChannelService } from "./services/calendar-channel.service";
 export { createRouter, type AppRouter, type AppRouterClient } from "./routes/routes";
 
 export { o, publicProcedure, protectedProcedure } from "./app/procedures";

@@ -2,7 +2,7 @@ import { calendar, type calendar_v3 } from "@googleapis/calendar";
 import type { OAuth2Client } from "google-auth-library";
 import z from "zod";
 
-import { GOOGLE_CALENDAR } from "../../constants/calendar";
+import { CALENDAR_CHANNELS, GOOGLE_CALENDAR } from "../../constants/calendar";
 import { toGoogleCalendarError } from "./calendar.error";
 
 const googlePage = z.object({
@@ -12,6 +12,10 @@ const googlePage = z.object({
 });
 
 export type GooglePage = z.infer<typeof googlePage>;
+
+const googleChannel = z.object({ resourceId: z.string(), expiration: z.coerce.number() });
+
+export type GoogleChannelRequest = { id: string; token: string; address: string };
 
 const rethrow = (error: unknown): never => {
   throw toGoogleCalendarError(error);
@@ -127,5 +131,26 @@ export class GoogleCalendarClient {
         { headers: { [GOOGLE_CALENDAR.IF_MATCH_HEADER]: etag } },
       )
       .catch(rethrow);
+  }
+
+  async watchEvents(client: OAuth2Client, calendarId: string, channel: GoogleChannelRequest) {
+    const response = await this.api(client)
+      .events.watch({
+        calendarId,
+        requestBody: {
+          id: channel.id,
+          token: channel.token,
+          address: channel.address,
+          type: CALENDAR_CHANNELS.TYPE,
+          params: { ttl: String(CALENDAR_CHANNELS.TTL_SECONDS) },
+        },
+      })
+      .catch(rethrow);
+    const watched = googleChannel.parse(response.data);
+    return { resourceId: watched.resourceId, expiresAt: new Date(watched.expiration) };
+  }
+
+  async stopChannel(client: OAuth2Client, id: string, resourceId: string) {
+    await this.api(client).channels.stop({ requestBody: { id, resourceId } }).catch(rethrow);
   }
 }

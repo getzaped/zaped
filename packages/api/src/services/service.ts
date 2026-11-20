@@ -4,6 +4,7 @@ import { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleOAuth, type GoogleOAuthConfig } from "../integrations/google/oauth.client";
 import { TokenCipher } from "../integrations/token.cipher";
 import type { Repository } from "../repositories/repository";
+import { CalendarChannelService } from "./calendar-channel.service";
 import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 import { CalendarEventService } from "./calendar-event.service";
@@ -19,11 +20,13 @@ export type ServiceConfig = {
   tokenKey: string;
   calendarReturnUrl: string;
   jobs: JobClientConfig;
+  calendarWebhookUrl?: string;
 };
 
 /** Holds every service; build dependencies first and pass them in. */
 export class Service {
   readonly calendar: CalendarService;
+  readonly calendarChannel: CalendarChannelService;
   readonly calendarConnection: CalendarConnectionService;
   readonly calendarCredentials: CalendarCredentialService;
   readonly calendarEvent: CalendarEventService;
@@ -63,12 +66,22 @@ export class Service {
       repository.calendarEvent,
       repository.preference,
     );
+    this.calendarChannel = new CalendarChannelService(
+      repository.calendarChannel,
+      repository.calendar,
+      repository.calendarConnection,
+      googleCalendar,
+      this.calendarCredentials,
+      this.jobs,
+      config.calendarWebhookUrl ?? null,
+    );
     this.calendarConnection = new CalendarConnectionService(
       repository.calendarConnection,
       repository.calendarOAuthState,
       googleOAuth,
       this.calendarCredentials,
       this.jobs,
+      this.calendarChannel,
       config.calendarReturnUrl,
     );
     this.list = new ListService(repository.list);
