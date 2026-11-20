@@ -110,7 +110,7 @@ One EC2 instance runs Caddy (HTTPS), web, server, worker and Postgres with Docke
 
 First-time setup:
 
-1. Create a Google OAuth client with `https://<domain>/api/auth/callback/google` as a redirect URI.
+1. Create a Google OAuth client with two redirect URIs: `https://<domain>/api/auth/callback/google` (sign-in) and `https://<domain>/api/v1/integrations/google/callback` (connecting a calendar).
 2. In `infra/terraform`, copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in.
 3. `terraform init && terraform apply`
 4. Point an `A` record for the domain at `terraform output public_ip`.
