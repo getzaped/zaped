@@ -53,7 +53,7 @@ import { useCalendarEvents } from "../hooks/use-calendar-events";
 import { useEventDraft } from "../hooks/use-event-draft";
 import { useFillHours } from "../hooks/use-fill-hours";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
-import type { DropData } from "../lib/dnd";
+import { isEventDrag, type DropData } from "../lib/dnd";
 import {
   allDayChips,
   eventLayoutId,
@@ -182,7 +182,7 @@ function DropOutline({
 }) {
   const target = drag?.target;
   if (!drag || !target || !isSameDay(target.day, day)) return null;
-  const clash = findClash(scheduled, drag.todo, target);
+  const clash = isEventDrag(drag) ? undefined : findClash(scheduled, drag.todo, target);
   return (
     <TimeGridDrop start={target.start} end={target.start + target.duration} clash={clash?.text} />
   );
