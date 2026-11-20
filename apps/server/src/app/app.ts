@@ -11,7 +11,7 @@ import { csrf } from "hono/csrf";
 import { desktopOrigins, ENV } from "../config/env.server";
 import { auth } from "./container";
 import { createContext, type AppEnv } from "./context";
-import { API_ROUTES } from "../constants/routes";
+import { API_ROUTES, GOOGLE_NOTIFICATIONS_PATH } from "../constants/routes";
 import { apiHandler, rpcHandler } from "./handlers";
 
 initLogger({
@@ -40,9 +40,13 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => {
   return auth.handler(new Request(c.req.raw, { headers }));
 });
 
+const csrfGuard = csrf({ origin: [ENV.CORS_ORIGIN, ...desktopOrigins] });
+
 // API routes: reject cross-site form posts and oversized bodies before any work
 for (const path of [`${API_ROUTES.RPC}/*`, `${API_ROUTES.OPENAPI}/*`]) {
-  app.use(path, csrf({ origin: [ENV.CORS_ORIGIN, ...desktopOrigins] }));
+  app.use(path, (c, next) =>
+    c.req.path === GOOGLE_NOTIFICATIONS_PATH ? next() : csrfGuard(c, next),
+  );
   app.use(path, bodyLimit({ maxSize: 100 * 1024 }));
 }
 
