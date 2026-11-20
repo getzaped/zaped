@@ -2,19 +2,8 @@ import type { Database } from "@zaped/db";
 import { calendar } from "@zaped/db/schema/calendar";
 import { and, asc, eq, notInArray } from "drizzle-orm";
 
+import type { CalendarInput } from "../dto/calendar.dto";
 import { excluded } from "./sql";
-
-type CalendarValues = Omit<
-  typeof calendar.$inferInsert,
-  | "id"
-  | "userId"
-  | "connectionId"
-  | "isVisible"
-  | "syncToken"
-  | "syncedAt"
-  | "createdAt"
-  | "updatedAt"
->;
 
 export class CalendarRepository {
   constructor(private readonly db: Database) {}
@@ -31,7 +20,7 @@ export class CalendarRepository {
     return this.db.select().from(calendar).where(eq(calendar.connectionId, connectionId));
   }
 
-  async upsertMany(userId: string, connectionId: string, calendars: CalendarValues[]) {
+  async upsertMany(userId: string, connectionId: string, calendars: CalendarInput[]) {
     if (calendars.length === 0) return [];
     return this.db
       .insert(calendar)

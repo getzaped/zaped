@@ -7,7 +7,7 @@ import {
   CalendarResponseStatus,
   GOOGLE_CALENDAR,
 } from "../../constants/calendar";
-import { toCalendar, toEventChange } from "./calendar.mapper";
+import { toCalendars, toEventChanges } from "./calendar.mapper";
 
 const timedEvent = (overrides: calendar_v3.Schema$Event = {}): calendar_v3.Schema$Event => ({
   id: "event-1",
@@ -21,17 +21,20 @@ const timedEvent = (overrides: calendar_v3.Schema$Event = {}): calendar_v3.Schem
 });
 
 const upserted = (event: calendar_v3.Schema$Event) => {
-  const change = toEventChange(event);
-  if (change.kind !== "UPSERT") throw new Error(`expected UPSERT, got ${change.kind}`);
-  return change.event;
+  const [first] = toEventChanges([event]).upserts;
+  if (!first) throw new Error("expected the event to be saved");
+  return first;
 };
 
-describe("toEventChange", () => {
+const isSkipped = (event: calendar_v3.Schema$Event) =>
+  toEventChanges([event]).upserts.length === 0 && toEventChanges([event]).deletes.length === 0;
+
+describe("toEventChanges", () => {
   it("maps a timed event", () => {
     const event = upserted(
       timedEvent({ description: "Daily sync", location: "Room 4", htmlLink: "https://g.co/e" }),
     );
-    expect(event).toMatchObject({
+    expect(event).toEqual({
       externalId: "event-1",
       etag: '"3456"',
       externalUpdatedAt: new Date("2026-11-18T10:00:00.000Z"),
@@ -43,13 +46,9 @@ describe("toEventChange", () => {
       isAllDay: false,
       startsAt: new Date("2026-11-19T03:30:00.000Z"),
       endsAt: new Date("2026-11-19T03:45:00.000Z"),
-      startDate: null,
-      endDate: null,
       timeZone: "Asia/Kolkata",
-      recurringEventId: null,
       isBusy: true,
       attendees: [],
-      responseStatus: null,
     });
   });
 
@@ -61,16 +60,21 @@ describe("toEventChange", () => {
       isAllDay: true,
       startDate: "2026-11-20",
       endDate: "2026-11-21",
-      startsAt: null,
-      endsAt: null,
-      timeZone: null,
     });
+    expect(event).not.toHaveProperty("startsAt");
+    expect(event.timeZone).toBeUndefined();
   });
 
-  it("turns a cancelled event into a delete", () => {
-    expect(toEventChange({ id: "event-1", status: "cancelled" })).toEqual({
-      kind: "DELETE",
-      externalId: "event-1",
+  it("splits a page into saves and deletes", () => {
+    expect(
+      toEventChanges([
+        timedEvent({ id: "kept" }),
+        { id: "gone", status: "cancelled" },
+        timedEvent({ id: "broken", etag: undefined }),
+      ]),
+    ).toMatchObject({
+      upserts: [{ externalId: "kept" }],
+      deletes: ["gone"],
     });
   });
 
@@ -161,46 +165,48 @@ describe("toEventChange", () => {
   });
 
   it("skips events without an id, etag, update time or times", () => {
-    expect(toEventChange(timedEvent({ id: undefined }))).toEqual({ kind: "SKIP" });
-    expect(toEventChange(timedEvent({ etag: undefined }))).toEqual({ kind: "SKIP" });
-    expect(toEventChange(timedEvent({ updated: undefined }))).toEqual({ kind: "SKIP" });
-    expect(toEventChange(timedEvent({ start: {} }))).toEqual({ kind: "SKIP" });
-    expect(toEventChange(timedEvent({ start: { date: "2026-11-20" } }))).toEqual({
-      kind: "SKIP",
-    });
+    expect(isSkipped(timedEvent({ id: undefined }))).toBe(true);
+    expect(isSkipped(timedEvent({ etag: undefined }))).toBe(true);
+    expect(isSkipped(timedEvent({ updated: undefined }))).toBe(true);
+    expect(isSkipped(timedEvent({ start: {} }))).toBe(true);
+    expect(isSkipped(timedEvent({ start: { date: "2026-11-20" } }))).toBe(true);
   });
 });
 
-describe("toCalendar", () => {
+describe("toCalendars", () => {
   it("maps a calendar list entry", () => {
     expect(
-      toCalendar({
-        id: "me@gmail.com",
-        summary: "me@gmail.com",
-        backgroundColor: "#9fe1e7",
+      toCalendars([
+        {
+          id: "me@gmail.com",
+          summary: "me@gmail.com",
+          backgroundColor: "#9fe1e7",
+          timeZone: "Asia/Kolkata",
+          accessRole: "owner",
+          primary: true,
+        },
+      ]),
+    ).toEqual([
+      {
+        externalId: "me@gmail.com",
+        name: "me@gmail.com",
+        color: "#9fe1e7",
         timeZone: "Asia/Kolkata",
-        accessRole: "owner",
-        primary: true,
-      }),
-    ).toEqual({
-      externalId: "me@gmail.com",
-      name: "me@gmail.com",
-      color: "#9fe1e7",
-      timeZone: "Asia/Kolkata",
-      accessRole: CalendarAccessRole.OWNER,
-      isPrimary: true,
-    });
+        accessRole: CalendarAccessRole.OWNER,
+        isPrimary: true,
+      },
+    ]);
   });
 
   it("prefers the user's own name for the calendar", () => {
-    expect(
-      toCalendar({ id: "c1", summary: "Team", summaryOverride: "Work", accessRole: "reader" })
-        ?.name,
-    ).toBe("Work");
+    const [entry] = toCalendars([
+      { id: "c1", summary: "Team", summaryOverride: "Work", accessRole: "reader" },
+    ]);
+    expect(entry?.name).toBe("Work");
   });
 
   it("maps every access role", () => {
-    const roleOf = (accessRole: string) => toCalendar({ id: "c1", accessRole })?.accessRole;
+    const roleOf = (accessRole: string) => toCalendars([{ id: "c1", accessRole }])[0]?.accessRole;
     expect(roleOf("owner")).toBe(CalendarAccessRole.OWNER);
     expect(roleOf("writer")).toBe(CalendarAccessRole.WRITER);
     expect(roleOf("reader")).toBe(CalendarAccessRole.READER);
@@ -208,17 +214,18 @@ describe("toCalendar", () => {
   });
 
   it("falls back to the default colour and the id as the name", () => {
-    expect(toCalendar({ id: "c1", accessRole: "reader" })).toMatchObject({
+    const [entry] = toCalendars([{ id: "c1", accessRole: "reader" }]);
+    expect(entry).toMatchObject({
       name: "c1",
       color: GOOGLE_CALENDAR.DEFAULT_COLOR,
-      timeZone: null,
       isPrimary: false,
     });
+    expect(entry?.timeZone).toBeUndefined();
   });
 
   it("skips entries without an id or a known access role", () => {
-    expect(toCalendar({ accessRole: "owner" })).toBeNull();
-    expect(toCalendar({ id: "c1" })).toBeNull();
-    expect(toCalendar({ id: "c1", accessRole: "none" })).toBeNull();
+    expect(
+      toCalendars([{ accessRole: "owner" }, { id: "c1" }, { id: "c1", accessRole: "none" }]),
+    ).toEqual([]);
   });
 });

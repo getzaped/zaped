@@ -1,22 +1,30 @@
 import { auth, calendar, type calendar_v3 } from "@googleapis/calendar";
+import z from "zod";
 
 import { GOOGLE_CALENDAR } from "../../constants/calendar";
 import { toGoogleCalendarError } from "./calendar.error";
 
-export type EventWindow = { syncToken: string } | { timeMin: Date; timeMax: Date };
+const googlePage = z.object({
+  items: z.array(z.unknown()).default([]),
+  nextPageToken: z.string().nullish(),
+  nextSyncToken: z.string().nullish(),
+});
 
-export type EventPage = {
-  events: calendar_v3.Schema$Event[];
-  nextSyncToken: string | null;
-};
+export type GooglePage = z.infer<typeof googlePage>;
 
-const windowParams = (window: EventWindow) =>
-  "syncToken" in window
-    ? { syncToken: window.syncToken }
-    : { timeMin: window.timeMin.toISOString(), timeMax: window.timeMax.toISOString() };
+type FetchPage = (pageToken: string | undefined) => Promise<{ data: unknown }>;
+
+async function* pagesFrom(fetchPage: FetchPage, pageToken?: string): AsyncGenerator<GooglePage> {
+  const response = await fetchPage(pageToken).catch((error: unknown) => {
+    throw toGoogleCalendarError(error);
+  });
+  const page = googlePage.parse(response.data);
+  yield page;
+  if (page.nextPageToken) yield* pagesFrom(fetchPage, page.nextPageToken);
+}
 
 export class GoogleCalendarClient {
-  private api(accessToken: string) {
+  private api(accessToken: string): calendar_v3.Calendar {
     const client = new auth.OAuth2();
     client.setCredentials({ access_token: accessToken });
     return calendar({
@@ -27,45 +35,49 @@ export class GoogleCalendarClient {
     });
   }
 
-  async listCalendars(accessToken: string) {
+  private eventPages(
+    accessToken: string,
+    params: calendar_v3.Params$Resource$Events$List,
+  ): AsyncGenerator<GooglePage> {
     const api = this.api(accessToken);
-    const calendars: calendar_v3.Schema$CalendarListEntry[] = [];
-    let pageToken: string | undefined;
-    try {
-      do {
-        const { data } = await api.calendarList.list({
-          maxResults: GOOGLE_CALENDAR.PAGE_SIZE,
-          pageToken,
-        });
-        calendars.push(...(data.items ?? []));
-        pageToken = data.nextPageToken ?? undefined;
-      } while (pageToken);
-    } catch (error) {
-      throw toGoogleCalendarError(error);
-    }
-    return calendars;
+    return pagesFrom((pageToken) =>
+      api.events.list({
+        ...params,
+        singleEvents: true,
+        maxResults: GOOGLE_CALENDAR.PAGE_SIZE,
+        pageToken,
+      }),
+    );
   }
 
-  async listEvents(accessToken: string, calendarId: string, window: EventWindow) {
+  async listCalendars(accessToken: string): Promise<unknown[]> {
     const api = this.api(accessToken);
-    const page: EventPage = { events: [], nextSyncToken: null };
-    let pageToken: string | undefined;
-    try {
-      do {
-        const { data } = await api.events.list({
-          calendarId,
-          singleEvents: true,
-          maxResults: GOOGLE_CALENDAR.PAGE_SIZE,
-          pageToken,
-          ...windowParams(window),
-        });
-        page.events.push(...(data.items ?? []));
-        page.nextSyncToken = data.nextSyncToken ?? page.nextSyncToken;
-        pageToken = data.nextPageToken ?? undefined;
-      } while (pageToken);
-    } catch (error) {
-      throw toGoogleCalendarError(error);
-    }
-    return page;
+    const pages = await Array.fromAsync(
+      pagesFrom((pageToken) =>
+        api.calendarList.list({ maxResults: GOOGLE_CALENDAR.PAGE_SIZE, pageToken }),
+      ),
+    );
+    return pages.flatMap((page) => page.items);
+  }
+
+  listEventsSince(
+    accessToken: string,
+    calendarId: string,
+    syncToken: string,
+  ): AsyncGenerator<GooglePage> {
+    return this.eventPages(accessToken, { calendarId, syncToken });
+  }
+
+  listEventsBetween(
+    accessToken: string,
+    calendarId: string,
+    from: Date,
+    to: Date,
+  ): AsyncGenerator<GooglePage> {
+    return this.eventPages(accessToken, {
+      calendarId,
+      timeMin: from.toISOString(),
+      timeMax: to.toISOString(),
+    });
   }
 }

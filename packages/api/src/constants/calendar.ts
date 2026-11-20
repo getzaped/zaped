@@ -37,7 +37,3 @@ export const GOOGLE_CALENDAR = {
   DEFAULT_COLOR: "#039be5",
   RATE_LIMIT_REASONS: ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"],
 } as const;
-
-export const CALENDAR_EVENT = {
-  BATCH_SIZE: 500,
-} as const;
