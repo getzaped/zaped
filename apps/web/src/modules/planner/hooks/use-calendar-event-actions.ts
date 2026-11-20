@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { orpc } from "@/shared/lib/orpc";
 
 import { CALENDAR_EVENT_COPY, INTEGRATIONS_PATH } from "../constants";
+import type { CalendarEvent } from "../types";
 
 const SHOWN_ERRORS = new Set([
   "CONFLICT",
@@ -44,5 +45,41 @@ export function useCalendarEventActions() {
     }),
   );
 
-  return { create: create.mutateAsync, toastError, refetch };
+  const update = useMutation(
+    orpc.calendarEvent.update.mutationOptions({
+      onSuccess: refetch,
+      onError: (error) => {
+        toastError(error, CALENDAR_EVENT_COPY.UPDATE_FAILED);
+        return refetch();
+      },
+    }),
+  );
+
+  const eventsKey = orpc.calendar.getEvents.key();
+
+  const remove = useMutation(
+    orpc.calendarEvent.delete.mutationOptions({
+      onMutate: async ({ id }) => {
+        await queryClient.cancelQueries({ queryKey: eventsKey });
+        const previous = queryClient.getQueriesData<CalendarEvent[]>({ queryKey: eventsKey });
+        queryClient.setQueriesData<CalendarEvent[]>({ queryKey: eventsKey }, (events) =>
+          events?.filter((event) => event.id !== id),
+        );
+        return { previous };
+      },
+      onError: (error, _input, context) => {
+        for (const [key, events] of context?.previous ?? []) queryClient.setQueryData(key, events);
+        toastError(error, CALENDAR_EVENT_COPY.DELETE_FAILED);
+      },
+      onSettled: refetch,
+    }),
+  );
+
+  return {
+    create: create.mutateAsync,
+    update: update.mutateAsync,
+    remove: remove.mutate,
+    toastError,
+    refetch,
+  };
 }
