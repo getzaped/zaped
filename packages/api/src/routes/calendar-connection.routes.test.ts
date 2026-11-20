@@ -13,6 +13,7 @@ const service = new Service(new Repository(db), {
   google: { clientId: "client-id", clientSecret: "secret", redirectUrl: "" },
   tokenKey: randomBytes(32).toString("base64"),
   calendarReturnUrl: "http://localhost:3001/settings",
+  jobs: { systemDatabaseUrl: "postgres://localhost:1/never-connected" },
 });
 const routes = calendarConnectionRoutes(service.calendarConnection);
 

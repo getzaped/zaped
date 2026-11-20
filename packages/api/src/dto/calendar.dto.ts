@@ -8,6 +8,7 @@ import {
   type CalendarConnectResult,
   type CalendarEventStatus,
   type CalendarResponseStatus,
+  CalendarSyncOutcome,
 } from "../constants/calendar";
 
 const fields = {
@@ -37,6 +38,8 @@ export const calendarEventRangeInput = z
       daySpanMs(range.fromDay, range.toDay) <= maxRangeMs,
     { message: CALENDAR_ERRORS.RANGE_TOO_LONG },
   );
+
+export const calendarSyncOutcome = z.enum(CalendarSyncOutcome);
 
 export const oauthStateId = fields.id;
 
