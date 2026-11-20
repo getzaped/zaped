@@ -97,6 +97,34 @@ export function useCalendarEventActions() {
     }),
   );
 
+  const respond = useMutation(
+    orpc.calendarEvent.respond.mutationOptions({
+      onMutate: async ({ id, response }) => {
+        await queryClient.cancelQueries({ queryKey: eventsKey });
+        const previous = queryClient.getQueriesData<CalendarEvent[]>({ queryKey: eventsKey });
+        queryClient.setQueriesData<CalendarEvent[]>({ queryKey: eventsKey }, (events) =>
+          events?.map((event) =>
+            event.id === id
+              ? {
+                  ...event,
+                  responseStatus: response,
+                  attendees: event.attendees.map((guest) =>
+                    guest.isSelf ? { ...guest, responseStatus: response } : guest,
+                  ),
+                }
+              : event,
+          ),
+        );
+        return { previous };
+      },
+      onError: (error, _input, context) => {
+        for (const [key, events] of context?.previous ?? []) queryClient.setQueryData(key, events);
+        toastError(error, CALENDAR_EVENT_COPY.RESPOND_FAILED);
+      },
+      onSettled: refetch,
+    }),
+  );
+
   const moveEvent = (event: TimedCalendarEvent, startsAt: Date, endsAt: Date) =>
     move.mutate({
       id: event.id,
@@ -110,6 +138,7 @@ export function useCalendarEventActions() {
   return {
     create: create.mutateAsync,
     move: moveEvent,
+    respond: respond.mutate,
     update: update.mutateAsync,
     remove: remove.mutate,
     toastError,
