@@ -1,0 +1,20 @@
+{
+  "name": "@zaped/jobs",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "check-types": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dbos-inc/dbos-sdk": "5.4.0"
+  },
+  "devDependencies": {
+    "@zaped/config": "workspace:*",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
