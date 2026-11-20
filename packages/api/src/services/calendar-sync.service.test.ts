@@ -7,6 +7,7 @@ import {
   CalendarAccessRole,
   CalendarConnectionError,
   CalendarConnectionStatus,
+  CalendarEventSyncOutcome,
   CalendarSyncMode,
   CalendarSyncOutcome,
   GoogleCalendarErrorReason,
@@ -168,9 +169,9 @@ describe("CalendarSyncService.syncConnection", () => {
     expect(mocks.markSynced).toHaveBeenCalledWith(connection.id, NOW);
     expect(result).toEqual({
       outcome: CalendarSyncOutcome.SYNCED,
-      calendars: 1,
-      savedEvents: 1,
-      deletedEvents: 1,
+      calendars: [
+        { calendarId: "row-work", outcome: CalendarEventSyncOutcome.SYNCED, saved: 1, deleted: 1 },
+      ],
     });
   });
 
@@ -199,7 +200,9 @@ describe("CalendarSyncService.syncConnection", () => {
     expect(mocks.deleteEvents).toHaveBeenCalledWith("row-work", ["gone"]);
     expect(mocks.deleteMissingEvents).not.toHaveBeenCalled();
     expect(mocks.saveSyncToken).toHaveBeenCalledWith("row-work", "next-token", NOW);
-    expect(result).toMatchObject({ savedEvents: 1, deletedEvents: 1 });
+    expect(result.calendars).toEqual([
+      { calendarId: "row-work", outcome: CalendarEventSyncOutcome.SYNCED, saved: 1, deleted: 1 },
+    ]);
   });
 
   it("ignores a saved token in full mode", async () => {
@@ -246,7 +249,7 @@ describe("CalendarSyncService.syncConnection", () => {
       "work",
       "hidden",
     ]);
-    expect(result.calendars).toBe(2);
+    expect(result.calendars.map((entry) => entry.calendarId)).toEqual(["row-work", "row-hidden"]);
   });
 
   it.each([
@@ -281,9 +284,7 @@ describe("CalendarSyncService.syncConnection", () => {
     expect(mocks.markSynced).not.toHaveBeenCalled();
     expect(result).toEqual({
       outcome: CalendarSyncOutcome.NEEDS_RECONNECT,
-      calendars: 0,
-      savedEvents: 0,
-      deletedEvents: 0,
+      calendars: [],
     });
   });
 
@@ -297,7 +298,7 @@ describe("CalendarSyncService.syncConnection", () => {
     expect(mocks.markSynced).not.toHaveBeenCalled();
   });
 
-  it("skips a calendar google can't find and syncs the rest", async () => {
+  it("reports a calendar google can't find as skipped and syncs the rest", async () => {
     mocks.upsertCalendars.mockResolvedValue([calendarRow("deleted"), calendarRow("work")]);
     mocks.listEventsBetween.mockImplementation((_token, calendarId) =>
       calendarId === "deleted"
@@ -309,7 +310,18 @@ describe("CalendarSyncService.syncConnection", () => {
 
     expect(savedIds()).toEqual(["a"]);
     expect(mocks.saveSyncToken).toHaveBeenCalledOnce();
-    expect(result).toMatchObject({ outcome: CalendarSyncOutcome.SYNCED, calendars: 2 });
+    expect(result).toEqual({
+      outcome: CalendarSyncOutcome.SYNCED,
+      calendars: [
+        {
+          calendarId: "row-deleted",
+          outcome: CalendarEventSyncOutcome.SKIPPED,
+          saved: 0,
+          deleted: 0,
+        },
+        { calendarId: "row-work", outcome: CalendarEventSyncOutcome.SYNCED, saved: 1, deleted: 1 },
+      ],
+    });
   });
 
   it("returns not found for a connection that no longer exists", async () => {
