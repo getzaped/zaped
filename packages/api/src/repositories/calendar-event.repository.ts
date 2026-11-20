@@ -46,6 +46,7 @@ export class CalendarEventRepository {
         ...getColumns(calendarEvent),
         calendarColor: calendar.color,
         calendarName: calendar.name,
+        calendarAccessRole: calendar.accessRole,
       })
       .from(calendarEvent)
       .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
@@ -80,6 +81,7 @@ export class CalendarEventRepository {
         calendarExternalId: calendar.externalId,
         connectionId: calendar.connectionId,
         accessRole: calendar.accessRole,
+        attendees: calendarEvent.attendees,
       })
       .from(calendarEvent)
       .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
