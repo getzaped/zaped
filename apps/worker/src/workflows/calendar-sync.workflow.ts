@@ -6,15 +6,10 @@ import {
   type CalendarEventSyncResult,
   type CalendarSyncService,
 } from "@zaped/api";
+import { JOBS } from "@zaped/jobs";
 import { log } from "evlog";
 
-import {
-  CALENDAR_SCHEDULES,
-  CALENDAR_STEP_RETRY,
-  CALENDAR_STEPS,
-  CALENDAR_SYNC_QUEUE,
-  CALENDAR_WORKFLOWS,
-} from "../constants/calendar";
+import { CALENDAR_SCHEDULES, CALENDAR_STEP_RETRY, CALENDAR_STEPS } from "../constants/calendar";
 
 const totals = (calendars: CalendarEventSyncResult[]) => ({
   calendars: calendars.length,
@@ -65,7 +60,7 @@ export function registerCalendarSyncWorkflows(sync: CalendarSyncService) {
       log.info({ action: "calendar.sync", connectionId, mode, outcome, ...totals(calendars) });
       return outcome;
     },
-    { name: CALENDAR_WORKFLOWS.SYNC_CONNECTION },
+    { name: JOBS.WORKFLOWS.CALENDAR_SYNC_CONNECTION },
   );
 
   const enqueueAll = async (mode: CalendarSyncMode) => {
@@ -75,7 +70,7 @@ export function registerCalendarSyncWorkflows(sync: CalendarSyncService) {
     });
     await Array.fromAsync(connectionIds, (connectionId) =>
       DBOS.startWorkflow(syncConnection, {
-        queueName: CALENDAR_SYNC_QUEUE.NAME,
+        queueName: JOBS.QUEUES.CALENDAR_SYNC.NAME,
         enqueueOptions: { deduplicationID: connectionId },
         duplicationPolicy: "return-existing",
       })(connectionId, mode),
@@ -84,17 +79,17 @@ export function registerCalendarSyncWorkflows(sync: CalendarSyncService) {
   };
 
   const sweep = DBOS.registerWorkflow(() => enqueueAll(CalendarSyncMode.INCREMENTAL), {
-    name: CALENDAR_WORKFLOWS.SWEEP,
+    name: JOBS.WORKFLOWS.CALENDAR_SWEEP,
   });
 
   const fullSync = DBOS.registerWorkflow(() => enqueueAll(CalendarSyncMode.FULL), {
-    name: CALENDAR_WORKFLOWS.FULL_SYNC,
+    name: JOBS.WORKFLOWS.CALENDAR_FULL_SYNC,
   });
 
   return {
     queue: {
-      name: CALENDAR_SYNC_QUEUE.NAME,
-      options: { workerConcurrency: CALENDAR_SYNC_QUEUE.WORKER_CONCURRENCY },
+      name: JOBS.QUEUES.CALENDAR_SYNC.NAME,
+      options: { workerConcurrency: JOBS.QUEUES.CALENDAR_SYNC.WORKER_CONCURRENCY },
     },
     schedules: [
       {

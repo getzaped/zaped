@@ -1,4 +1,5 @@
 import { DBOS } from "@dbos-inc/dbos-sdk";
+import { JOBS } from "@zaped/jobs";
 import { initLogger, log } from "evlog";
 
 import { db, service } from "./app/container";
@@ -11,7 +12,7 @@ initLogger({
 });
 
 DBOS.setConfig({
-  name: "zaped-worker",
+  name: JOBS.APPLICATION,
   systemDatabaseUrl: ENV.DBOS_SYSTEM_DATABASE_URL,
 });
 

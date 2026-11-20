@@ -1,14 +1,3 @@
-export const CALENDAR_SYNC_QUEUE = {
-  NAME: "calendar-sync",
-  WORKER_CONCURRENCY: 5,
-} as const;
-
-export const CALENDAR_WORKFLOWS = {
-  SYNC_CONNECTION: "calendar-sync-connection",
-  SWEEP: "calendar-sweep",
-  FULL_SYNC: "calendar-full-sync",
-} as const;
-
 export const CALENDAR_STEPS = {
   LIST_CONNECTIONS: "list-connections",
   SYNC_CALENDAR_LIST: "sync-calendar-list",
