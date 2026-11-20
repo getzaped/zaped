@@ -42,6 +42,11 @@ export enum CalendarSyncOutcome {
   NOT_FOUND = "NOT_FOUND",
 }
 
+export enum CalendarEventSyncOutcome {
+  SYNCED = "SYNCED",
+  SKIPPED = "SKIPPED",
+}
+
 export enum CalendarConnectionError {
   TOKEN_UNAVAILABLE = "TOKEN_UNAVAILABLE",
   UNAUTHORIZED = "UNAUTHORIZED",
