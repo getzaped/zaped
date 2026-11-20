@@ -26,13 +26,10 @@ import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 
 import { CalendarConnectionStatus } from "@/constants/calendar";
-import type { client } from "@/shared/lib/orpc";
 
 import { CALENDAR_COPY } from "../constants";
 import { useCalendarConnectReturn } from "../hooks/use-calendar-connect-return";
-import { useCalendarConnections } from "../hooks/use-calendar-connections";
-
-type Connection = Awaited<ReturnType<typeof client.calendar.getConnections>>[number];
+import { useCalendarConnections, type Connection } from "../hooks/use-calendar-connections";
 
 function syncedLabel(lastSyncedAt: Date | null) {
   if (!lastSyncedAt) return CALENDAR_COPY.NOT_SYNCED;
@@ -133,7 +130,7 @@ function ConnectionRow({
 export function CalendarConnections() {
   const { connections, isLoading, connect, isConnecting, sync, syncingId, disconnect } =
     useCalendarConnections();
-  useCalendarConnectReturn(sync);
+  useCalendarConnectReturn();
 
   return (
     <section className="flex flex-col gap-1">
