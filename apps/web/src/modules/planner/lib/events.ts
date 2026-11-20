@@ -48,13 +48,18 @@ export function segmentsOn(events: CalendarEvent[], day: Date): EventSegment[] {
 }
 
 export function allDayChips(events: CalendarEvent[], days: Date[]): AllDayChip[] {
-  const keys = days.map(toDayKey);
   return events.filter(isAllDayEvent).flatMap((event) => {
-    const covered = keys.flatMap((key, index) =>
-      key >= event.startDate && key < event.endDate ? [index] : [],
-    );
+    const covered = days.flatMap((day, index) => (coversDay(event, day) ? [index] : []));
     const [first] = covered;
     if (first === undefined) return [];
     return [{ event, day: first, span: covered.length }];
   });
 }
+
+export const coversDay = (event: AllDayCalendarEvent, day: Date) => {
+  const key = toDayKey(day);
+  return key >= event.startDate && key < event.endDate;
+};
+
+export const allDayOn = (events: CalendarEvent[], day: Date) =>
+  events.filter(isAllDayEvent).filter((event) => coversDay(event, day));
