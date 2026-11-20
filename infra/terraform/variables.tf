@@ -30,3 +30,8 @@ variable "google_client_secret" {
   type      = string
   sensitive = true
 }
+
+variable "deploy_branches" {
+  type    = list(string)
+  default = ["main", "staging"]
+}

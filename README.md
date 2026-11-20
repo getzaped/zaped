@@ -106,7 +106,7 @@ One EC2 instance runs Caddy (HTTPS), web, server, worker and Postgres with Docke
 
 - Infrastructure: `infra/terraform`
 - Files on the instance: `infra/ec2` (copied to `/opt/zaped` on every deploy)
-- Workflows: `.github/workflows/web.yml` and `.github/workflows/server.yml` run on pushes to `main` that touch their paths, or manually
+- Workflows: `.github/workflows/web.yml` and `.github/workflows/server.yml` run on pushes to `main` or `staging` that touch their paths, or manually. Both branches deploy to the same instance; `deploy_branches` in Terraform lists the branches AWS trusts.
 
 First-time setup:
 
