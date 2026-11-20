@@ -12,6 +12,7 @@ const service = new CalendarService(
   repository.calendarConnection,
   repository.calendar,
   repository.calendarEvent,
+  repository.preference,
 );
 
 const NOW = new Date("2026-11-20T00:00:00.000Z");
@@ -35,8 +36,16 @@ const calendar = (id: string, connectionId: string) => ({
   isVisible: true,
 });
 
+const target = (id: string, accessRole = CalendarAccessRole.OWNER) => ({
+  id,
+  externalId: `${id}@group.calendar.google.com`,
+  connectionId: "home",
+  accessRole,
+});
+
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(repository.calendar, "findDefaultWriteTarget").mockResolvedValue(undefined);
 });
 
 afterAll(async () => {
@@ -78,5 +87,57 @@ describe("CalendarService", () => {
     await expect(
       service.setVisibility("user-1", { calendarId: "team", isVisible: false }),
     ).rejects.toBeInstanceOf(ORPCError);
+  });
+
+  it("marks the calendar new events go to as the default", async () => {
+    vi.spyOn(repository.calendarConnection, "listOwned").mockResolvedValue([connection("home")]);
+    vi.spyOn(repository.calendar, "listOwned").mockResolvedValue([
+      calendar("personal", "home"),
+      calendar("holidays", "home"),
+    ]);
+    vi.spyOn(repository.calendar, "findDefaultWriteTarget").mockResolvedValue(target("personal"));
+
+    const [home] = await service.getConnections("user-1");
+
+    expect(home?.calendars.map((item) => [item.id, item.isDefault])).toEqual([
+      ["personal", true],
+      ["holidays", false],
+    ]);
+  });
+
+  it("marks no default when no calendar can take new events", async () => {
+    vi.spyOn(repository.calendarConnection, "listOwned").mockResolvedValue([connection("home")]);
+    vi.spyOn(repository.calendar, "listOwned").mockResolvedValue([calendar("holidays", "home")]);
+    const [home] = await service.getConnections("user-1");
+    expect(home?.calendars.every((item) => !item.isDefault)).toBe(true);
+  });
+});
+
+describe("CalendarService.setDefault", () => {
+  it("saves a writable calendar as the default", async () => {
+    vi.spyOn(repository.calendar, "findOwnedWriteTarget").mockResolvedValue(target("team"));
+    const save = vi.spyOn(repository.preference, "setDefaultCalendar").mockResolvedValue();
+    await expect(service.setDefault("user-1", { calendarId: "team" })).resolves.toEqual({
+      calendarId: "team",
+    });
+    expect(save).toHaveBeenCalledWith("user-1", "team");
+  });
+
+  it("rejects a calendar the user does not have", async () => {
+    vi.spyOn(repository.calendar, "findOwnedWriteTarget").mockResolvedValue(undefined);
+    const save = vi.spyOn(repository.preference, "setDefaultCalendar");
+    const failed = service.setDefault("user-1", { calendarId: "team" });
+    await expect(failed).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("rejects a read-only calendar", async () => {
+    vi.spyOn(repository.calendar, "findOwnedWriteTarget").mockResolvedValue(
+      target("holidays", CalendarAccessRole.READER),
+    );
+    const save = vi.spyOn(repository.preference, "setDefaultCalendar");
+    const failed = service.setDefault("user-1", { calendarId: "holidays" });
+    await expect(failed).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(save).not.toHaveBeenCalled();
   });
 });

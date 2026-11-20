@@ -59,6 +59,7 @@ export class Service {
       repository.calendarConnection,
       repository.calendar,
       repository.calendarEvent,
+      repository.preference,
     );
     this.calendarConnection = new CalendarConnectionService(
       repository.calendarConnection,
