@@ -1,0 +1,265 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f0c099ab-2e7b-4646-ad57-e5ba5db712b0",
+  "prevIds": ["3dc4a118-a9c5-4650-a0c6-a69b4956ef04"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "calendar_channel"],
+      "writes": [
+        "s|tbl|public.calendar_channel",
+        "n|tbl|public.calendar_channel",
+        "e|tbl|public.calendar_channel",
+        "n|rel|public.calendar_channel",
+        "n|type|public.calendar_channel",
+        "n|rel|public.calendar_channel_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "calendar_channel", "calendar_channel_calendar_idx"],
+      "writes": [
+        "s|idx|public.calendar_channel_calendar_idx",
+        "n|idx|public.calendar_channel_calendar_idx",
+        "e|idx|public.calendar_channel_calendar_idx",
+        "n|rel|public.calendar_channel_calendar_idx"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_channel",
+        "n|sch|public",
+        "n|col|public.calendar_channel.calendar_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "calendar_channel"],
+      "writes": [
+        "s|fk|public.calendar_channel.calendar_channel_calendar_id_calendar_id_fkey",
+        "n|fk|public.calendar_channel.calendar_channel_calendar_id_calendar_id_fkey",
+        "e|fk|public.calendar_channel.calendar_channel_calendar_id_calendar_id_fkey",
+        "n|con|public.calendar_channel.calendar_channel_calendar_id_calendar_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_channel",
+        "n|sch|public",
+        "n|tbl|public.calendar",
+        "n|sch|public",
+        "n|col|public.calendar_channel.calendar_id",
+        "n|col|public.calendar.id",
+        "e|uniqueness|public.calendar.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "calendar_channel"],
+      "writes": [
+        "s|fk|public.calendar_channel.calendar_channel_user_id_user_id_fkey",
+        "n|fk|public.calendar_channel.calendar_channel_user_id_user_id_fkey",
+        "e|fk|public.calendar_channel.calendar_channel_user_id_user_id_fkey",
+        "n|con|public.calendar_channel.calendar_channel_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.calendar_channel",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.calendar_channel.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "calendar_channel",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "calendar_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "resource_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "calendar_channel_calendar_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "calendar_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "calendar_channel_calendar_id_calendar_id_fkey",
+        "nameExplicit": false,
+        "columns": ["calendar_id"],
+        "schemaTo": "public",
+        "tableTo": "calendar",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "calendar_channel_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": ["user_id"],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_channel",
+        "name": "calendar_channel_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
