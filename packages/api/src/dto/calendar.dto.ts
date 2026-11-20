@@ -38,16 +38,22 @@ export const calendarEventRangeInput = z
     { message: CALENDAR_ERRORS.RANGE_TOO_LONG },
   );
 
-export const completeConnectInput = z.object({
-  state: fields.id,
-  code: z.string().min(1).optional(),
-  error: z.string().min(1).optional(),
+export const oauthStateId = fields.id;
+
+export const googleCallbackInput = z.object({
+  state: z.string().optional(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+});
+
+export const googleCallbackOutput = z.object({
+  headers: z.object({ location: z.url() }),
 });
 
 export type CalendarConnectionIdInput = z.infer<typeof calendarConnectionIdInput>;
 export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
 export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
-export type CompleteConnectInput = z.infer<typeof completeConnectInput>;
+export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
 
 export type CalendarConnectOutcome =
   | { result: CalendarConnectResult.CONNECTED; connectionId: string }

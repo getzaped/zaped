@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CALENDAR_ERRORS } from "../constants/calendar";
-import { calendarEventRangeInput, completeConnectInput } from "./calendar.dto";
+import { calendarEventRangeInput, oauthStateId } from "./calendar.dto";
 
 const week = {
   from: "2026-11-15T18:30:00.000Z",
@@ -46,10 +46,9 @@ describe("calendarEventRangeInput", () => {
   });
 });
 
-describe("completeConnectInput", () => {
-  it("requires the state to be an id", () => {
-    expect(completeConnectInput.safeParse({ state: "not-an-id", code: "code-1" }).success).toBe(
-      false,
-    );
+describe("oauthStateId", () => {
+  it("accepts only ids", () => {
+    expect(oauthStateId.safeParse("6f1d3c1e-8a52-4a8e-9a43-2a3f6f0b9e11").success).toBe(true);
+    expect(oauthStateId.safeParse("not-an-id").success).toBe(false);
   });
 });

@@ -21,6 +21,8 @@ import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 import { CalendarSyncService } from "./calendar-sync.service";
 
+const RETURN_URL = "http://localhost:3001/settings";
+
 const db = createDb({ DATABASE_URL: "postgres://localhost:1/never-connected" });
 const repository = new Repository(db);
 const oauth = new GoogleOAuth({ clientId: "client-id", clientSecret: "secret", redirectUrl: "" });
@@ -39,6 +41,7 @@ const service = new CalendarConnectionService(
   oauth,
   credentials,
   calendarSync,
+  RETURN_URL,
 );
 
 const NOW = new Date("2026-11-20T00:00:00.000Z");
@@ -152,6 +155,12 @@ describe("CalendarConnectionService.completeConnect", () => {
     });
   });
 
+  it("fails a state that is not an id without touching the database", async () => {
+    const outcome = await service.completeConnect(USER_ID, { state: "forged", code: "code-1" });
+    expect(outcome).toEqual({ result: CalendarConnectResult.FAILED });
+    expect(mocks.consume).not.toHaveBeenCalled();
+  });
+
   it("fails an unknown, expired or used state without calling google", async () => {
     mocks.consume.mockResolvedValue(undefined);
     const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
@@ -181,6 +190,30 @@ describe("CalendarConnectionService.completeConnect", () => {
     const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
     expect(outcome).toEqual({ result: CalendarConnectResult.FAILED });
     expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("CalendarConnectionService.callbackLocation", () => {
+  const paramsOf = (location: string) => Object.fromEntries(new URL(location).searchParams);
+
+  it("returns to settings with the new connection", async () => {
+    const location = await service.callbackLocation(USER_ID, { state: STATE_ID, code: "code-1" });
+    expect(location.startsWith(RETURN_URL)).toBe(true);
+    expect(paramsOf(location)).toEqual({ calendar: "connected", connection: "connection-1" });
+  });
+
+  it("returns a denial without a connection", async () => {
+    const location = await service.callbackLocation(USER_ID, {
+      state: STATE_ID,
+      error: "access_denied",
+    });
+    expect(paramsOf(location)).toEqual({ calendar: "denied" });
+  });
+
+  it("fails without a signed-in user", async () => {
+    const location = await service.callbackLocation(undefined, { state: STATE_ID, code: "code-1" });
+    expect(paramsOf(location)).toEqual({ calendar: "failed" });
+    expect(mocks.consume).not.toHaveBeenCalled();
   });
 });
 
