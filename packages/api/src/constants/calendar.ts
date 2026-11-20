@@ -95,6 +95,12 @@ export const GOOGLE_OAUTH = {
   ],
   STATE_TTL_MS: 600_000,
   INVALID_GRANT: "invalid_grant",
+  CALLBACK_PATH: "/integrations/google/callback",
+} as const;
+
+export const CALENDAR_CONNECT_RETURN = {
+  RESULT_PARAM: "calendar",
+  CONNECTION_PARAM: "connection",
 } as const;
 
 export const GOOGLE_OAUTH_ERRORS = {

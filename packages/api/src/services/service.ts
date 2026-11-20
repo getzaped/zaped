@@ -14,6 +14,7 @@ import { TodoService } from "./todo.service";
 export type ServiceConfig = {
   google: GoogleOAuthConfig;
   tokenKey: string;
+  calendarReturnUrl: string;
 };
 
 /** Holds every service; build dependencies first and pass them in. */
@@ -52,6 +53,7 @@ export class Service {
       googleOAuth,
       this.calendarCredentials,
       this.calendarSync,
+      config.calendarReturnUrl,
     );
     this.list = new ListService(repository.list);
     this.preference = new PreferenceService(repository.preference);
