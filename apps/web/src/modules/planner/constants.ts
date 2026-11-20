@@ -155,6 +155,14 @@ export const CALENDAR_EVENT_COPY = {
   CALENDAR_LABEL: "Calendar",
   NO_CALENDAR: "No calendar to write to",
   CREATE_FAILED: "Couldn't create the event. Try again.",
+  UPDATE_FAILED: "Couldn't save the event. Try again.",
+  DELETE_FAILED: "Couldn't delete the event. Try again.",
+  EDIT: "Edit",
+  DELETE: "Delete",
+  SAVE: "Save",
+  CANCEL: "Cancel",
+  DELETE_CONFIRM: "Delete this event?",
+  DELETE_NOTIFIES: "Guests will be notified.",
   OPEN_SETTINGS: "Open settings",
   GUESTS: (count: number, yes: number, maybe: number) =>
     [`${count} ${count === 1 ? "guest" : "guests"}`, yes && `${yes} yes`, maybe && `${maybe} maybe`]
