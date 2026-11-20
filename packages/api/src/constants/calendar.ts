@@ -45,6 +45,7 @@ export enum CalendarSyncOutcome {
 export enum CalendarEventSyncOutcome {
   SYNCED = "SYNCED",
   SKIPPED = "SKIPPED",
+  NEEDS_RECONNECT = "NEEDS_RECONNECT",
 }
 
 export enum CalendarConnectionError {

@@ -113,6 +113,7 @@ const spies = () => ({
     .spyOn(repository.calendar, "upsertMany")
     .mockResolvedValue([calendarRow("work")]),
   deleteMissingCalendars: vi.spyOn(repository.calendar, "deleteMissing").mockResolvedValue([]),
+  findCalendar: vi.spyOn(repository.calendar, "findForSync").mockResolvedValue(calendarRow("work")),
   saveSyncToken: vi.spyOn(repository.calendar, "saveSyncToken").mockResolvedValue(),
   clearSyncToken: vi.spyOn(repository.calendar, "clearSyncToken").mockResolvedValue(),
   listEventsBetween: vi
@@ -131,6 +132,13 @@ const spies = () => ({
 });
 
 let mocks: ReturnType<typeof spies>;
+
+const useCalendars = (...rows: CalendarRow[]) => {
+  mocks.upsertCalendars.mockResolvedValue(rows);
+  mocks.findCalendar.mockImplementation(async (_connectionId, id) =>
+    rows.find((row) => row.id === id),
+  );
+};
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -184,7 +192,7 @@ describe("CalendarSyncService.syncConnection", () => {
   });
 
   it("syncs only changes when the calendar has a token", async () => {
-    mocks.upsertCalendars.mockResolvedValue([calendarRow("work", { syncToken: "old-token" })]);
+    useCalendars(calendarRow("work", { syncToken: "old-token" }));
     mocks.listEventsSince.mockImplementation(() =>
       pagesOf(page([googleEvent("b"), cancelled("gone")], "next-token")),
     );
@@ -203,14 +211,14 @@ describe("CalendarSyncService.syncConnection", () => {
   });
 
   it("ignores a saved token in full mode", async () => {
-    mocks.upsertCalendars.mockResolvedValue([calendarRow("work", { syncToken: "old-token" })]);
+    useCalendars(calendarRow("work", { syncToken: "old-token" }));
     await service.syncConnection(connection.id, CalendarSyncMode.FULL);
     expect(mocks.listEventsSince).not.toHaveBeenCalled();
     expect(mocks.listEventsBetween).toHaveBeenCalledOnce();
   });
 
   it("clears an expired token and runs a full sync", async () => {
-    mocks.upsertCalendars.mockResolvedValue([calendarRow("work", { syncToken: "old-token" })]);
+    useCalendars(calendarRow("work", { syncToken: "old-token" }));
     mocks.listEventsSince.mockImplementation(() =>
       pagesOf(googleError(GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED, 410)),
     );
@@ -229,11 +237,11 @@ describe("CalendarSyncService.syncConnection", () => {
       googleCalendar("hidden"),
       googleCalendar("busy-only", "freeBusyReader"),
     ]);
-    mocks.upsertCalendars.mockResolvedValue([
+    useCalendars(
       calendarRow("work"),
       calendarRow("hidden", { isVisible: false }),
       calendarRow("busy-only", { accessRole: CalendarAccessRole.FREE_BUSY }),
-    ]);
+    );
 
     const result = await service.syncConnection(connection.id, CalendarSyncMode.INCREMENTAL);
 
@@ -294,7 +302,7 @@ describe("CalendarSyncService.syncConnection", () => {
   });
 
   it("reports a calendar google can't find as skipped and syncs the rest", async () => {
-    mocks.upsertCalendars.mockResolvedValue([calendarRow("deleted"), calendarRow("work")]);
+    useCalendars(calendarRow("deleted"), calendarRow("work"));
     mocks.listEventsBetween.mockImplementation((_client, calendarId) =>
       calendarId === "deleted"
         ? pagesOf(googleError(GoogleCalendarErrorReason.NOT_FOUND, 404))
@@ -324,5 +332,76 @@ describe("CalendarSyncService.syncConnection", () => {
     const result = await service.syncConnection("missing", CalendarSyncMode.INCREMENTAL);
     expect(result.outcome).toBe(CalendarSyncOutcome.NOT_FOUND);
     expect(mocks.clientFor).not.toHaveBeenCalled();
+  });
+
+  it("stops and asks for a reconnect when google rejects the token mid-run", async () => {
+    useCalendars(calendarRow("first"), calendarRow("second"));
+    mocks.listEventsBetween.mockImplementation(() =>
+      pagesOf(googleError(GoogleCalendarErrorReason.UNAUTHORIZED, 401)),
+    );
+
+    const result = await service.syncConnection(connection.id, CalendarSyncMode.INCREMENTAL);
+
+    expect(mocks.listEventsBetween).toHaveBeenCalledOnce();
+    expect(mocks.markFailed).toHaveBeenCalledWith(
+      connection.id,
+      CalendarConnectionError.UNAUTHORIZED,
+    );
+    expect(mocks.markSynced).not.toHaveBeenCalled();
+    expect(result).toEqual({ outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendars: [] });
+  });
+});
+
+describe("CalendarSyncService steps", () => {
+  it("returns the ids of calendars to sync from the calendar list", async () => {
+    useCalendars(
+      calendarRow("work"),
+      calendarRow("busy-only", { accessRole: CalendarAccessRole.FREE_BUSY }),
+    );
+    const result = await service.syncCalendarList(connection.id);
+    expect(result).toEqual({ outcome: CalendarSyncOutcome.SYNCED, calendarIds: ["row-work"] });
+    expect(mocks.listEventsBetween).not.toHaveBeenCalled();
+    expect(mocks.markSynced).not.toHaveBeenCalled();
+  });
+
+  it("returns not found from the calendar list for a missing connection", async () => {
+    mocks.find.mockResolvedValue(undefined);
+    const result = await service.syncCalendarList("missing");
+    expect(result).toEqual({ outcome: CalendarSyncOutcome.NOT_FOUND, calendarIds: [] });
+  });
+
+  it("syncs one calendar from its saved row", async () => {
+    useCalendars(calendarRow("work", { syncToken: "old-token" }));
+    const result = await service.syncCalendar(
+      connection.id,
+      "row-work",
+      CalendarSyncMode.INCREMENTAL,
+    );
+    expect(mocks.findCalendar).toHaveBeenCalledWith(connection.id, "row-work");
+    expect(mocks.listEventsSince).toHaveBeenCalledWith(client, "work", "old-token");
+    expect(mocks.listCalendars).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      calendarId: "row-work",
+      outcome: CalendarEventSyncOutcome.SYNCED,
+      saved: 1,
+      deleted: 0,
+    });
+  });
+
+  it("skips a calendar removed since the list step", async () => {
+    mocks.findCalendar.mockResolvedValue(undefined);
+    const result = await service.syncCalendar(connection.id, "gone", CalendarSyncMode.FULL);
+    expect(result).toEqual({
+      calendarId: "gone",
+      outcome: CalendarEventSyncOutcome.SKIPPED,
+      saved: 0,
+      deleted: 0,
+    });
+    expect(mocks.clientFor).not.toHaveBeenCalled();
+  });
+
+  it("marks the connection synced when finishing", async () => {
+    await service.finishSync(connection.id);
+    expect(mocks.markSynced).toHaveBeenCalledWith(connection.id, NOW);
   });
 });
