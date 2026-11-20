@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { JOBS, type JobClient } from "@zaped/jobs";
+import type { JobClient } from "@zaped/jobs";
 
 import {
   CALENDAR_CONNECT_RETURN,
@@ -21,15 +21,11 @@ import { GoogleCalendarError } from "../integrations/google/calendar.error";
 import type { GoogleOAuth, GoogleTokens } from "../integrations/google/oauth.client";
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarOAuthStateRepository } from "../repositories/calendar-oauth-state.repository";
+import type { CalendarChannelService } from "./calendar-channel.service";
 import type { CalendarCredentialService } from "./calendar-credential.service";
+import { calendarSyncJob as syncJob } from "./calendar-jobs";
 
 const failed: CalendarConnectOutcome = { result: CalendarConnectResult.FAILED };
-
-const syncJob = (connectionId: string) => ({
-  workflow: JOBS.WORKFLOWS.CALENDAR_SYNC_CONNECTION,
-  queue: JOBS.QUEUES.CALENDAR_SYNC.NAME,
-  key: connectionId,
-});
 
 const ignoreGoogleError = (error: unknown) => {
   if (!(error instanceof GoogleCalendarError)) throw error;
@@ -42,6 +38,7 @@ export class CalendarConnectionService {
     private readonly oauth: GoogleOAuth,
     private readonly credentials: CalendarCredentialService,
     private readonly jobs: JobClient,
+    private readonly calendarChannels: CalendarChannelService,
     private readonly returnUrl: string,
   ) {}
 
@@ -100,6 +97,7 @@ export class CalendarConnectionService {
 
   async disconnect(userId: string, { id }: CalendarConnectionIdInput) {
     const connection = await this.findOwned(userId, id);
+    await this.calendarChannels.stopForConnection(connection);
     const revoked = await this.credentials
       .revoke(connection)
       .then(() => true)

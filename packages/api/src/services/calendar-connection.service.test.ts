@@ -14,10 +14,12 @@ import {
   GOOGLE_OAUTH,
   GoogleCalendarErrorReason,
 } from "../constants/calendar";
+import { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleCalendarError } from "../integrations/google/calendar.error";
 import { GoogleOAuth } from "../integrations/google/oauth.client";
 import { TokenCipher } from "../integrations/token.cipher";
 import { Repository } from "../repositories/repository";
+import { CalendarChannelService } from "./calendar-channel.service";
 import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 
@@ -29,12 +31,22 @@ const oauth = new GoogleOAuth({ clientId: "client-id", clientSecret: "secret", r
 const cipher = new TokenCipher(randomBytes(32).toString("base64"));
 const credentials = new CalendarCredentialService(repository.calendarConnection, oauth, cipher);
 const jobs = new JobClient({ systemDatabaseUrl: "postgres://localhost:1/never-connected" });
+const channels = new CalendarChannelService(
+  repository.calendarChannel,
+  repository.calendar,
+  repository.calendarConnection,
+  new GoogleCalendarClient(),
+  credentials,
+  jobs,
+  null,
+);
 const service = new CalendarConnectionService(
   repository.calendarConnection,
   repository.calendarOAuthState,
   oauth,
   credentials,
   jobs,
+  channels,
   RETURN_URL,
 );
 
@@ -102,6 +114,7 @@ const spies = () => ({
   findOwned: vi.spyOn(repository.calendarConnection, "findOwned").mockResolvedValue(connection),
   deleteOwned: vi.spyOn(repository.calendarConnection, "deleteOwned").mockResolvedValue(connection),
   enqueue: vi.spyOn(jobs, "enqueue").mockResolvedValue(handle),
+  stopChannels: vi.spyOn(channels, "stopForConnection").mockResolvedValue(),
   run: vi
     .spyOn(jobs, "run")
     .mockResolvedValue({ finished: true, result: CalendarSyncOutcome.SYNCED }),
@@ -242,6 +255,10 @@ describe("CalendarConnectionService.disconnect", () => {
     });
     expect(mocks.revoke).toHaveBeenCalledWith(tokens.refreshToken);
     expect(mocks.deleteOwned).toHaveBeenCalledWith(USER_ID, connection.id);
+    expect(mocks.stopChannels).toHaveBeenCalledWith(connection);
+    const [stopOrder] = mocks.stopChannels.mock.invocationCallOrder;
+    const [revokeFirst] = mocks.revoke.mock.invocationCallOrder;
+    expect(stopOrder).toBeLessThan(revokeFirst ?? 0);
     const [revokeOrder] = mocks.revoke.mock.invocationCallOrder;
     const [deleteOrder] = mocks.deleteOwned.mock.invocationCallOrder;
     expect(deleteOrder).toBeGreaterThan(revokeOrder ?? Infinity);
