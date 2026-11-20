@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CalendarAccessRole, CalendarConnectionStatus } from "../constants/calendar";
@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 afterAll(async () => {
-  await db.$client.end();
+  await closeDb(db);
 });
 
 describe("CalendarService", () => {

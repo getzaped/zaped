@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { ORPCError } from "@orpc/server";
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -107,7 +107,7 @@ beforeEach(() => {
 
 afterAll(async () => {
   vi.useRealTimers();
-  await db.$client.end();
+  await closeDb(db);
 });
 
 describe("CalendarConnectionService.connect", () => {

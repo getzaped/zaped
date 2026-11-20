@@ -1,4 +1,5 @@
 import { DBOS } from "@dbos-inc/dbos-sdk";
+import { closeDb } from "@zaped/db";
 import { JOBS } from "@zaped/jobs";
 import { initLogger, log } from "evlog";
 
@@ -26,7 +27,7 @@ log.info("worker", "started");
 
 const shutdown = async (signal: NodeJS.Signals) => {
   await DBOS.shutdown();
-  await db.$client.end();
+  await closeDb(db);
   log.info("worker", "stopped on %s", signal);
   process.exit(0);
 };
