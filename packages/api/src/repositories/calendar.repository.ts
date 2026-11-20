@@ -30,6 +30,14 @@ export class CalendarRepository {
     return this.db.select().from(calendar).where(eq(calendar.connectionId, connectionId));
   }
 
+  async findForSync(connectionId: string, id: string) {
+    const [row] = await this.db
+      .select({ id: calendar.id, externalId: calendar.externalId, syncToken: calendar.syncToken })
+      .from(calendar)
+      .where(and(eq(calendar.id, id), eq(calendar.connectionId, connectionId)));
+    return row;
+  }
+
   async upsertMany(userId: string, connectionId: string, calendars: CalendarInput[]) {
     if (calendars.length === 0) return [];
     return this.db

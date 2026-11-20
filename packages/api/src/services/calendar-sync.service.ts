@@ -32,6 +32,11 @@ export type CalendarSyncResult = {
   calendars: CalendarEventSyncResult[];
 };
 
+export type CalendarListSyncResult = {
+  outcome: CalendarSyncOutcome;
+  calendarIds: string[];
+};
+
 type SyncConnection = ConnectionCredentials & {
   userId: string;
 };
@@ -66,6 +71,11 @@ function reconnectReasonOf(error: unknown): CalendarConnectionError | null {
   return null;
 }
 
+const emptyResult = (
+  calendarId: string,
+  outcome: CalendarEventSyncOutcome,
+): CalendarEventSyncResult => ({ calendarId, outcome, saved: 0, deleted: 0 });
+
 function syncWindow(now: Date) {
   return {
     from: new Date(now.getTime() - CALENDAR_SYNC.PAST_DAYS * CALENDAR_SYNC.DAY_MS),
@@ -83,29 +93,74 @@ export class CalendarSyncService {
   ) {}
 
   async syncConnection(connectionId: string, mode: CalendarSyncMode): Promise<CalendarSyncResult> {
+    const list = await this.syncCalendarList(connectionId);
+    if (list.outcome !== CalendarSyncOutcome.SYNCED) {
+      return { outcome: list.outcome, calendars: [] };
+    }
+    const calendars: CalendarEventSyncResult[] = [];
+    for (const calendarId of list.calendarIds) {
+      const result = await this.syncCalendar(connectionId, calendarId, mode);
+      if (result.outcome === CalendarEventSyncOutcome.NEEDS_RECONNECT) {
+        return { outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendars: [] };
+      }
+      calendars.push(result);
+    }
+    await this.finishSync(connectionId);
+    return { outcome: CalendarSyncOutcome.SYNCED, calendars };
+  }
+
+  async syncCalendarList(connectionId: string): Promise<CalendarListSyncResult> {
     const connection = await this.connections.find(connectionId);
-    if (!connection) return { outcome: CalendarSyncOutcome.NOT_FOUND, calendars: [] };
+    if (!connection) return { outcome: CalendarSyncOutcome.NOT_FOUND, calendarIds: [] };
+    return this.reconnectOnAuthError<CalendarListSyncResult>(
+      connection.id,
+      async () => {
+        const client = await this.credentials.clientFor(connection);
+        const calendars = await this.syncCalendars(connection, client);
+        return {
+          outcome: CalendarSyncOutcome.SYNCED,
+          calendarIds: calendars.map((calendar) => calendar.id),
+        };
+      },
+      { outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendarIds: [] },
+    );
+  }
+
+  async syncCalendar(
+    connectionId: string,
+    calendarId: string,
+    mode: CalendarSyncMode,
+  ): Promise<CalendarEventSyncResult> {
+    const connection = await this.connections.find(connectionId);
+    const calendar = await this.calendars.findForSync(connectionId, calendarId);
+    if (!connection || !calendar) return emptyResult(calendarId, CalendarEventSyncOutcome.SKIPPED);
+    return this.reconnectOnAuthError(
+      connection.id,
+      async () => {
+        const client = await this.credentials.clientFor(connection);
+        return this.syncCalendarEvents(connection.userId, calendar, client, mode);
+      },
+      emptyResult(calendarId, CalendarEventSyncOutcome.NEEDS_RECONNECT),
+    );
+  }
+
+  async finishSync(connectionId: string) {
+    await this.connections.markSynced(connectionId, new Date());
+  }
+
+  private async reconnectOnAuthError<T>(
+    connectionId: string,
+    run: () => Promise<T>,
+    needsReconnect: T,
+  ): Promise<T> {
     try {
-      return await this.sync(connection, mode);
+      return await run();
     } catch (error) {
       const reason = reconnectReasonOf(error);
       if (!reason) throw error;
-      await this.connections.markFailed(connection.id, reason);
-      return { outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendars: [] };
+      await this.connections.markFailed(connectionId, reason);
+      return needsReconnect;
     }
-  }
-
-  private async sync(
-    connection: SyncConnection,
-    mode: CalendarSyncMode,
-  ): Promise<CalendarSyncResult> {
-    const client = await this.credentials.clientFor(connection);
-    const calendars = await this.syncCalendars(connection, client);
-    const results = await Array.fromAsync(calendars, (calendar) =>
-      this.syncCalendar(connection.userId, calendar, client, mode),
-    );
-    await this.connections.markSynced(connection.id, new Date());
-    return { outcome: CalendarSyncOutcome.SYNCED, calendars: results };
   }
 
   private async syncCalendars(connection: SyncConnection, client: OAuth2Client) {
@@ -118,7 +173,7 @@ export class CalendarSyncService {
     return saved.filter((entry) => entry.accessRole !== CalendarAccessRole.FREE_BUSY);
   }
 
-  private async syncCalendar(
+  private async syncCalendarEvents(
     userId: string,
     calendar: SyncCalendar,
     client: OAuth2Client,
@@ -133,12 +188,7 @@ export class CalendarSyncService {
       ) {
         throw error;
       }
-      return {
-        calendarId: calendar.id,
-        outcome: CalendarEventSyncOutcome.SKIPPED,
-        saved: 0,
-        deleted: 0,
-      };
+      return emptyResult(calendar.id, CalendarEventSyncOutcome.SKIPPED);
     }
   }
 
