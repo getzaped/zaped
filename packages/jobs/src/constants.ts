@@ -11,5 +11,10 @@ export const JOBS = {
   },
 } as const;
 
+export const JOB_RESULT = {
+  POLL_MS: 500,
+  ACTIVE_STATUSES: ["PENDING", "ENQUEUED", "DELAYED"],
+} as const;
+
 export type JobWorkflow = (typeof JOBS.WORKFLOWS)[keyof typeof JOBS.WORKFLOWS];
 export type JobQueue = (typeof JOBS.QUEUES)[keyof typeof JOBS.QUEUES]["NAME"];
