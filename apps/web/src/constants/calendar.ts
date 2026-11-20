@@ -15,6 +15,13 @@ export const WRITABLE_CALENDAR_ROLES: ReadonlySet<string> = new Set([
   CalendarAccessRole.WRITER,
 ]);
 
+export enum CalendarResponseStatus {
+  NEEDS_ACTION = "NEEDS_ACTION",
+  ACCEPTED = "ACCEPTED",
+  TENTATIVE = "TENTATIVE",
+  DECLINED = "DECLINED",
+}
+
 export enum CalendarSyncOutcome {
   SYNCED = "SYNCED",
   NEEDS_RECONNECT = "NEEDS_RECONNECT",

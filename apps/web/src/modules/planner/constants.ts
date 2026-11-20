@@ -135,6 +135,11 @@ export const PLANNER_VIEW_OPTIONS: Option<PlannerView>[] = [
 
 export const MONTH_LAYOUT_PX = { DAY_CHROME: 34, CHIP: 24, MORE: 22 } as const;
 
+export const CALENDAR_EVENT_COPY = {
+  NO_TITLE: "(No title)",
+  ALL_DAY: "all-day",
+} as const;
+
 export const MONTH_COPY = {
   MORE: (count: number) => `+${count} more`,
   OPEN_DAY: (label: string) => `Open ${label}`,

@@ -5,6 +5,8 @@ import { Kbd } from "@zaped/ui/components/kbd";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import {
   TimeGrid,
+  TimeGridAllDay,
+  TimeGridAllDayChip,
   TimeGridBody,
   TimeGridColumn,
   TimeGridDay,
@@ -23,6 +25,7 @@ import type { ClockFormat, WeekStart } from "@/constants/preference";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import {
+  CALENDAR_EVENT_COPY,
   DAYS_PER_WEEK,
   DropZone,
   HOUR_HEIGHT_PX,
@@ -45,10 +48,21 @@ import {
   toDayKey,
   visibleDays,
 } from "../lib/dates";
+import { useCalendarEvents } from "../hooks/use-calendar-events";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { DropData } from "../lib/dnd";
+import {
+  allDayChips,
+  eventLayoutId,
+  eventTitle,
+  isDeclined,
+  segmentsOn,
+  type AllDayChip,
+  type EventSegment,
+} from "../lib/events";
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
+import { CalendarEventBlock } from "./calendar-event-block";
 import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
@@ -64,11 +78,50 @@ const GRID_DAYS_BY_VIEW: Record<PlannerView, 1 | typeof DAYS_PER_WEEK> = {
   [PlannerView.MONTH]: DAYS_PER_WEEK,
 };
 
-function DayBlocks({ todos, actions }: { todos: ScheduledTodo[]; actions: TodoActions }) {
-  const lanes = lanesOf(todos);
-  return todos.map((todo) => (
-    <TaskBlock key={todo.id} todo={todo} actions={actions} lane={lanes.get(todo.id)} />
-  ));
+function DayBlocks({
+  todos,
+  segments,
+  actions,
+}: {
+  todos: ScheduledTodo[];
+  segments: EventSegment[];
+  actions: TodoActions;
+}) {
+  const lanes = lanesOf(todos, segments);
+  return (
+    <>
+      {segments.map((segment) => (
+        <CalendarEventBlock
+          key={segment.event.id}
+          segment={segment}
+          lane={lanes.get(eventLayoutId(segment.event))}
+        />
+      ))}
+      {todos.map((todo) => (
+        <TaskBlock key={todo.id} todo={todo} actions={actions} lane={lanes.get(todo.id)} />
+      ))}
+    </>
+  );
+}
+
+function AllDayRow({ chips }: { chips: AllDayChip[] }) {
+  if (chips.length === 0) return null;
+  return (
+    <TimeGridAllDay label={CALENDAR_EVENT_COPY.ALL_DAY} className="grid-flow-row-dense">
+      {chips.map(({ event, day, span }) => (
+        <TimeGridAllDayChip
+          key={event.id}
+          color={event.calendarColor}
+          day={day}
+          span={span}
+          data-past={isDeclined(event) || undefined}
+          className="data-past:opacity-55"
+        >
+          {eventTitle(event)}
+        </TimeGridAllDayChip>
+      ))}
+    </TimeGridAllDay>
+  );
 }
 
 function DroppableColumn({
@@ -209,6 +262,7 @@ export function CalendarPane({
   const { preferences } = usePreferences();
   const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour } = preferences;
   const days = visibleDays(date, view, weekStartsOn);
+  const events = useCalendarEvents(days);
   const showsToday = days.some((day) => isSameDay(day, now));
   const scheduled = todos.filter(isScheduled);
   const nowMinutes = minutesOf(now);
@@ -255,6 +309,7 @@ export function CalendarPane({
                 />
               ))}
             </TimeGridDays>
+            <AllDayRow chips={allDayChips(events, days)} />
           </TimeGridHeader>
           <TimeGridBody>
             <TimeGridGutter
@@ -275,6 +330,7 @@ export function CalendarPane({
               >
                 <DayBlocks
                   todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
+                  segments={segmentsOn(events, day)}
                   actions={actions}
                 />
                 <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
