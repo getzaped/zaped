@@ -55,6 +55,11 @@ export enum CalendarConnectionError {
   FORBIDDEN = "FORBIDDEN",
 }
 
+export enum CalendarNotificationOutcome {
+  QUEUED = "QUEUED",
+  IGNORED = "IGNORED",
+}
+
 export enum CalendarConnectResult {
   CONNECTED = "CONNECTED",
   DENIED = "DENIED",
@@ -106,6 +111,15 @@ export const GOOGLE_CALENDAR = {
   RATE_LIMIT_REASONS: ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"],
   SEND_UPDATES: "all",
   IF_MATCH_HEADER: "If-Match",
+} as const;
+
+export const CALENDAR_CHANNELS = {
+  TYPE: "web_hook",
+  TTL_SECONDS: 604_800,
+  RENEW_WITHIN_MS: 2 * 86_400_000,
+  TOKEN_BYTES: 32,
+  SYNC_STATE: "sync",
+  NOTIFICATION_PATH: "/integrations/google/notifications",
 } as const;
 
 export const GOOGLE_OAUTH = {
