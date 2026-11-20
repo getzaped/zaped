@@ -60,6 +60,11 @@ export const CALENDAR_SYNC = {
 } as const;
 
 export const GOOGLE_CALENDAR = {
+  PROVIDER_ID: "google",
+  SCOPES: [
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  ],
   PAGE_SIZE: 250,
   TIMEOUT_MS: 15_000,
   DEFAULT_COLOR: "#039be5",
