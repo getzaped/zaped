@@ -138,6 +138,19 @@ export const MONTH_LAYOUT_PX = { DAY_CHROME: 34, CHIP: 24, MORE: 22 } as const;
 export const CALENDAR_EVENT_COPY = {
   NO_TITLE: "(No title)",
   ALL_DAY: "all-day",
+  CLOSE: "Close",
+  JOIN: "Join meeting",
+  OPEN_IN_GOOGLE: "Open in Google Calendar",
+  ORGANIZER: "Organizer",
+  YOUR_RESPONSE: "Your response",
+  GUESTS: (count: number, yes: number, maybe: number) =>
+    [`${count} ${count === 1 ? "guest" : "guests"}`, yes && `${yes} yes`, maybe && `${maybe} maybe`]
+      .filter(Boolean)
+      .join(" · "),
+} as const;
+
+export const EVENT_CARD_FORMAT = {
+  DAY: "EEE d MMM",
 } as const;
 
 export const MONTH_COPY = {

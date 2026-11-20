@@ -63,6 +63,7 @@ import {
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { CalendarEventBlock } from "./calendar-event-block";
+import { CalendarEventPopover } from "./calendar-event-card";
 import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
@@ -109,16 +110,22 @@ function AllDayRow({ chips }: { chips: AllDayChip[] }) {
   return (
     <TimeGridAllDay label={CALENDAR_EVENT_COPY.ALL_DAY} className="grid-flow-row-dense">
       {chips.map(({ event, day, span }) => (
-        <TimeGridAllDayChip
+        <CalendarEventPopover
           key={event.id}
-          color={event.calendarColor}
-          day={day}
-          span={span}
-          data-past={isDeclined(event) || undefined}
-          className="data-past:opacity-55"
-        >
-          {eventTitle(event)}
-        </TimeGridAllDayChip>
+          event={event}
+          nativeButton={false}
+          trigger={
+            <TimeGridAllDayChip
+              color={event.calendarColor}
+              day={day}
+              span={span}
+              data-past={isDeclined(event) || undefined}
+              className="cursor-pointer outline-none focus-visible:shadow-focus data-past:opacity-55"
+            >
+              {eventTitle(event)}
+            </TimeGridAllDayChip>
+          }
+        />
       ))}
     </TimeGridAllDay>
   );
