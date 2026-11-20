@@ -14,8 +14,17 @@ export type AuthConfig = {
   GOOGLE_CLIENT_SECRET: string;
 };
 
+export type LinkedAccount = {
+  id: string;
+  userId: string;
+  providerId: string;
+  scope?: string | null;
+  idToken?: string | null;
+};
+
 export type AuthHooks = {
   onUserCreated?: (user: { id: string }) => Promise<unknown>;
+  onAccountLinked?: (account: LinkedAccount) => Promise<unknown>;
 };
 
 export function createAuth(
@@ -30,6 +39,18 @@ export function createAuth(
         create: {
           after: async (user) => {
             await hooks.onUserCreated?.(user);
+          },
+        },
+      },
+      account: {
+        create: {
+          after: async (account) => {
+            await hooks.onAccountLinked?.(account);
+          },
+        },
+        update: {
+          after: async (account) => {
+            await hooks.onAccountLinked?.(account);
           },
         },
       },
