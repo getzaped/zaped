@@ -11,6 +11,7 @@ import { csrf } from "hono/csrf";
 import { desktopOrigins, ENV } from "../config/env.server";
 import { auth } from "./container";
 import { createContext, type AppEnv } from "./context";
+import { API_ROUTES } from "../constants/routes";
 import { apiHandler, rpcHandler } from "./handlers";
 
 initLogger({
@@ -40,7 +41,7 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => {
 });
 
 // API routes: reject cross-site form posts and oversized bodies before any work
-for (const path of ["/rpc/*", "/api-reference/*"]) {
+for (const path of [`${API_ROUTES.RPC}/*`, `${API_ROUTES.OPENAPI}/*`]) {
   app.use(path, csrf({ origin: [ENV.CORS_ORIGIN, ...desktopOrigins] }));
   app.use(path, bodyLimit({ maxSize: 100 * 1024 }));
 }
@@ -56,7 +57,7 @@ app.use("/*", async (c, next) => {
   const context = createContext({ context: c });
 
   const rpcResult = await rpcHandler.handle(c.req.raw, {
-    prefix: "/rpc",
+    prefix: API_ROUTES.RPC,
     context: context,
   });
 
@@ -65,7 +66,7 @@ app.use("/*", async (c, next) => {
   }
 
   const apiResult = await apiHandler.handle(c.req.raw, {
-    prefix: "/api-reference",
+    prefix: API_ROUTES.OPENAPI,
     context: context,
   });
 

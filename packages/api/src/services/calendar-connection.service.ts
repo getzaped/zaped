@@ -1,15 +1,17 @@
 import { ORPCError } from "@orpc/server";
 
 import {
+  CALENDAR_CONNECT_RETURN,
   CALENDAR_ERRORS,
   CalendarConnectResult,
   CalendarSyncMode,
   GOOGLE_OAUTH,
 } from "../constants/calendar";
-import type {
-  CalendarConnectOutcome,
-  CalendarConnectionIdInput,
-  CompleteConnectInput,
+import {
+  oauthStateId,
+  type CalendarConnectOutcome,
+  type CalendarConnectionIdInput,
+  type GoogleCallbackInput,
 } from "../dto/calendar.dto";
 import { GoogleCalendarError } from "../integrations/google/calendar.error";
 import type { GoogleOAuth, GoogleTokens } from "../integrations/google/oauth.client";
@@ -17,6 +19,8 @@ import type { CalendarConnectionRepository } from "../repositories/calendar-conn
 import type { CalendarOAuthStateRepository } from "../repositories/calendar-oauth-state.repository";
 import type { CalendarCredentialService } from "./calendar-credential.service";
 import type { CalendarSyncService } from "./calendar-sync.service";
+
+const failed: CalendarConnectOutcome = { result: CalendarConnectResult.FAILED };
 
 const ignoreGoogleError = (error: unknown) => {
   if (!(error instanceof GoogleCalendarError)) throw error;
@@ -29,6 +33,7 @@ export class CalendarConnectionService {
     private readonly oauth: GoogleOAuth,
     private readonly credentials: CalendarCredentialService,
     private readonly calendarSync: CalendarSyncService,
+    private readonly returnUrl: string,
   ) {}
 
   async connect(userId: string) {
@@ -43,14 +48,16 @@ export class CalendarConnectionService {
 
   async completeConnect(
     userId: string,
-    input: CompleteConnectInput,
+    input: GoogleCallbackInput,
   ): Promise<CalendarConnectOutcome> {
-    const state = await this.oauthStates.consume(userId, input.state, new Date());
-    if (!state) return { result: CalendarConnectResult.FAILED };
+    const stateId = oauthStateId.safeParse(input.state);
+    if (!stateId.success) return failed;
+    const state = await this.oauthStates.consume(userId, stateId.data, new Date());
+    if (!state) return failed;
     if (input.error || !input.code) return { result: CalendarConnectResult.DENIED };
 
     const tokens = await this.exchange(input.code, state.codeVerifier);
-    if (!tokens) return { result: CalendarConnectResult.FAILED };
+    if (!tokens) return failed;
     if (!this.oauth.hasCalendarScopes(tokens.scope)) {
       await this.oauth.revoke(tokens.refreshToken).catch(ignoreGoogleError);
       return { result: CalendarConnectResult.DENIED };
@@ -65,6 +72,20 @@ export class CalendarConnectionService {
     });
     if (!connection) throw new ORPCError("INTERNAL_SERVER_ERROR");
     return { result: CalendarConnectResult.CONNECTED, connectionId: connection.id };
+  }
+
+  async callbackLocation(userId: string | undefined, input: GoogleCallbackInput) {
+    const outcome = userId ? await this.completeConnect(userId, input) : failed;
+    return this.returnLocation(outcome);
+  }
+
+  private returnLocation(outcome: CalendarConnectOutcome) {
+    const url = new URL(this.returnUrl);
+    url.searchParams.set(CALENDAR_CONNECT_RETURN.RESULT_PARAM, outcome.result.toLowerCase());
+    if (outcome.result === CalendarConnectResult.CONNECTED) {
+      url.searchParams.set(CALENDAR_CONNECT_RETURN.CONNECTION_PARAM, outcome.connectionId);
+    }
+    return url.href;
   }
 
   async disconnect(userId: string, { id }: CalendarConnectionIdInput) {
