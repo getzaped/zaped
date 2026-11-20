@@ -8,6 +8,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CalendarAccessRole,
   CalendarConnectionError,
+  CalendarResponseStatus,
   CalendarConnectionStatus,
   GoogleCalendarErrorReason,
 } from "../constants/calendar";
@@ -330,5 +331,73 @@ describe("CalendarEventService organiser rule", () => {
     expect(await codeOf(service.update(USER_ID, { id: owned.id, title: "x" }))).toBe("FORBIDDEN");
     expect(await codeOf(service.delete(USER_ID, { id: owned.id }))).toBe("FORBIDDEN");
     expect(mocks.clientFor).not.toHaveBeenCalled();
+  });
+});
+
+describe("CalendarEventService.respond", () => {
+  const invited = { ...owned, attendees: [guest(true, false), guest(false, true)] };
+  const freshFromGoogle = {
+    ...googleEvent("Changed in Google", '"etag-5"'),
+    attendees: [
+      { email: "me@gmail.com", self: true, responseStatus: "needsAction", comment: "maybe late" },
+      { email: "them@gmail.com", organizer: true, responseStatus: "accepted", optional: true },
+    ],
+  };
+
+  it("changes only the user's reply on google's latest guest list", async () => {
+    mocks.ownedEvent.mockResolvedValue(invited);
+    mocks.get.mockResolvedValue(freshFromGoogle);
+    await service.respond(USER_ID, { id: owned.id, response: CalendarResponseStatus.ACCEPTED });
+    expect(mocks.patch).toHaveBeenCalledWith(
+      client,
+      owned.calendarExternalId,
+      owned.externalId,
+      '"etag-5"',
+      {
+        attendees: [
+          { email: "me@gmail.com", self: true, responseStatus: "accepted", comment: "maybe late" },
+          { email: "them@gmail.com", organizer: true, responseStatus: "accepted", optional: true },
+        ],
+      },
+    );
+    expect(mocks.upsertOne).toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: "the organiser", attendees: [guest(true, true), guest(false, false)] },
+    { name: "an event without guests", attendees: [] },
+  ])("rejects $name before calling google", async ({ attendees }) => {
+    mocks.ownedEvent.mockResolvedValue({ ...owned, attendees });
+    const reply = service.respond(USER_ID, {
+      id: owned.id,
+      response: CalendarResponseStatus.DECLINED,
+    });
+    expect(await codeOf(reply)).toBe("FORBIDDEN");
+    expect(mocks.clientFor).not.toHaveBeenCalled();
+  });
+
+  it("rejects a reply on a read-only calendar", async () => {
+    mocks.ownedEvent.mockResolvedValue({ ...invited, accessRole: CalendarAccessRole.READER });
+    const reply = service.respond(USER_ID, {
+      id: owned.id,
+      response: CalendarResponseStatus.TENTATIVE,
+    });
+    expect(await codeOf(reply)).toBe("FORBIDDEN");
+  });
+
+  it("saves google's version and reports a conflict", async () => {
+    mocks.ownedEvent.mockResolvedValue(invited);
+    mocks.get.mockResolvedValue(freshFromGoogle);
+    mocks.patch.mockRejectedValue(googleError(GoogleCalendarErrorReason.CONFLICT, 412));
+    const reply = service.respond(USER_ID, {
+      id: owned.id,
+      response: CalendarResponseStatus.ACCEPTED,
+    });
+    expect(await codeOf(reply)).toBe("CONFLICT");
+    expect(mocks.upsertOne).toHaveBeenCalledWith(
+      USER_ID,
+      owned.calendarId,
+      expect.objectContaining({ title: "Changed in Google" }),
+    );
   });
 });

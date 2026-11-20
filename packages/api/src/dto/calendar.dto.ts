@@ -9,6 +9,7 @@ import {
   type CalendarEventStatus,
   type CalendarResponseStatus,
   CalendarSyncOutcome,
+  RSVP_RESPONSES,
 } from "../constants/calendar";
 
 const fields = {
@@ -85,6 +86,11 @@ export const calendarEventUpdateInput = z.object({
 
 export const calendarEventIdInput = z.object({ id: fields.id });
 
+export const calendarEventRespondInput = z.object({
+  id: fields.id,
+  response: z.enum(RSVP_RESPONSES),
+});
+
 export const calendarSyncOutcome = z.enum(CalendarSyncOutcome);
 
 export const oauthStateId = fields.id;
@@ -108,6 +114,7 @@ export type CalendarEventTimesInput = z.infer<typeof calendarEventTimesInput>;
 export type CalendarEventCreateInput = z.infer<typeof calendarEventCreateInput>;
 export type CalendarEventUpdateInput = z.infer<typeof calendarEventUpdateInput>;
 export type CalendarEventIdInput = z.infer<typeof calendarEventIdInput>;
+export type CalendarEventRespondInput = z.infer<typeof calendarEventRespondInput>;
 
 export type CalendarEventFields = {
   title?: string;

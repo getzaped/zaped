@@ -61,6 +61,14 @@ export enum CalendarConnectResult {
   FAILED = "FAILED",
 }
 
+export const RSVP_RESPONSES = [
+  CalendarResponseStatus.ACCEPTED,
+  CalendarResponseStatus.TENTATIVE,
+  CalendarResponseStatus.DECLINED,
+] as const;
+
+export type RsvpResponse = (typeof RSVP_RESPONSES)[number];
+
 export const CALENDAR_EVENTS = {
   MAX_RANGE_DAYS: 62,
   TITLE_MAX: 1024,
@@ -75,6 +83,7 @@ export const CALENDAR_ERRORS = {
   EVENT_NOT_FOUND: "Event not found",
   READ_ONLY: "This calendar is read-only",
   NOT_ORGANIZER: "Only the organiser can change this event",
+  NOT_INVITED: "You can only reply to events you're invited to",
   EVENT_CONFLICT: "This event changed in Google Calendar. Your edit wasn't applied.",
   NEEDS_RECONNECT: "Reconnect Google Calendar to make changes",
   GOOGLE_FORBIDDEN: "Google Calendar didn't allow this change",
