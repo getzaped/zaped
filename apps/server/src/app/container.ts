@@ -9,11 +9,12 @@ export const db = createDb(ENV);
 
 // layers, in dependency order
 const repository = new Repository(db);
-const service = new Service(repository);
 
 // auth:generate loads this file
 export const auth = createAuth(ENV, db, desktopOrigins, {
   onUserCreated: (user) => service.list.ensureInbox(user.id),
 });
+
+const service = new Service(repository, auth);
 
 export const router = createRouter(service);
