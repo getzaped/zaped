@@ -512,6 +512,9 @@ importers:
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
+      google-auth-library:
+        specifier: ^11.3.4
+        version: 11.3.4(supports-color@8.1.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
