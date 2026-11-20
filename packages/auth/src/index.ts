@@ -3,6 +3,8 @@ import type { Database } from "@zaped/db";
 import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
 
+export { APIError } from "better-auth/api";
+
 export type AuthConfig = {
   NODE_ENV: "development" | "production" | "test";
   BETTER_AUTH_URL: string;
@@ -65,4 +67,6 @@ export function createAuth(
   });
 }
 
-export type Session = ReturnType<typeof createAuth>["$Infer"]["Session"];
+export type Auth = ReturnType<typeof createAuth>;
+
+export type Session = Auth["$Infer"]["Session"];

@@ -31,6 +31,29 @@ export enum GoogleCalendarErrorReason {
   UNKNOWN = "UNKNOWN",
 }
 
+export enum CalendarSyncMode {
+  INCREMENTAL = "INCREMENTAL",
+  FULL = "FULL",
+}
+
+export enum CalendarSyncOutcome {
+  SYNCED = "SYNCED",
+  NEEDS_RECONNECT = "NEEDS_RECONNECT",
+  NOT_FOUND = "NOT_FOUND",
+}
+
+export enum CalendarConnectionError {
+  TOKEN_UNAVAILABLE = "TOKEN_UNAVAILABLE",
+  UNAUTHORIZED = "UNAUTHORIZED",
+  FORBIDDEN = "FORBIDDEN",
+}
+
+export const CALENDAR_SYNC = {
+  PAST_DAYS: 90,
+  FUTURE_DAYS: 365,
+  DAY_MS: 86_400_000,
+} as const;
+
 export const GOOGLE_CALENDAR = {
   PAGE_SIZE: 250,
   TIMEOUT_MS: 15_000,

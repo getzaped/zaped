@@ -44,7 +44,8 @@ export class CalendarRepository {
       .delete(calendar)
       .where(
         and(eq(calendar.connectionId, connectionId), notInArray(calendar.externalId, externalIds)),
-      );
+      )
+      .returning({ id: calendar.id });
   }
 
   async setVisibility(userId: string, id: string, isVisible: boolean) {
@@ -56,11 +57,11 @@ export class CalendarRepository {
     return row;
   }
 
-  saveSyncToken(id: string, syncToken: string, syncedAt: Date) {
-    return this.db.update(calendar).set({ syncToken, syncedAt }).where(eq(calendar.id, id));
+  async saveSyncToken(id: string, syncToken: string, syncedAt: Date) {
+    await this.db.update(calendar).set({ syncToken, syncedAt }).where(eq(calendar.id, id));
   }
 
-  clearSyncToken(id: string) {
-    return this.db.update(calendar).set({ syncToken: null }).where(eq(calendar.id, id));
+  async clearSyncToken(id: string) {
+    await this.db.update(calendar).set({ syncToken: null }).where(eq(calendar.id, id));
   }
 }
