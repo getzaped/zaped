@@ -33,8 +33,8 @@ app.use(
 );
 
 // better-auth answers its own routes, so the session middleware below never runs for them.
-// The server is exposed directly (no proxy), so rate limits key on the real socket address.
 app.on(["POST", "GET"], "/api/auth/*", (c) => {
+  if (ENV.TRUST_PROXY) return auth.handler(c.req.raw);
   const headers = new Headers(c.req.raw.headers);
   headers.set("x-forwarded-for", getConnInfo(c).remote.address ?? "");
   return auth.handler(new Request(c.req.raw, { headers }));
