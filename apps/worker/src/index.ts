@@ -4,6 +4,7 @@ import { initLogger, log } from "evlog";
 import { db, service } from "./app/container";
 import { ENV } from "./config/env.worker";
 import { registerCalendarSyncWorkflows } from "./workflows/calendar-sync.workflow";
+import { registerHistoryWorkflows } from "./workflows/history.workflow";
 
 initLogger({
   env: { service: "zaped-worker" },
@@ -15,10 +16,11 @@ DBOS.setConfig({
 });
 
 const calendarSync = registerCalendarSyncWorkflows(service.calendarSync);
+const history = registerHistoryWorkflows();
 
 await DBOS.launch();
 await DBOS.registerQueue(calendarSync.queue.name, calendarSync.queue.options);
-await DBOS.applySchedules(calendarSync.schedules);
+await DBOS.applySchedules([...calendarSync.schedules, ...history.schedules]);
 log.info("worker", "started");
 
 const shutdown = async (signal: NodeJS.Signals) => {
