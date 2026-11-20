@@ -33,6 +33,7 @@ import {
 } from "../constants";
 import { atMinutes, formatClock, formatWeekday, minutesOf, toDayKey } from "../lib/dates";
 import { dragDataOf, dropDataOf, type DragData } from "../lib/dnd";
+import { clamp, minutesAt, snap } from "../lib/grid";
 import type { TodoActions } from "../types";
 
 export type DragTarget = { day: Date; start: number; duration: number };
@@ -53,13 +54,6 @@ const CELL_STEPS: Partial<Record<string, number>> = {
   [KeyboardCode.Down]: DAYS_PER_WEEK,
   [KeyboardCode.Up]: -DAYS_PER_WEEK,
 };
-
-const snap = (minutes: number) => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES;
-
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
-const minutesAt = (element: HTMLElement, y: number) =>
-  ((y - element.getBoundingClientRect().top) / HOUR_HEIGHT_PX) * MINUTES_PER_HOUR;
 
 const originOf = (rect: DOMRect) => ({ x: rect.left, y: rect.top });
 

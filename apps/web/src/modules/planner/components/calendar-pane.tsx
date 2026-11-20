@@ -18,6 +18,7 @@ import {
   TimeGridTimezone,
 } from "@zaped/ui/components/time-grid";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zaped/ui/components/tooltip";
+import { cn } from "@zaped/ui/lib/utils";
 import { addDays, addMonths, addWeeks, getWeek, isSameDay, isWeekend } from "date-fns";
 import { useEffect, useRef, type ComponentProps } from "react";
 
@@ -49,6 +50,7 @@ import {
   visibleDays,
 } from "../lib/dates";
 import { useCalendarEvents } from "../hooks/use-calendar-events";
+import { useEventDraft } from "../hooks/use-event-draft";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { DropData } from "../lib/dnd";
 import {
@@ -64,6 +66,7 @@ import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { CalendarEventBlock } from "./calendar-event-block";
 import { CalendarEventPopover } from "./calendar-event-card";
+import { EventDraftBlock } from "./event-draft-block";
 import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
@@ -267,7 +270,8 @@ export function CalendarPane({
 }) {
   const grid = useRef<HTMLDivElement>(null);
   const { preferences } = usePreferences();
-  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour } = preferences;
+  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour, blockMinutes } = preferences;
+  const eventDraft = useEventDraft(blockMinutes);
   const days = visibleDays(date, view, weekStartsOn);
   const events = useCalendarEvents(days);
   const showsToday = days.some((day) => isSameDay(day, now));
@@ -303,7 +307,11 @@ export function CalendarPane({
           dnd={dnd}
         />
       ) : (
-        <TimeGrid ref={grid} days={GRID_DAYS_BY_VIEW[view]} className="flex-1">
+        <TimeGrid
+          ref={grid}
+          days={GRID_DAYS_BY_VIEW[view]}
+          className={cn("flex-1", eventDraft.draft?.selecting && "select-none")}
+        >
           <TimeGridHeader>
             <TimeGridDays>
               <TimeGridTimezone>{formatTimezone(now)}</TimeGridTimezone>
@@ -335,6 +343,7 @@ export function CalendarPane({
                 day={day}
                 register={dnd.registerColumn}
                 weekend={shaded(day)}
+                onPointerDown={(event) => eventDraft.begin(day, event)}
               >
                 <DayBlocks
                   todos={scheduled.filter((todo) => isSameDay(todo.scheduledAt, day))}
@@ -342,6 +351,9 @@ export function CalendarPane({
                   actions={actions}
                 />
                 <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
+                {eventDraft.draft && isSameDay(eventDraft.draft.day, day) && (
+                  <EventDraftBlock draft={eventDraft.draft} onDone={eventDraft.clear} />
+                )}
               </DroppableColumn>
             ))}
             {showsToday && <TimeGridNow minutes={nowMinutes} />}

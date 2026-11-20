@@ -71,6 +71,8 @@ export enum Shortcut {
 
 export const SETTINGS_PATH = "/settings";
 
+export const INTEGRATIONS_PATH = "/settings/integrations";
+
 export type Option<T> = { value: T; label: string };
 
 export type IconOption<T> = Option<T> & { icon: RemixiconComponentType };
@@ -143,6 +145,15 @@ export const CALENDAR_EVENT_COPY = {
   OPEN_IN_GOOGLE: "Open in Google Calendar",
   ORGANIZER: "Organizer",
   YOUR_RESPONSE: "Your response",
+  TITLE_PLACEHOLDER: "Add title",
+  DESCRIPTION_PLACEHOLDER: "Add description",
+  LOCATION_PLACEHOLDER: "Add location or call",
+  ALL_DAY_OPTION: "All day",
+  CREATE: "Create event",
+  CALENDAR_LABEL: "Calendar",
+  NO_CALENDAR: "No calendar to write to",
+  CREATE_FAILED: "Couldn't create the event. Try again.",
+  OPEN_SETTINGS: "Open settings",
   GUESTS: (count: number, yes: number, maybe: number) =>
     [`${count} ${count === 1 ? "guest" : "guests"}`, yes && `${yes} yes`, maybe && `${maybe} maybe`]
       .filter(Boolean)
