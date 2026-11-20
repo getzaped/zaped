@@ -60,6 +60,26 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+      secrets:
+        - web_env
+        - server_env
+        - worker_env
+    init: true
+    env_file:
+      - path: apps/worker/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/zaped
+      DBOS_SYSTEM_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/zaped_dbos
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
   postgres:
     image: postgres:18
     container_name: zaped-postgres
@@ -87,3 +107,5 @@ secrets:
     file: apps/web/.env
   server_env:
     file: apps/server/.env
+  worker_env:
+    file: apps/worker/.env
