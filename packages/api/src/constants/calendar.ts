@@ -65,3 +65,22 @@ export const GOOGLE_CALENDAR = {
   DEFAULT_COLOR: "#039be5",
   RATE_LIMIT_REASONS: ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"],
 } as const;
+
+export const GOOGLE_OAUTH = {
+  SCOPES: [
+    "openid",
+    "email",
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  ],
+  CALENDAR_SCOPES: [
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  ],
+  STATE_TTL_MS: 600_000,
+  INVALID_GRANT: "invalid_grant",
+} as const;
+
+export const GOOGLE_OAUTH_ERRORS = {
+  NO_CODE_CHALLENGE: "Google did not create a code challenge",
+} as const;
