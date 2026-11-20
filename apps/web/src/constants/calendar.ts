@@ -3,6 +3,18 @@ export enum CalendarConnectionStatus {
   ERROR = "ERROR",
 }
 
+export enum CalendarAccessRole {
+  OWNER = "OWNER",
+  WRITER = "WRITER",
+  READER = "READER",
+  FREE_BUSY = "FREE_BUSY",
+}
+
+export const WRITABLE_CALENDAR_ROLES: ReadonlySet<string> = new Set([
+  CalendarAccessRole.OWNER,
+  CalendarAccessRole.WRITER,
+]);
+
 export enum CalendarSyncOutcome {
   SYNCED = "SYNCED",
   NEEDS_RECONNECT = "NEEDS_RECONNECT",
