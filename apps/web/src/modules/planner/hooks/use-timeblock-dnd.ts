@@ -25,22 +25,18 @@ import {
   DAYS_PER_WEEK,
   DragKind,
   DropZone,
-  HOUR_HEIGHT_PX,
   MIN_DURATION_MINUTES,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
-  SNAP_MINUTES,
 } from "../constants";
 import { atMinutes, formatClock, formatWeekday, minutesOf, toDayKey } from "../lib/dates";
 import { dragDataOf, dropDataOf, type DragData } from "../lib/dnd";
-import { clamp, minutesAt, snap } from "../lib/grid";
+import { clamp, minutesAt, snap, snapStepPx } from "../lib/grid";
 import type { TodoActions } from "../types";
 
 export type DragTarget = { day: Date; start: number; duration: number };
 
 export type DragState = DragData & { target: DragTarget | null };
-
-const SNAP_STEP_PX = (HOUR_HEIGHT_PX * SNAP_MINUTES) / MINUTES_PER_HOUR;
 
 const KEYBOARD_CODES = {
   start: [KeyboardCode.Space],
@@ -164,9 +160,15 @@ export function useTimeblockDnd(
       case KeyboardCode.Left:
         return { x: columnAt(-1)?.left ?? currentCoordinates.x, y: currentCoordinates.y };
       case KeyboardCode.Down:
-        return { x: currentCoordinates.x, y: currentCoordinates.y + SNAP_STEP_PX };
+        return {
+          x: currentCoordinates.x,
+          y: currentCoordinates.y + snapStepPx(rects[index] ?? first),
+        };
       case KeyboardCode.Up:
-        return { x: currentCoordinates.x, y: currentCoordinates.y - SNAP_STEP_PX };
+        return {
+          x: currentCoordinates.x,
+          y: currentCoordinates.y - snapStepPx(rects[index] ?? first),
+        };
       default:
         return undefined;
     }

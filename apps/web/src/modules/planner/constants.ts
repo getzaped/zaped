@@ -100,7 +100,9 @@ export const SNAP_MINUTES = 15;
 
 export const MINUTES_PER_HOUR = 60;
 
-export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+export const HOURS_PER_DAY = 24;
+
+export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 
 export const DRAG_THRESHOLD_PX = 4;
 

@@ -51,6 +51,7 @@ import {
 } from "../lib/dates";
 import { useCalendarEvents } from "../hooks/use-calendar-events";
 import { useEventDraft } from "../hooks/use-event-draft";
+import { useFillHours } from "../hooks/use-fill-hours";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { DropData } from "../lib/dnd";
 import {
@@ -280,6 +281,8 @@ export function CalendarPane({
   const shaded = (day: Date) => shadeWeekends && isWeekend(day);
   const startHour = useRef(dayStartHour);
   const isMonth = view === PlannerView.MONTH;
+
+  useFillHours(grid, !isMonth);
 
   useEffect(() => {
     if (isMonth) return;
