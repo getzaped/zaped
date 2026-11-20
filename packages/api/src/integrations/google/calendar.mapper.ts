@@ -6,6 +6,7 @@ import {
   CalendarEventStatus,
   CalendarResponseStatus,
   GOOGLE_CALENDAR,
+  type RsvpResponse,
 } from "../../constants/calendar";
 import type {
   AllDayEventTimes,
@@ -199,6 +200,43 @@ function toGoogleTimes(times: CalendarEventTimesInput): calendar_v3.Schema$Event
   return {
     start: { date: times.startDate, dateTime: null, timeZone: null },
     end: { date: times.endDate, dateTime: null, timeZone: null },
+  };
+}
+
+const GOOGLE_RSVP: Record<RsvpResponse, string> = {
+  [CalendarResponseStatus.ACCEPTED]: "accepted",
+  [CalendarResponseStatus.TENTATIVE]: "tentative",
+  [CalendarResponseStatus.DECLINED]: "declined",
+};
+
+const googleGuestList = z.object({
+  etag: z.string(),
+  attendees: z
+    .array(
+      z.object({
+        id: z.string().nullish(),
+        email: z.string().nullish(),
+        displayName: z.string().nullish(),
+        organizer: z.boolean().nullish(),
+        self: z.boolean().nullish(),
+        resource: z.boolean().nullish(),
+        optional: z.boolean().nullish(),
+        responseStatus: z.string().nullish(),
+        comment: z.string().nullish(),
+        additionalGuests: z.number().nullish(),
+      }),
+    )
+    .default([]),
+});
+
+export function withSelfResponse(item: unknown, response: RsvpResponse) {
+  const parsed = googleGuestList.safeParse(item);
+  if (!parsed.success || !parsed.data.attendees.some((guest) => guest.self)) return null;
+  return {
+    etag: parsed.data.etag,
+    attendees: parsed.data.attendees.map((guest) =>
+      guest.self ? { ...guest, responseStatus: GOOGLE_RSVP[response] } : guest,
+    ),
   };
 }
 

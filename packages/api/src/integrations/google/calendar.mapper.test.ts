@@ -7,7 +7,13 @@ import {
   CalendarResponseStatus,
   GOOGLE_CALENDAR,
 } from "../../constants/calendar";
-import { toCalendars, toEvent, toEventChanges, toGoogleEvent } from "./calendar.mapper";
+import {
+  toCalendars,
+  toEvent,
+  toEventChanges,
+  toGoogleEvent,
+  withSelfResponse,
+} from "./calendar.mapper";
 
 const timedEvent = (overrides: calendar_v3.Schema$Event = {}): calendar_v3.Schema$Event => ({
   id: "event-1",
@@ -277,5 +283,17 @@ describe("toGoogleEvent", () => {
       description: undefined,
       location: undefined,
     });
+  });
+});
+
+describe("withSelfResponse", () => {
+  it("returns null when the user isn't on the guest list", () => {
+    expect(
+      withSelfResponse(
+        { etag: '"1"', attendees: [{ email: "x@y.z", responseStatus: "accepted" }] },
+        CalendarResponseStatus.DECLINED,
+      ),
+    ).toBeNull();
+    expect(withSelfResponse({ etag: '"1"' }, CalendarResponseStatus.DECLINED)).toBeNull();
   });
 });

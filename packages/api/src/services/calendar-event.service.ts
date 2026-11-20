@@ -9,15 +9,16 @@ import {
 import type {
   CalendarEventCreateInput,
   CalendarEventIdInput,
+  CalendarEventRespondInput,
   CalendarEventUpdateInput,
 } from "../dto/calendar.dto";
 import type { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleCalendarError } from "../integrations/google/calendar.error";
-import { toEvent, toGoogleEvent } from "../integrations/google/calendar.mapper";
+import { toEvent, toGoogleEvent, withSelfResponse } from "../integrations/google/calendar.mapper";
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
-import { assertEditable, assertWritable } from "./calendar-access";
+import { assertEditable, assertInvited, assertWritable } from "./calendar-access";
 import type { CalendarCredentialService } from "./calendar-credential.service";
 
 type WriteTarget = {
@@ -108,6 +109,33 @@ export class CalendarEventService {
     );
     await this.events.deleteByExternalIds(event.calendarId, [event.externalId]);
     return { id };
+  }
+
+  async respond(userId: string, { id, response }: CalendarEventRespondInput) {
+    const event = await this.events.findOwnedForWrite(userId, id);
+    if (!event) throw new ORPCError("NOT_FOUND", { message: CALENDAR_ERRORS.EVENT_NOT_FOUND });
+    assertInvited(event.accessRole, event.attendees);
+    const updated = await this.write(
+      event.connectionId,
+      async (client) => {
+        const fresh = await this.google.getEvent(
+          client,
+          event.calendarExternalId,
+          event.externalId,
+        );
+        const reply = withSelfResponse(fresh, response);
+        if (!reply) throw new ORPCError("FORBIDDEN", { message: CALENDAR_ERRORS.NOT_INVITED });
+        return this.google.patchEvent(
+          client,
+          event.calendarExternalId,
+          event.externalId,
+          reply.etag,
+          { attendees: reply.attendees },
+        );
+      },
+      (client) => this.refresh(userId, event, client),
+    );
+    return this.save(userId, event.calendarId, updated);
   }
 
   private async writeTarget(userId: string, calendarId: string | undefined): Promise<WriteTarget> {

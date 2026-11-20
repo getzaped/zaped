@@ -198,5 +198,6 @@ describe("CalendarService.getEvents", () => {
       toDay: "2026-11-21",
     });
     expect(events.map((event) => event.isEditable)).toEqual([true, true, false, false]);
+    expect(events.map((event) => event.canRespond)).toEqual([false, false, true, false]);
   });
 });
