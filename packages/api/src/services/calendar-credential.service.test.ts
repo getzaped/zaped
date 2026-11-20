@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
 import { OAuth2Client } from "google-auth-library";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,7 +32,7 @@ beforeEach(() => {
 });
 
 afterAll(async () => {
-  await db.$client.end();
+  await closeDb(db);
 });
 
 const saveAccessToken = () =>
