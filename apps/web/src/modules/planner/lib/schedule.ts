@@ -4,6 +4,7 @@ import { isSameDay } from "date-fns";
 import { DEFAULT_DURATION_MINUTES, MIN_DURATION_MINUTES, MINUTES_PER_DAY } from "../constants";
 import type { DragTarget } from "../hooks/use-timeblock-dnd";
 import type { ScheduledTodo, Todo } from "../types";
+import { eventLayoutId, type EventSegment } from "./events";
 import { minutesOf } from "./dates";
 
 export const durationOf = (todo: Todo) => todo.duration ?? DEFAULT_DURATION_MINUTES;
@@ -27,5 +28,8 @@ export const spanOf = (todo: ScheduledTodo) => {
   return { start, end: start + durationOf(todo) };
 };
 
-export const lanesOf = (todos: ScheduledTodo[]) =>
-  layoutDay(todos.map((todo) => ({ id: todo.id, ...spanOf(todo) })));
+export const lanesOf = (todos: ScheduledTodo[], segments: EventSegment[] = []) =>
+  layoutDay([
+    ...todos.map((todo) => ({ id: todo.id, ...spanOf(todo) })),
+    ...segments.map(({ event, start, end }) => ({ id: eventLayoutId(event), start, end })),
+  ]);

@@ -6,6 +6,8 @@ type TodoClient = typeof client.todo;
 
 type ListClient = typeof client.list;
 
+type CalendarClient = typeof client.calendar;
+
 export type Todo = Awaited<ReturnType<TodoClient["getAll"]>>[number];
 
 export type ScheduledTodo = Todo & { scheduledAt: Date };
@@ -32,6 +34,18 @@ export type ListActions = {
   update: (list: List, patch: ListPatch) => Promise<unknown>;
   remove: (list: List) => Promise<unknown>;
 };
+
+export type CalendarEvent = Awaited<ReturnType<CalendarClient["getEvents"]>>[number];
+
+export type TimedCalendarEvent = CalendarEvent & { startsAt: Date; endsAt: Date };
+
+export type AllDayCalendarEvent = CalendarEvent & { startDate: string; endDate: string };
+
+export const isTimedEvent = (event: CalendarEvent): event is TimedCalendarEvent =>
+  !event.isAllDay && event.startsAt !== null && event.endsAt !== null;
+
+export const isAllDayEvent = (event: CalendarEvent): event is AllDayCalendarEvent =>
+  event.isAllDay && event.startDate !== null && event.endDate !== null;
 
 export type TaskView = { tab: TaskTab; listId?: string };
 
