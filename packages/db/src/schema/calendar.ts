@@ -12,7 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { account, user } from "./auth";
+import { user } from "./auth";
 
 export type CalendarEventAttendee = {
   email: string;
@@ -26,9 +26,6 @@ export const calendarConnection = pgTable(
   "calendar_connection",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    accountId: text("account_id")
-      .notNull()
-      .references(() => account.id, { onDelete: "cascade" }),
     googleAccountId: text("google_account_id").notNull(),
     email: text("email").notNull(),
     scope: text("scope").notNull(),
@@ -52,7 +49,6 @@ export const calendarConnection = pgTable(
       table.userId,
       table.googleAccountId,
     ),
-    uniqueIndex("calendar_connection_accountId_idx").on(table.accountId),
   ],
 );
 

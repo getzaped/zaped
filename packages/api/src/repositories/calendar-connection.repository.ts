@@ -38,6 +38,13 @@ export class CalendarConnectionRepository {
       .where(eq(calendarConnection.status, CalendarConnectionStatus.ACTIVE));
   }
 
+  async saveAccessToken(id: string, accessToken: string, accessTokenExpiresAt: Date) {
+    await this.db
+      .update(calendarConnection)
+      .set({ accessToken, accessTokenExpiresAt, updatedAt: new Date() })
+      .where(eq(calendarConnection.id, id));
+  }
+
   async markSynced(id: string, syncedAt: Date) {
     const [row] = await this.db
       .update(calendarConnection)
