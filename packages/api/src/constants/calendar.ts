@@ -74,6 +74,7 @@ export const CALENDAR_ERRORS = {
   CALENDAR_NOT_FOUND: "Calendar not found",
   EVENT_NOT_FOUND: "Event not found",
   READ_ONLY: "This calendar is read-only",
+  NOT_ORGANIZER: "Only the organiser can change this event",
   EVENT_CONFLICT: "This event changed in Google Calendar. Your edit wasn't applied.",
   NEEDS_RECONNECT: "Reconnect Google Calendar to make changes",
   GOOGLE_FORBIDDEN: "Google Calendar didn't allow this change",

@@ -70,7 +70,16 @@ const owned = {
   calendarExternalId: target.externalId,
   connectionId: connection.id,
   accessRole: CalendarAccessRole.OWNER,
+  attendees: [],
 };
+
+const guest = (isSelf: boolean, isOrganizer: boolean) => ({
+  email: isSelf ? "me@gmail.com" : "them@gmail.com",
+  name: null,
+  responseStatus: "ACCEPTED",
+  isOrganizer,
+  isSelf,
+});
 
 const googleEvent = (summary: string, etag = '"etag-2"') => ({
   id: "event-1",
@@ -300,5 +309,26 @@ describe("CalendarEventService.delete", () => {
     mocks.ownedEvent.mockResolvedValue({ ...owned, accessRole: CalendarAccessRole.READER });
     expect(await codeOf(service.delete(USER_ID, { id: owned.id }))).toBe("FORBIDDEN");
     expect(mocks.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("CalendarEventService organiser rule", () => {
+  it("lets the organiser change an event with guests", async () => {
+    mocks.ownedEvent.mockResolvedValue({
+      ...owned,
+      attendees: [guest(true, true), guest(false, false)],
+    });
+    await service.update(USER_ID, { id: owned.id, title: "Renamed" });
+    expect(mocks.patch).toHaveBeenCalled();
+  });
+
+  it("stops a guest from changing someone else's event before calling google", async () => {
+    mocks.ownedEvent.mockResolvedValue({
+      ...owned,
+      attendees: [guest(true, false), guest(false, true)],
+    });
+    expect(await codeOf(service.update(USER_ID, { id: owned.id, title: "x" }))).toBe("FORBIDDEN");
+    expect(await codeOf(service.delete(USER_ID, { id: owned.id }))).toBe("FORBIDDEN");
+    expect(mocks.clientFor).not.toHaveBeenCalled();
   });
 });

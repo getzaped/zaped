@@ -141,3 +141,62 @@ describe("CalendarService.setDefault", () => {
     expect(save).not.toHaveBeenCalled();
   });
 });
+
+describe("CalendarService.getEvents", () => {
+  const row = (
+    accessRole: CalendarAccessRole,
+    attendees: { isSelf: boolean; isOrganizer: boolean }[],
+  ) => ({
+    id: `${accessRole}-${attendees.length}`,
+    calendarId: "personal",
+    externalId: "event-1",
+    recurringEventId: null,
+    etag: '"1"',
+    externalUpdatedAt: NOW,
+    status: "CONFIRMED",
+    title: "Standup",
+    description: null,
+    location: null,
+    conferenceUrl: null,
+    htmlLink: null,
+    isAllDay: false,
+    startsAt: NOW,
+    endsAt: NOW,
+    startDate: null,
+    endDate: null,
+    timeZone: null,
+    attendees: attendees.map((guest) => ({
+      email: "x@gmail.com",
+      name: null,
+      responseStatus: "ACCEPTED",
+      ...guest,
+    })),
+    responseStatus: null,
+    isBusy: true,
+    createdAt: NOW,
+    updatedAt: NOW,
+    userId: "user-1",
+    calendarColor: "#039be5",
+    calendarName: "Personal",
+    calendarAccessRole: accessRole,
+  });
+
+  it("marks only events the user can change as editable", async () => {
+    vi.spyOn(repository.calendarEvent, "listInRange").mockResolvedValue([
+      row(CalendarAccessRole.OWNER, []),
+      row(CalendarAccessRole.OWNER, [{ isSelf: true, isOrganizer: true }]),
+      row(CalendarAccessRole.WRITER, [
+        { isSelf: true, isOrganizer: false },
+        { isSelf: false, isOrganizer: true },
+      ]),
+      row(CalendarAccessRole.READER, []),
+    ]);
+    const events = await service.getEvents("user-1", {
+      from: NOW,
+      to: NOW,
+      fromDay: "2026-11-20",
+      toDay: "2026-11-21",
+    });
+    expect(events.map((event) => event.isEditable)).toEqual([true, true, false, false]);
+  });
+});
