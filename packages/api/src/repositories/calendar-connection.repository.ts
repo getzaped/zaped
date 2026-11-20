@@ -1,6 +1,6 @@
 import type { Database } from "@zaped/db";
 import { calendarConnection } from "@zaped/db/schema/calendar";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { CalendarConnectionStatus } from "../constants/calendar";
 import type { CalendarConnectionInput } from "../dto/calendar.dto";
@@ -41,11 +41,12 @@ export class CalendarConnectionRepository {
     return row;
   }
 
-  listActive() {
+  listForSync(statuses: CalendarConnectionStatus[]) {
     return this.db
-      .select()
+      .select({ id: calendarConnection.id })
       .from(calendarConnection)
-      .where(eq(calendarConnection.status, CalendarConnectionStatus.ACTIVE));
+      .where(inArray(calendarConnection.status, statuses))
+      .orderBy(asc(calendarConnection.createdAt));
   }
 
   async upsertForGoogleAccount(input: CalendarConnectionInput) {
