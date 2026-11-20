@@ -39,6 +39,26 @@ export const calendarEventRangeInput = z
     { message: CALENDAR_ERRORS.RANGE_TOO_LONG },
   );
 
+const timedEventTimesInput = z
+  .object({
+    startsAt: fields.time,
+    endsAt: fields.time,
+    timeZone: z.string().min(1).optional(),
+  })
+  .refine((times) => times.endsAt > times.startsAt, { message: CALENDAR_ERRORS.RANGE_EMPTY })
+  .refine((times) => times.endsAt.getTime() - times.startsAt.getTime() <= maxRangeMs, {
+    message: CALENDAR_ERRORS.RANGE_TOO_LONG,
+  });
+
+const allDayEventTimesInput = z
+  .object({ startDate: fields.day, endDate: fields.day })
+  .refine((times) => times.endDate > times.startDate, { message: CALENDAR_ERRORS.RANGE_EMPTY })
+  .refine((times) => daySpanMs(times.startDate, times.endDate) <= maxRangeMs, {
+    message: CALENDAR_ERRORS.RANGE_TOO_LONG,
+  });
+
+export const calendarEventTimesInput = z.union([timedEventTimesInput, allDayEventTimesInput]);
+
 export const calendarSyncOutcome = z.enum(CalendarSyncOutcome);
 
 export const oauthStateId = fields.id;
@@ -57,6 +77,14 @@ export type CalendarConnectionIdInput = z.infer<typeof calendarConnectionIdInput
 export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
 export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
 export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
+export type CalendarEventTimesInput = z.infer<typeof calendarEventTimesInput>;
+
+export type CalendarEventFields = {
+  title?: string;
+  description?: string;
+  location?: string;
+  times?: CalendarEventTimesInput;
+};
 
 export type CalendarConnectOutcome =
   | { result: CalendarConnectResult.CONNECTED; connectionId: string }

@@ -7,7 +7,7 @@ import {
   CalendarResponseStatus,
   GOOGLE_CALENDAR,
 } from "../../constants/calendar";
-import { toCalendars, toEventChanges } from "./calendar.mapper";
+import { toCalendars, toEvent, toEventChanges, toGoogleEvent } from "./calendar.mapper";
 
 const timedEvent = (overrides: calendar_v3.Schema$Event = {}): calendar_v3.Schema$Event => ({
   id: "event-1",
@@ -227,5 +227,55 @@ describe("toCalendars", () => {
     expect(
       toCalendars([{ accessRole: "owner" }, { id: "c1" }, { id: "c1", accessRole: "none" }]),
     ).toEqual([]);
+  });
+});
+
+describe("toEvent", () => {
+  it("maps one event", () => {
+    expect(toEvent(timedEvent())).toMatchObject({ externalId: "event-1", title: "Standup" });
+  });
+
+  it("returns null for an event it can't save", () => {
+    expect(toEvent({ id: "event-1" })).toBeNull();
+  });
+});
+
+describe("toGoogleEvent", () => {
+  it("builds a timed event and clears any all-day date", () => {
+    expect(
+      toGoogleEvent({
+        title: "Review",
+        description: "Notes",
+        location: "Room 2",
+        times: {
+          startsAt: new Date("2026-11-21T09:00:00.000Z"),
+          endsAt: new Date("2026-11-21T10:00:00.000Z"),
+          timeZone: "Asia/Kolkata",
+        },
+      }),
+    ).toEqual({
+      summary: "Review",
+      description: "Notes",
+      location: "Room 2",
+      start: { dateTime: "2026-11-21T09:00:00.000Z", timeZone: "Asia/Kolkata", date: null },
+      end: { dateTime: "2026-11-21T10:00:00.000Z", timeZone: "Asia/Kolkata", date: null },
+    });
+  });
+
+  it("builds an all-day event and clears any time", () => {
+    expect(
+      toGoogleEvent({ times: { startDate: "2026-11-21", endDate: "2026-11-22" } }),
+    ).toMatchObject({
+      start: { date: "2026-11-21", dateTime: null, timeZone: null },
+      end: { date: "2026-11-22", dateTime: null, timeZone: null },
+    });
+  });
+
+  it("leaves out fields that aren't changing", () => {
+    expect(toGoogleEvent({ title: "Renamed" })).toEqual({
+      summary: "Renamed",
+      description: undefined,
+      location: undefined,
+    });
   });
 });
