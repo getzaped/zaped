@@ -26,7 +26,7 @@ import {
   MONTH_LAYOUT_PX,
 } from "../constants";
 import { colorOf } from "../lib/colors";
-import { dndId, dragDataOf, type DragData, type DropData } from "../lib/dnd";
+import { dndId, draggedTaskOf, type DragData, type DropData } from "../lib/dnd";
 import {
   atMinutes,
   formatClock,
@@ -148,7 +148,7 @@ function MonthChip({ todo, actions }: { todo: ScheduledTodo; actions: TodoAction
   const { clockFormat } = usePreferences().preferences;
   const data: DragData = { kind: DragKind.MOVE, todo };
   const move = useDraggable({ id: dndId(DND_ID_PREFIX.BLOCK, todo), data });
-  const isBeingDragged = dragDataOf(useDndContext().active)?.todo.id === todo.id;
+  const isBeingDragged = draggedTaskOf(useDndContext().active)?.id === todo.id;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { orpc } from "@/shared/lib/orpc";
 
 import { CALENDAR_EVENT_COPY, INTEGRATIONS_PATH } from "../constants";
-import type { CalendarEvent } from "../types";
+import type { CalendarEvent, TimedCalendarEvent } from "../types";
 
 const SHOWN_ERRORS = new Set([
   "CONFLICT",
@@ -75,8 +75,41 @@ export function useCalendarEventActions() {
     }),
   );
 
+  const move = useMutation(
+    orpc.calendarEvent.update.mutationOptions({
+      onMutate: async ({ id, times }) => {
+        await queryClient.cancelQueries({ queryKey: eventsKey });
+        const previous = queryClient.getQueriesData<CalendarEvent[]>({ queryKey: eventsKey });
+        const startsAt = times && "startsAt" in times ? times.startsAt : null;
+        const endsAt = times && "endsAt" in times ? times.endsAt : null;
+        if (startsAt instanceof Date && endsAt instanceof Date) {
+          queryClient.setQueriesData<CalendarEvent[]>({ queryKey: eventsKey }, (events) =>
+            events?.map((event) => (event.id === id ? { ...event, startsAt, endsAt } : event)),
+          );
+        }
+        return { previous };
+      },
+      onError: (error, _input, context) => {
+        for (const [key, events] of context?.previous ?? []) queryClient.setQueryData(key, events);
+        toastError(error, CALENDAR_EVENT_COPY.UPDATE_FAILED);
+      },
+      onSettled: refetch,
+    }),
+  );
+
+  const moveEvent = (event: TimedCalendarEvent, startsAt: Date, endsAt: Date) =>
+    move.mutate({
+      id: event.id,
+      times: {
+        startsAt,
+        endsAt,
+        timeZone: event.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+    });
+
   return {
     create: create.mutateAsync,
+    move: moveEvent,
     update: update.mutateAsync,
     remove: remove.mutate,
     toastError,

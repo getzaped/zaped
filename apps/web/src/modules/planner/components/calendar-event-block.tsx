@@ -1,10 +1,19 @@
-import { EventBlock, EventBlockTime, EventBlockTitle } from "@zaped/ui/components/event-block";
+import { useDndContext, useDraggable } from "@dnd-kit/core";
+import {
+  EventBlock,
+  EventBlockResize,
+  EventBlockTime,
+  EventBlockTitle,
+} from "@zaped/ui/components/event-block";
 import { timeGridSlot, type TimeGridLane } from "@zaped/ui/components/time-grid";
 
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
-import { SHORT_BLOCK_MAX_MINUTES } from "../constants";
+import { isSameDay, subMinutes } from "date-fns";
+
+import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES } from "../constants";
 import { formatClock } from "../lib/dates";
+import { dndEventId, draggedEventOf, type DragData } from "../lib/dnd";
 import { eventTitle, isDeclined, type EventSegment } from "../lib/events";
 import { CalendarEventPopover } from "./calendar-event-card";
 
@@ -20,20 +29,38 @@ export function CalendarEventBlock({
   const short = end - start <= SHORT_BLOCK_MAX_MINUTES;
   const startLabel = formatClock(event.startsAt, clockFormat);
   const range = `${startLabel} – ${formatClock(event.endsAt, clockFormat)}`;
+  const draggable = event.isEditable && isSameDay(event.startsAt, subMinutes(event.endsAt, 1));
+  const moveData: DragData = { kind: DragKind.EVENT_MOVE, event };
+  const resizeData: DragData = { kind: DragKind.EVENT_RESIZE, event };
+  const move = useDraggable({
+    id: dndEventId(DND_ID_PREFIX.EVENT, event),
+    data: moveData,
+    disabled: !draggable,
+  });
+  const resize = useDraggable({
+    id: dndEventId(DND_ID_PREFIX.EVENT_RESIZE, event),
+    data: resizeData,
+    disabled: !draggable,
+  });
+  const isBeingDragged = draggedEventOf(useDndContext().active)?.id === event.id;
 
   return (
     <CalendarEventPopover
       event={event}
       trigger={
         <EventBlock
+          ref={move.setNodeRef}
+          {...(draggable ? move.attributes : {})}
+          {...(draggable ? move.listeners : {})}
           color={event.calendarColor}
           data-event-id={event.id}
-          past={isDeclined(event)}
+          past={isDeclined(event) || isBeingDragged}
           size={short ? "short" : "default"}
           style={timeGridSlot(start, end, lane)}
         >
           <EventBlockTitle>{eventTitle(event)}</EventBlockTitle>
           <EventBlockTime>{short ? startLabel : range}</EventBlockTime>
+          {draggable && <EventBlockResize ref={resize.setNodeRef} {...resize.listeners} />}
         </EventBlock>
       }
     />

@@ -24,6 +24,7 @@ import {
 import { useLists } from "../hooks/use-lists";
 import { useNow } from "../hooks/use-now";
 import { usePlannerShortcuts } from "../hooks/use-planner-shortcuts";
+import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
 import { chipAtPointer, useTimeblockDnd } from "../hooks/use-timeblock-dnd";
 import { useTodos } from "../hooks/use-todos";
 import { fromDayKey, toDayKey } from "../lib/dates";
@@ -54,7 +55,8 @@ export function PlannerPage() {
   const opening = openingDefaults(preferences);
   const { todos, isLoading, isCreating, actions } = useTodos();
   const lists = useLists();
-  const dnd = useTimeblockDnd(actions, preferences);
+  const eventActions = useCalendarEventActions();
+  const dnd = useTimeblockDnd(actions, preferences, eventActions.move);
   const quickAddRef = useRef<HTMLInputElement>(null);
   const [wantsQuickAdd, setWantsQuickAdd] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
