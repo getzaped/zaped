@@ -1,0 +1,65 @@
+name: server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/server/**
+      - apps/worker/**
+      - packages/**
+      - "!packages/ui/**"
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - infra/ec2/**
+      - .github/actions/deploy/**
+      - .github/workflows/server.yml
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/server/Dockerfile
+          push: true
+          tags: ${{ vars.SERVER_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,scope=server,mode=max
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/worker/Dockerfile
+          push: true
+          tags: ${{ vars.WORKER_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,scope=worker,mode=max
+
+      - uses: ./.github/actions/deploy
+        with:
+          instance-id: ${{ vars.INSTANCE_ID }}
+          images: >-
+            server=${{ vars.SERVER_REPOSITORY }}:${{ github.sha }}
+            worker=${{ vars.WORKER_REPOSITORY }}:${{ github.sha }}
