@@ -28,12 +28,14 @@ export class Service {
   readonly calendarCredentials: CalendarCredentialService;
   readonly calendarEvent: CalendarEventService;
   readonly calendarSync: CalendarSyncService;
+  readonly jobs: JobClient;
   readonly list: ListService;
   readonly preference: PreferenceService;
   readonly todo: TodoService;
   readonly progress: ProgressService;
 
   constructor(repository: Repository, config: ServiceConfig) {
+    this.jobs = new JobClient(config.jobs);
     const googleOAuth = new GoogleOAuth(config.google);
     const googleCalendar = new GoogleCalendarClient();
     this.calendarCredentials = new CalendarCredentialService(
@@ -66,7 +68,7 @@ export class Service {
       repository.calendarOAuthState,
       googleOAuth,
       this.calendarCredentials,
-      new JobClient(config.jobs),
+      this.jobs,
       config.calendarReturnUrl,
     );
     this.list = new ListService(repository.list);
