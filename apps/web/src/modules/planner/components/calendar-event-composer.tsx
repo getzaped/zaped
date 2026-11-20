@@ -21,7 +21,6 @@ import {
   EventComposerOption,
   EventComposerRow,
   EventComposerTitle,
-  EventComposerValue,
 } from "@zaped/ui/components/event-composer";
 import { Kbd } from "@zaped/ui/components/kbd";
 import { useState, type FormEvent } from "react";
@@ -30,14 +29,23 @@ import { WRITABLE_CALENDAR_ROLES } from "@/constants/calendar";
 import { orpc } from "@/shared/lib/orpc";
 
 import { CALENDAR_EVENT_COPY } from "../constants";
+import {
+  eventTimesOf,
+  localTimeZone,
+  withDate,
+  withStartTime,
+  type ComposerTimes,
+} from "../lib/composer-times";
 
 export type ComposerFields = {
   title: string;
   description: string;
   location: string;
-  isAllDay: boolean;
+  times: ComposerTimes;
   calendarId?: string;
 };
+
+const TIME_INPUT = "w-auto flex-none tabular-nums";
 
 type WritableGroup = {
   id: string;
@@ -113,15 +121,64 @@ function CalendarPicker({
   );
 }
 
+function TimeFields({
+  times,
+  onChange,
+}: {
+  times: ComposerTimes;
+  onChange: (times: ComposerTimes) => void;
+}) {
+  return (
+    <>
+      <EventComposerInput
+        type="date"
+        className={TIME_INPUT}
+        aria-label={CALENDAR_EVENT_COPY.START_DATE}
+        value={times.date}
+        onChange={(event) => onChange(withDate(times, event.target.value))}
+      />
+      {times.isAllDay ? (
+        <>
+          <span className="text-subtle-foreground">–</span>
+          <EventComposerInput
+            type="date"
+            className={TIME_INPUT}
+            aria-label={CALENDAR_EVENT_COPY.END_DATE}
+            min={times.date}
+            value={times.endDate}
+            onChange={(event) => onChange({ ...times, endDate: event.target.value })}
+          />
+        </>
+      ) : (
+        <>
+          <EventComposerInput
+            type="time"
+            className={TIME_INPUT}
+            aria-label={CALENDAR_EVENT_COPY.START_TIME}
+            value={times.startTime}
+            onChange={(event) => onChange(withStartTime(times, event.target.value))}
+          />
+          <span className="text-subtle-foreground">–</span>
+          <EventComposerInput
+            type="time"
+            className={TIME_INPUT}
+            aria-label={CALENDAR_EVENT_COPY.END_TIME}
+            value={times.endTime}
+            onChange={(event) => onChange({ ...times, endTime: event.target.value })}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 export function CalendarEventComposer({
   initial,
-  when,
   submitLabel,
   pickCalendar,
   onSubmit,
 }: {
   initial: ComposerFields;
-  when: { timed: string; allDay: string };
   submitLabel: string;
   pickCalendar: boolean;
   onSubmit: (fields: ComposerFields) => void;
@@ -130,9 +187,12 @@ export function CalendarEventComposer({
   const set = (patch: Partial<ComposerFields>) =>
     setFields((current) => ({ ...current, ...patch }));
 
+  const valid =
+    Boolean(fields.title.trim()) && eventTimesOf(fields.times, localTimeZone()) !== null;
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!fields.title.trim()) return;
+    if (!valid) return;
     onSubmit({ ...fields, title: fields.title.trim() });
   };
 
@@ -164,11 +224,11 @@ export function CalendarEventComposer({
       </EventComposerRow>
       <EventComposerRow>
         <RiTimeLine />
-        <EventComposerValue>{fields.isAllDay ? when.allDay : when.timed}</EventComposerValue>
+        <TimeFields times={fields.times} onChange={(times) => set({ times })} />
         <EventComposerOption>
           <Checkbox
-            checked={fields.isAllDay}
-            onCheckedChange={(isAllDay: boolean) => set({ isAllDay })}
+            checked={fields.times.isAllDay}
+            onCheckedChange={(isAllDay: boolean) => set({ times: { ...fields.times, isAllDay } })}
           />
           {CALENDAR_EVENT_COPY.ALL_DAY_OPTION}
         </EventComposerOption>
@@ -180,7 +240,7 @@ export function CalendarEventComposer({
             onChange={(calendarId) => set({ calendarId })}
           />
         )}
-        <Button size="xs" type="submit" className="ml-auto" disabled={!fields.title.trim()}>
+        <Button size="xs" type="submit" className="ml-auto" disabled={!valid}>
           {submitLabel}
           <Kbd>⏎</Kbd>
         </Button>
