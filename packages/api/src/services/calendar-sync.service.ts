@@ -4,6 +4,7 @@ import {
   CALENDAR_SYNC,
   CalendarAccessRole,
   CalendarConnectionError,
+  CalendarConnectionStatus,
   CalendarEventSyncOutcome,
   CalendarSyncMode,
   CalendarSyncOutcome,
@@ -76,6 +77,11 @@ const emptyResult = (
   outcome: CalendarEventSyncOutcome,
 ): CalendarEventSyncResult => ({ calendarId, outcome, saved: 0, deleted: 0 });
 
+const statusesToSync: Record<CalendarSyncMode, CalendarConnectionStatus[]> = {
+  [CalendarSyncMode.INCREMENTAL]: [CalendarConnectionStatus.ACTIVE],
+  [CalendarSyncMode.FULL]: [CalendarConnectionStatus.ACTIVE, CalendarConnectionStatus.ERROR],
+};
+
 function syncWindow(now: Date) {
   return {
     from: new Date(now.getTime() - CALENDAR_SYNC.PAST_DAYS * CALENDAR_SYNC.DAY_MS),
@@ -91,6 +97,11 @@ export class CalendarSyncService {
     private readonly google: GoogleCalendarClient,
     private readonly credentials: CalendarCredentialService,
   ) {}
+
+  async connectionsToSync(mode: CalendarSyncMode) {
+    const rows = await this.connections.listForSync(statusesToSync[mode]);
+    return rows.map((row) => row.id);
+  }
 
   async syncConnection(connectionId: string, mode: CalendarSyncMode): Promise<CalendarSyncResult> {
     const list = await this.syncCalendarList(connectionId);
