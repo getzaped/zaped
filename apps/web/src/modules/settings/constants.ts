@@ -1,4 +1,5 @@
 import {
+  RiCalendarLine,
   RiComputerLine,
   RiMoonLine,
   RiEqualizerLine,
@@ -6,6 +7,7 @@ import {
   type RemixiconComponentType,
 } from "@remixicon/react";
 
+import { CalendarConnectResult, CalendarSyncOutcome } from "@/constants/calendar";
 import { ClockFormat, WeekStart } from "@/constants/preference";
 import { ThemeName } from "@/constants/theme";
 
@@ -13,13 +15,17 @@ export type Option<T> = { value: T; label: string };
 
 export enum SettingsSection {
   PREFERENCES = "PREFERENCES",
+  INTEGRATIONS = "INTEGRATIONS",
 }
 
 export const PLANNER_PATH = "/planner";
 
 export const SETTINGS_SECTION_OPTIONS: (Option<SettingsSection> & {
   icon: RemixiconComponentType;
-})[] = [{ value: SettingsSection.PREFERENCES, label: "Preferences", icon: RiEqualizerLine }];
+})[] = [
+  { value: SettingsSection.PREFERENCES, label: "Preferences", icon: RiEqualizerLine },
+  { value: SettingsSection.INTEGRATIONS, label: "Integrations", icon: RiCalendarLine },
+];
 
 export const THEME_OPTIONS: (Option<ThemeName> & { icon: RemixiconComponentType })[] = [
   { value: ThemeName.LIGHT, label: "Light", icon: RiSunLine },
@@ -75,3 +81,51 @@ export const SETTINGS_COPY = {
   DAY_START: "Calendar starts at",
   DAY_START_HINT: "The hour the calendar scrolls to when it opens.",
 } as const;
+
+export const CALENDAR_COPY = {
+  TITLE: "Connected calendars",
+  HINT: "Events from these Google accounts show up in your planner.",
+  EMPTY: "No calendars connected yet.",
+  CONNECT: "Connect Google Calendar",
+  CONNECT_ANOTHER: "Connect another account",
+  SYNC: "Sync now",
+  RECONNECT: "Reconnect",
+  DISCONNECT: "Disconnect",
+  ACTIVE: "Active",
+  NEEDS_RECONNECT: "Needs reconnecting",
+  NOT_SYNCED: "Not synced yet",
+  SYNCED_AGO: "Synced",
+  CALENDARS: (count: number) => (count === 1 ? "1 calendar" : `${count} calendars`),
+  DISCONNECT_TITLE: "Disconnect this account?",
+  DISCONNECT_BODY:
+    "Zaped's access is revoked with Google and the synced events are removed from your planner. Your Google Calendar is not changed.",
+  CANCEL: "Cancel",
+  CONNECT_FAILED: "Couldn't start connecting. Try again.",
+  SYNC_FAILED: "Syncing failed. Try again in a moment.",
+  DISCONNECT_FAILED: "Couldn't disconnect. Try again.",
+  DISCONNECTED: "Calendar disconnected",
+  DISCONNECTED_NOT_REVOKED:
+    "Disconnected, but Google may still list Zaped. Remove it under Third-party connections in your Google account.",
+  SYNCING: "Google Calendar connected, syncing…",
+} as const;
+
+export const CALENDAR_CONNECT_TOASTS: Record<
+  Exclude<CalendarConnectResult, CalendarConnectResult.CONNECTED>,
+  string
+> = {
+  [CalendarConnectResult.DENIED]:
+    "Calendar access wasn't granted. Allow both calendar permissions to connect.",
+  [CalendarConnectResult.FAILED]: "Connecting didn't work. Try again.",
+};
+
+export const CALENDAR_SYNC_TOASTS: Record<
+  CalendarSyncOutcome,
+  { tone: "success" | "error"; message: string }
+> = {
+  [CalendarSyncOutcome.SYNCED]: { tone: "success", message: "Calendars synced" },
+  [CalendarSyncOutcome.NEEDS_RECONNECT]: {
+    tone: "error",
+    message: "Google stopped accepting this connection. Reconnect to keep syncing.",
+  },
+  [CalendarSyncOutcome.NOT_FOUND]: { tone: "error", message: "This connection no longer exists." },
+};

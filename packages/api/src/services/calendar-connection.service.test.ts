@@ -221,6 +221,7 @@ describe("CalendarConnectionService.disconnect", () => {
   it("revokes the refresh token, then deletes the connection", async () => {
     await expect(service.disconnect(USER_ID, { id: connection.id })).resolves.toEqual({
       id: connection.id,
+      revoked: true,
     });
     expect(mocks.revoke).toHaveBeenCalledWith(tokens.refreshToken);
     expect(mocks.deleteOwned).toHaveBeenCalledWith(USER_ID, connection.id);
@@ -231,8 +232,21 @@ describe("CalendarConnectionService.disconnect", () => {
 
   it("still deletes when google rejects the revoke", async () => {
     mocks.revoke.mockRejectedValue(googleError(GoogleCalendarErrorReason.UNKNOWN, 400));
-    await service.disconnect(USER_ID, { id: connection.id });
+    await expect(service.disconnect(USER_ID, { id: connection.id })).resolves.toEqual({
+      id: connection.id,
+      revoked: false,
+    });
     expect(mocks.deleteOwned).toHaveBeenCalledWith(USER_ID, connection.id);
+  });
+
+  it("keeps the connection when revoking fails for another reason", async () => {
+    vi.spyOn(cipher, "open").mockImplementation(() => {
+      throw new Error("unreadable token");
+    });
+    await expect(service.disconnect(USER_ID, { id: connection.id })).rejects.toThrow(
+      "unreadable token",
+    );
+    expect(mocks.deleteOwned).not.toHaveBeenCalled();
   });
 
   it("rejects a connection the user does not own", async () => {

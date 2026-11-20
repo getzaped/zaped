@@ -24,6 +24,7 @@ import {
 import { Choice } from "@/shared/components/choice";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
+import { CalendarConnections } from "../components/calendar-connections";
 import {
   BLOCK_MINUTE_OPTIONS,
   CLOCK_OPTIONS,
@@ -178,6 +179,7 @@ export function SettingsPage() {
               />
             </Row>
           </Section>
+          <CalendarConnections />
         </main>
       </div>
     </div>

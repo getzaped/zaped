@@ -90,9 +90,15 @@ export class CalendarConnectionService {
 
   async disconnect(userId: string, { id }: CalendarConnectionIdInput) {
     const connection = await this.findOwned(userId, id);
-    await this.credentials.revoke(connection).catch(ignoreGoogleError);
+    const revoked = await this.credentials
+      .revoke(connection)
+      .then(() => true)
+      .catch((error: unknown) => {
+        ignoreGoogleError(error);
+        return false;
+      });
     await this.connections.deleteOwned(userId, id);
-    return { id };
+    return { id, revoked };
   }
 
   async sync(userId: string, { id }: CalendarConnectionIdInput) {
