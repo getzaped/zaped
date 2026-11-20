@@ -105,6 +105,9 @@ const googleError = (reason: GoogleCalendarErrorReason, status: number) =>
 
 const spies = () => ({
   find: vi.spyOn(repository.calendarConnection, "find").mockResolvedValue(connection),
+  listForSync: vi
+    .spyOn(repository.calendarConnection, "listForSync")
+    .mockResolvedValue([{ id: connection.id }]),
   markSynced: vi.spyOn(repository.calendarConnection, "markSynced").mockResolvedValue(connection),
   markFailed: vi.spyOn(repository.calendarConnection, "markFailed").mockResolvedValue(connection),
   clientFor: vi.spyOn(credentials, "clientFor").mockResolvedValue(client),
@@ -403,5 +406,21 @@ describe("CalendarSyncService steps", () => {
   it("marks the connection synced when finishing", async () => {
     await service.finishSync(connection.id);
     expect(mocks.markSynced).toHaveBeenCalledWith(connection.id, NOW);
+  });
+});
+
+describe("CalendarSyncService.connectionsToSync", () => {
+  it("syncs active connections incrementally", async () => {
+    const ids = await service.connectionsToSync(CalendarSyncMode.INCREMENTAL);
+    expect(mocks.listForSync).toHaveBeenCalledWith([CalendarConnectionStatus.ACTIVE]);
+    expect(ids).toEqual([connection.id]);
+  });
+
+  it("retries failed connections in a full sync", async () => {
+    await service.connectionsToSync(CalendarSyncMode.FULL);
+    expect(mocks.listForSync).toHaveBeenCalledWith([
+      CalendarConnectionStatus.ACTIVE,
+      CalendarConnectionStatus.ERROR,
+    ]);
   });
 });

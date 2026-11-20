@@ -488,6 +488,9 @@ importers:
       '@dbos-inc/dbos-sdk':
         specifier: 5.4.0
         version: 5.4.0
+      '@zaped/api':
+        specifier: workspace:*
+        version: link:../../packages/api
       '@zaped/db':
         specifier: workspace:*
         version: link:../../packages/db
