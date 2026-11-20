@@ -100,6 +100,32 @@ Environment variables are read from each app's `.env` file (baked into web build
 
 For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
 
+### AWS EC2
+
+One EC2 instance runs Caddy (HTTPS), web, server, worker and Postgres with Docker Compose. Images live in ECR, config and secrets in SSM Parameter Store under `/zaped/`, and GitHub Actions deploys over SSM, so the instance has no SSH port open.
+
+- Infrastructure: `infra/terraform`
+- Files on the instance: `infra/ec2` (copied to `/opt/zaped` on every deploy)
+- Workflows: `.github/workflows/web.yml` and `.github/workflows/server.yml` run on pushes to `main` that touch their paths, or manually
+
+First-time setup:
+
+1. Create a Google OAuth client with `https://<domain>/api/auth/callback/google` as a redirect URI.
+2. In `infra/terraform`, copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in.
+3. `terraform init && terraform apply`
+4. Point an `A` record for the domain at `terraform output public_ip`.
+5. Copy the outputs into GitHub repository variables:
+   `terraform output -json github_variables | jq -r 'to_entries[] | "\(.key)=\(.value)"' > vars.env && gh variable set -f vars.env && rm vars.env`
+6. Run the `server` workflow, then the `web` workflow, from the Actions tab.
+
+Terraform state is local and holds the generated secrets; keep `terraform.tfstate` safe and out of git.
+
+Database changes ship as migrations: after changing the schema, run `pnpm run db:generate` and commit the new folder in `packages/db/src/migrations`. The server deploy applies pending migrations before restarting.
+
+Values Terraform creates are changed in Terraform. Add other runtime config with `aws ssm put-parameter --name /zaped/app/<NAME> --value <value> --overwrite` (use `--type SecureString` for secrets), then rerun the `server` workflow.
+
+Open a shell on the instance with `aws ssm start-session --target <instance-id>`.
+
 ## Git Hooks and Formatting
 
 - Run checks: `pnpm run check`
