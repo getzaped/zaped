@@ -40,6 +40,7 @@ import { allDayOn, eventTitle, isDeclined, segmentsOn, type EventSegment } from 
 import { usePlannerLists } from "../lists-context";
 import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { AllDayCalendarEvent, CalendarEvent, ScheduledTodo, TodoActions } from "../types";
+import { CalendarEventPopover } from "./calendar-event-card";
 import { TaskCardPopup } from "./task-card";
 
 const DAY_LABEL_FORMAT = "EEEE d MMMM";
@@ -105,10 +106,19 @@ function entriesOn(day: Date, todos: ScheduledTodo[], events: CalendarEvent[]): 
 
 function MonthEventChip({ event, time }: { event: CalendarEvent; time?: string }) {
   return (
-    <MonthGridEvent color={event.calendarColor} done={isDeclined(event)} data-event-id={event.id}>
-      {time && <MonthGridEventTime>{time}</MonthGridEventTime>}
-      <MonthGridEventTitle>{eventTitle(event)}</MonthGridEventTitle>
-    </MonthGridEvent>
+    <CalendarEventPopover
+      event={event}
+      trigger={
+        <MonthGridEvent
+          color={event.calendarColor}
+          done={isDeclined(event)}
+          data-event-id={event.id}
+        >
+          {time && <MonthGridEventTime>{time}</MonthGridEventTime>}
+          <MonthGridEventTitle>{eventTitle(event)}</MonthGridEventTitle>
+        </MonthGridEvent>
+      }
+    />
   );
 }
 
