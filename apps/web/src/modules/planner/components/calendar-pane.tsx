@@ -288,6 +288,7 @@ export function CalendarPane({
       {isMonth ? (
         <MonthPane
           scheduled={scheduled}
+          events={events}
           date={date}
           now={now}
           actions={actions}
