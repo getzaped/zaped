@@ -4,5 +4,5 @@ export const API_ROUTES = {
 } as const;
 
 export const WEB_ROUTES = {
-  SETTINGS: "/settings",
+  CALENDAR_RETURN: "/settings/integrations",
 } as const;
