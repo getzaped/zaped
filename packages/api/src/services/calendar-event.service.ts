@@ -17,7 +17,7 @@ import { toEvent, toGoogleEvent } from "../integrations/google/calendar.mapper";
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
-import { assertWritable } from "./calendar-access";
+import { assertEditable, assertWritable } from "./calendar-access";
 import type { CalendarCredentialService } from "./calendar-credential.service";
 
 type WriteTarget = {
@@ -35,6 +35,7 @@ type OwnedEvent = {
   calendarExternalId: string;
   connectionId: string;
   accessRole: string;
+  attendees: { isSelf: boolean; isOrganizer: boolean }[];
 };
 
 const hasReason = (error: unknown, ...reasons: GoogleCalendarErrorReason[]) =>
@@ -123,7 +124,7 @@ export class CalendarEventService {
   private async ownedEvent(userId: string, id: string): Promise<OwnedEvent> {
     const event = await this.events.findOwnedForWrite(userId, id);
     if (!event) throw new ORPCError("NOT_FOUND", { message: CALENDAR_ERRORS.EVENT_NOT_FOUND });
-    assertWritable(event.accessRole);
+    assertEditable(event.accessRole, event.attendees);
     return event;
   }
 

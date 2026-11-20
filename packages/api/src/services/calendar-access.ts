@@ -4,8 +4,23 @@ import { CALENDAR_ERRORS, CALENDAR_EVENTS } from "../constants/calendar";
 
 const writableRoles = new Set<string>(CALENDAR_EVENTS.WRITABLE_ROLES);
 
+type EventGuest = { isSelf: boolean; isOrganizer: boolean };
+
+const organisesOrAlone = (attendees: EventGuest[]) =>
+  attendees.length === 0 || attendees.some((guest) => guest.isSelf && guest.isOrganizer);
+
+export const canEditEvent = (accessRole: string, attendees: EventGuest[]) =>
+  writableRoles.has(accessRole) && organisesOrAlone(attendees);
+
 export function assertWritable(accessRole: string) {
   if (!writableRoles.has(accessRole)) {
     throw new ORPCError("FORBIDDEN", { message: CALENDAR_ERRORS.READ_ONLY });
+  }
+}
+
+export function assertEditable(accessRole: string, attendees: EventGuest[]) {
+  assertWritable(accessRole);
+  if (!organisesOrAlone(attendees)) {
+    throw new ORPCError("FORBIDDEN", { message: CALENDAR_ERRORS.NOT_ORGANIZER });
   }
 }
