@@ -101,6 +101,16 @@ export const googleCallbackInput = z.object({
   error: z.string().optional(),
 });
 
+export const googleNotificationInput = z.object({
+  headers: z.object({
+    "x-goog-channel-id": z.string().optional(),
+    "x-goog-channel-token": z.string().optional(),
+    "x-goog-resource-state": z.string().optional(),
+  }),
+});
+
+export const googleNotificationOutput = z.object({});
+
 export const googleCallbackOutput = z.object({
   headers: z.object({ location: z.url() }),
 });
