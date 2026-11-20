@@ -191,7 +191,7 @@ export class CalendarSyncService {
       try {
         return await this.syncChanges(userId, calendar, client, calendar.syncToken);
       } catch (error) {
-        if (!hasReason(error, GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED)) throw error;
+        if (!hasReason(error, GoogleCalendarErrorReason.GONE)) throw error;
         await this.calendars.clearSyncToken(calendar.id);
       }
     }

@@ -59,6 +59,30 @@ const allDayEventTimesInput = z
 
 export const calendarEventTimesInput = z.union([timedEventTimesInput, allDayEventTimesInput]);
 
+const eventText = {
+  title: z.string().trim().min(1).max(CALENDAR_EVENTS.TITLE_MAX),
+  description: z.string().max(CALENDAR_EVENTS.DESCRIPTION_MAX),
+  location: z.string().max(CALENDAR_EVENTS.LOCATION_MAX),
+};
+
+export const calendarEventCreateInput = z.object({
+  calendarId: fields.id.optional(),
+  title: eventText.title,
+  description: eventText.description.optional(),
+  location: eventText.location.optional(),
+  times: calendarEventTimesInput,
+});
+
+export const calendarEventUpdateInput = z.object({
+  id: fields.id,
+  title: eventText.title.optional(),
+  description: eventText.description.optional(),
+  location: eventText.location.optional(),
+  times: calendarEventTimesInput.optional(),
+});
+
+export const calendarEventIdInput = z.object({ id: fields.id });
+
 export const calendarSyncOutcome = z.enum(CalendarSyncOutcome);
 
 export const oauthStateId = fields.id;
@@ -78,6 +102,9 @@ export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
 export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
 export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
 export type CalendarEventTimesInput = z.infer<typeof calendarEventTimesInput>;
+export type CalendarEventCreateInput = z.infer<typeof calendarEventCreateInput>;
+export type CalendarEventUpdateInput = z.infer<typeof calendarEventUpdateInput>;
+export type CalendarEventIdInput = z.infer<typeof calendarEventIdInput>;
 
 export type CalendarEventFields = {
   title?: string;

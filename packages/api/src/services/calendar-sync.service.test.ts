@@ -305,7 +305,7 @@ describe("CalendarSyncService.syncCalendar", () => {
   it("clears an expired token and runs a full sync", async () => {
     useCalendars(calendarRow("work", { syncToken: "old-token" }));
     mocks.listEventsSince.mockImplementation(() =>
-      pagesOf(googleError(GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED, 410)),
+      pagesOf(googleError(GoogleCalendarErrorReason.GONE, 410)),
     );
 
     const result = await syncWork();
