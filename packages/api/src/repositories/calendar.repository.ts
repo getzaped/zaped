@@ -1,9 +1,9 @@
 import type { Database } from "@zaped/db";
 import { calendar } from "@zaped/db/schema/calendar";
+import { excluded } from "@zaped/db/upsert";
 import { and, asc, eq, notInArray } from "drizzle-orm";
 
 import type { CalendarInput } from "../dto/calendar.dto";
-import { excluded } from "./sql";
 
 export class CalendarRepository {
   constructor(private readonly db: Database) {}
