@@ -1,5 +1,7 @@
-import { APIError, createAuth } from "@zaped/auth";
+import { randomBytes } from "node:crypto";
+
 import { createDb } from "@zaped/db";
+import { OAuth2Client } from "google-auth-library";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,36 +16,33 @@ import {
 } from "../constants/calendar";
 import { GoogleCalendarClient, type GooglePage } from "../integrations/google/calendar.client";
 import { GoogleCalendarError } from "../integrations/google/calendar.error";
+import { GoogleOAuth } from "../integrations/google/oauth.client";
+import { TokenCipher } from "../integrations/token.cipher";
 import { Repository } from "../repositories/repository";
+import { CalendarCredentialService } from "./calendar-credential.service";
 import { CalendarSyncService } from "./calendar-sync.service";
 
 const db = createDb({ DATABASE_URL: "postgres://localhost:1/never-connected" });
 const repository = new Repository(db);
-const auth = createAuth(
-  {
-    NODE_ENV: "test",
-    BETTER_AUTH_URL: "http://localhost:3000",
-    BETTER_AUTH_SECRET: "test-secret-that-is-at-least-32-characters",
-    CORS_ORIGIN: "http://localhost:3001",
-    GOOGLE_CLIENT_ID: "client-id",
-    GOOGLE_CLIENT_SECRET: "client-secret",
-  },
-  db,
+const credentials = new CalendarCredentialService(
+  repository.calendarConnection,
+  new GoogleOAuth({ clientId: "client-id", clientSecret: "client-secret", redirectUrl: "" }),
+  new TokenCipher(randomBytes(32).toString("base64")),
 );
+const client = new OAuth2Client();
 const google = new GoogleCalendarClient();
 const service = new CalendarSyncService(
   repository.calendarConnection,
   repository.calendar,
   repository.calendarEvent,
   google,
-  auth,
+  credentials,
 );
 
 const NOW = new Date("2026-11-20T00:00:00.000Z");
 
 const connection = {
   id: "connection-1",
-  accountId: "account-1",
   googleAccountId: "google-1",
   email: "me@gmail.com",
   scope: "openid email",
@@ -108,12 +107,7 @@ const spies = () => ({
   find: vi.spyOn(repository.calendarConnection, "find").mockResolvedValue(connection),
   markSynced: vi.spyOn(repository.calendarConnection, "markSynced").mockResolvedValue(connection),
   markFailed: vi.spyOn(repository.calendarConnection, "markFailed").mockResolvedValue(connection),
-  getAccessToken: vi.spyOn(auth.api, "getAccessToken").mockResolvedValue({
-    accessToken: "access-token",
-    accessTokenExpiresAt: undefined,
-    scopes: [],
-    idToken: undefined,
-  }),
+  clientFor: vi.spyOn(credentials, "clientFor").mockResolvedValue(client),
   listCalendars: vi.spyOn(google, "listCalendars").mockResolvedValue([googleCalendar("work")]),
   upsertCalendars: vi
     .spyOn(repository.calendar, "upsertMany")
@@ -156,11 +150,9 @@ describe("CalendarSyncService.syncConnection", () => {
   it("runs a full sync on the first run and saves the token last", async () => {
     const result = await service.syncConnection(connection.id, CalendarSyncMode.INCREMENTAL);
 
-    expect(mocks.getAccessToken).toHaveBeenCalledWith({
-      body: { accountId: connection.accountId, userId: connection.userId },
-    });
+    expect(mocks.clientFor).toHaveBeenCalledWith(connection);
     expect(mocks.listEventsBetween).toHaveBeenCalledWith(
-      "access-token",
+      client,
       "work",
       new Date(NOW.getTime() - CALENDAR_SYNC.PAST_DAYS * CALENDAR_SYNC.DAY_MS),
       new Date(NOW.getTime() + CALENDAR_SYNC.FUTURE_DAYS * CALENDAR_SYNC.DAY_MS),
@@ -199,7 +191,7 @@ describe("CalendarSyncService.syncConnection", () => {
 
     const result = await service.syncConnection(connection.id, CalendarSyncMode.INCREMENTAL);
 
-    expect(mocks.listEventsSince).toHaveBeenCalledWith("access-token", "work", "old-token");
+    expect(mocks.listEventsSince).toHaveBeenCalledWith(client, "work", "old-token");
     expect(mocks.listEventsBetween).not.toHaveBeenCalled();
     expect(savedIds()).toEqual(["b"]);
     expect(mocks.deleteEvents).toHaveBeenCalledWith("row-work", ["gone"]);
@@ -259,12 +251,10 @@ describe("CalendarSyncService.syncConnection", () => {
 
   it.each([
     {
-      name: "the token can't be refreshed",
+      name: "the refresh token is no longer valid",
       fail: () =>
-        mocks.getAccessToken.mockRejectedValue(
-          new APIError("BAD_REQUEST", { message: "Failed to get a valid access token" }),
-        ),
-      reason: CalendarConnectionError.TOKEN_UNAVAILABLE,
+        mocks.clientFor.mockRejectedValue(googleError(GoogleCalendarErrorReason.UNAUTHORIZED, 400)),
+      reason: CalendarConnectionError.UNAUTHORIZED,
     },
     {
       name: "google rejects the token",
@@ -305,7 +295,7 @@ describe("CalendarSyncService.syncConnection", () => {
 
   it("reports a calendar google can't find as skipped and syncs the rest", async () => {
     mocks.upsertCalendars.mockResolvedValue([calendarRow("deleted"), calendarRow("work")]);
-    mocks.listEventsBetween.mockImplementation((_token, calendarId) =>
+    mocks.listEventsBetween.mockImplementation((_client, calendarId) =>
       calendarId === "deleted"
         ? pagesOf(googleError(GoogleCalendarErrorReason.NOT_FOUND, 404))
         : pagesOf(page([googleEvent("a")], "full-token")),
@@ -333,6 +323,6 @@ describe("CalendarSyncService.syncConnection", () => {
     mocks.find.mockResolvedValue(undefined);
     const result = await service.syncConnection("missing", CalendarSyncMode.INCREMENTAL);
     expect(result.outcome).toBe(CalendarSyncOutcome.NOT_FOUND);
-    expect(mocks.getAccessToken).not.toHaveBeenCalled();
+    expect(mocks.clientFor).not.toHaveBeenCalled();
   });
 });

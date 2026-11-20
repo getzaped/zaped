@@ -113,18 +113,55 @@ describe("GoogleOAuth", () => {
     expect(oauth.hasCalendarScopes("openid email")).toBe(false);
   });
 
-  it("builds a client that holds the credentials", () => {
-    const expiresAt = new Date(tokenResponse.expiry_date);
-    const client = oauth.client({
+  it("keeps an unexpired access token", async () => {
+    const expiresAt = new Date(Date.now() + 3_600_000);
+    const authorized = await oauth.authorize({
       refreshToken: "1//refresh",
       accessToken: "ya29.access",
       accessTokenExpiresAt: expiresAt,
     });
-    expect(client.credentials).toEqual({
-      refresh_token: "1//refresh",
-      access_token: "ya29.access",
-      expiry_date: expiresAt.getTime(),
+    expect(authorized).toMatchObject({
+      accessToken: "ya29.access",
+      accessTokenExpiresAt: expiresAt,
     });
+    expect(authorized.client.credentials.refresh_token).toBe("1//refresh");
+  });
+
+  it("returns the access token the client refreshed", async () => {
+    const expiresAt = Date.now() + 3_600_000;
+    const getAccessToken = vi
+      .spyOn(OAuth2Client.prototype, "getAccessToken")
+      .mockImplementation(async function (this: OAuth2Client) {
+        this.credentials = {
+          ...this.credentials,
+          access_token: "ya29.fresh",
+          expiry_date: expiresAt,
+        };
+        return { token: "ya29.fresh" };
+      });
+    const authorized = await oauth.authorize({
+      refreshToken: "1//refresh",
+      accessToken: "ya29.stale",
+      accessTokenExpiresAt: new Date(Date.now() - 1000),
+    });
+    expect(getAccessToken).toHaveBeenCalledOnce();
+    expect(authorized).toMatchObject({
+      accessToken: "ya29.fresh",
+      accessTokenExpiresAt: new Date(expiresAt),
+    });
+  });
+
+  it("maps a dead refresh token to unauthorized", async () => {
+    vi.spyOn(OAuth2Client.prototype, "getAccessToken").mockImplementation(async () => {
+      throw { response: { status: 400, data: { error: "invalid_grant" } } };
+    });
+    await expect(
+      oauth.authorize({
+        refreshToken: "1//revoked",
+        accessToken: "ya29.stale",
+        accessTokenExpiresAt: new Date(Date.now() - 1000),
+      }),
+    ).rejects.toEqual(expect.objectContaining({ reason: GoogleCalendarErrorReason.UNAUTHORIZED }));
   });
 
   it("maps a failed revoke to a google calendar error", async () => {
