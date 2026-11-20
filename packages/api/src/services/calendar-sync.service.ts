@@ -28,11 +28,6 @@ export type CalendarEventSyncResult = {
   deleted: number;
 };
 
-export type CalendarSyncResult = {
-  outcome: CalendarSyncOutcome;
-  calendars: CalendarEventSyncResult[];
-};
-
 export type CalendarListSyncResult = {
   outcome: CalendarSyncOutcome;
   calendarIds: string[];
@@ -101,23 +96,6 @@ export class CalendarSyncService {
   async connectionsToSync(mode: CalendarSyncMode) {
     const rows = await this.connections.listForSync(statusesToSync[mode]);
     return rows.map((row) => row.id);
-  }
-
-  async syncConnection(connectionId: string, mode: CalendarSyncMode): Promise<CalendarSyncResult> {
-    const list = await this.syncCalendarList(connectionId);
-    if (list.outcome !== CalendarSyncOutcome.SYNCED) {
-      return { outcome: list.outcome, calendars: [] };
-    }
-    const calendars: CalendarEventSyncResult[] = [];
-    for (const calendarId of list.calendarIds) {
-      const result = await this.syncCalendar(connectionId, calendarId, mode);
-      if (result.outcome === CalendarEventSyncOutcome.NEEDS_RECONNECT) {
-        return { outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendars: [] };
-      }
-      calendars.push(result);
-    }
-    await this.finishSync(connectionId);
-    return { outcome: CalendarSyncOutcome.SYNCED, calendars };
   }
 
   async syncCalendarList(connectionId: string): Promise<CalendarListSyncResult> {

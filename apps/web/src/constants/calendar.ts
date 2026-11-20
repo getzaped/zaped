@@ -7,6 +7,7 @@ export enum CalendarSyncOutcome {
   SYNCED = "SYNCED",
   NEEDS_RECONNECT = "NEEDS_RECONNECT",
   NOT_FOUND = "NOT_FOUND",
+  QUEUED = "QUEUED",
 }
 
 export enum CalendarConnectResult {

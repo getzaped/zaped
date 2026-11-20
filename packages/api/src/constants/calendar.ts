@@ -40,6 +40,7 @@ export enum CalendarSyncOutcome {
   SYNCED = "SYNCED",
   NEEDS_RECONNECT = "NEEDS_RECONNECT",
   NOT_FOUND = "NOT_FOUND",
+  QUEUED = "QUEUED",
 }
 
 export enum CalendarEventSyncOutcome {
@@ -74,6 +75,7 @@ export const CALENDAR_SYNC = {
   PAST_DAYS: 90,
   FUTURE_DAYS: 365,
   DAY_MS: 86_400_000,
+  WAIT_MS: 15_000,
 } as const;
 
 export const GOOGLE_CALENDAR = {

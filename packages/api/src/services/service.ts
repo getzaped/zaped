@@ -1,3 +1,5 @@
+import { JobClient, type JobClientConfig } from "@zaped/jobs";
+
 import { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleOAuth, type GoogleOAuthConfig } from "../integrations/google/oauth.client";
 import { TokenCipher } from "../integrations/token.cipher";
@@ -15,6 +17,7 @@ export type ServiceConfig = {
   google: GoogleOAuthConfig;
   tokenKey: string;
   calendarReturnUrl: string;
+  jobs: JobClientConfig;
 };
 
 /** Holds every service; build dependencies first and pass them in. */
@@ -52,7 +55,7 @@ export class Service {
       repository.calendarOAuthState,
       googleOAuth,
       this.calendarCredentials,
-      this.calendarSync,
+      new JobClient(config.jobs),
       config.calendarReturnUrl,
     );
     this.list = new ListService(repository.list);
