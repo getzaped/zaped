@@ -1,15 +1,29 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { orpc } from "@/shared/lib/orpc";
+import { CalendarConnectionStatus } from "@/constants/calendar";
+import { orpc, type client } from "@/shared/lib/orpc";
 
-import { CALENDAR_COPY, CALENDAR_SYNC_TOASTS } from "../constants";
+import { CALENDAR_COPY, CALENDAR_POLLING, CALENDAR_SYNC_TOASTS } from "../constants";
+
+export type Connection = Awaited<ReturnType<typeof client.calendar.getConnections>>[number];
+
+const awaitingFirstSync = (connections: Connection[] = []) =>
+  connections.some(
+    (connection) =>
+      connection.status === CalendarConnectionStatus.ACTIVE && connection.lastSyncedAt === null,
+  );
 
 export function useCalendarConnections() {
   const queryClient = useQueryClient();
   const refetch = () => queryClient.invalidateQueries({ queryKey: orpc.calendar.key() });
 
-  const query = useQuery(orpc.calendar.getConnections.queryOptions());
+  const query = useQuery(
+    orpc.calendar.getConnections.queryOptions({
+      refetchInterval: ({ state }) =>
+        awaitingFirstSync(state.data) ? CALENDAR_POLLING.FIRST_SYNC_MS : false,
+    }),
+  );
 
   const connect = useMutation(
     orpc.calendarConnection.connect.mutationOptions({

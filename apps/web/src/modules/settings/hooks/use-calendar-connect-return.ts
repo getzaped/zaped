@@ -8,8 +8,8 @@ import { CALENDAR_CONNECT_TOASTS, CALENDAR_COPY } from "../constants";
 
 const route = getRouteApi("/_auth/settings");
 
-export function useCalendarConnectReturn(sync: (id: string) => void) {
-  const { calendar, connection } = route.useSearch();
+export function useCalendarConnectReturn() {
+  const { calendar } = route.useSearch();
   const navigate = route.useNavigate();
   const handled = useRef(false);
 
@@ -18,10 +18,9 @@ export function useCalendarConnectReturn(sync: (id: string) => void) {
     handled.current = true;
     if (calendar === CalendarConnectResult.CONNECTED) {
       toast(CALENDAR_COPY.SYNCING);
-      if (connection) sync(connection);
     } else {
       toast.error(CALENDAR_CONNECT_TOASTS[calendar]);
     }
     void navigate({ search: {}, replace: true });
-  }, [calendar, connection, navigate, sync]);
+  }, [calendar, navigate]);
 }
