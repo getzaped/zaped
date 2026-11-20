@@ -52,6 +52,23 @@ export enum CalendarConnectionError {
   FORBIDDEN = "FORBIDDEN",
 }
 
+export enum CalendarConnectResult {
+  CONNECTED = "CONNECTED",
+  DENIED = "DENIED",
+  FAILED = "FAILED",
+}
+
+export const CALENDAR_EVENTS = {
+  MAX_RANGE_DAYS: 62,
+} as const;
+
+export const CALENDAR_ERRORS = {
+  CONNECTION_NOT_FOUND: "Calendar connection not found",
+  CALENDAR_NOT_FOUND: "Calendar not found",
+  RANGE_EMPTY: "The range must end after it starts",
+  RANGE_TOO_LONG: "The range is too long",
+} as const;
+
 export const CALENDAR_SYNC = {
   PAST_DAYS: 90,
   FUTURE_DAYS: 365,
