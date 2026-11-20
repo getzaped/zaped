@@ -29,7 +29,12 @@ export const calendarConnection = pgTable(
     accountId: text("account_id")
       .notNull()
       .references(() => account.id, { onDelete: "cascade" }),
+    googleAccountId: text("google_account_id").notNull(),
     email: text("email").notNull(),
+    scope: text("scope").notNull(),
+    refreshToken: text("refresh_token").notNull(),
+    accessToken: text("access_token").notNull(),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }).notNull(),
     status: text("status").notNull(),
     lastError: text("last_error"),
     lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
@@ -43,9 +48,26 @@ export const calendarConnection = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
   },
   (table) => [
-    index("calendar_connection_userId_idx").on(table.userId),
+    uniqueIndex("calendar_connection_userId_googleAccountId_idx").on(
+      table.userId,
+      table.googleAccountId,
+    ),
     uniqueIndex("calendar_connection_accountId_idx").on(table.accountId),
   ],
+);
+
+export const calendarOAuthState = pgTable(
+  "calendar_oauth_state",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    codeVerifier: text("code_verifier").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("calendar_oauth_state_userId_idx").on(table.userId)],
 );
 
 export const calendar = pgTable(

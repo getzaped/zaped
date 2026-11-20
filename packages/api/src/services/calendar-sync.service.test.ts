@@ -44,7 +44,12 @@ const NOW = new Date("2026-11-20T00:00:00.000Z");
 const connection = {
   id: "connection-1",
   accountId: "account-1",
+  googleAccountId: "google-1",
   email: "me@gmail.com",
+  scope: "openid email",
+  refreshToken: "sealed-refresh",
+  accessToken: "sealed-access",
+  accessTokenExpiresAt: NOW,
   status: CalendarConnectionStatus.ACTIVE,
   lastError: null,
   lastSyncedAt: null,
