@@ -1,0 +1,229 @@
+import { randomBytes } from "node:crypto";
+
+import { ORPCError } from "@orpc/server";
+import { createDb } from "@zaped/db";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  CalendarConnectResult,
+  CalendarConnectionStatus,
+  CalendarSyncMode,
+  CalendarSyncOutcome,
+  GOOGLE_OAUTH,
+  GoogleCalendarErrorReason,
+} from "../constants/calendar";
+import { GoogleCalendarClient } from "../integrations/google/calendar.client";
+import { GoogleCalendarError } from "../integrations/google/calendar.error";
+import { GoogleOAuth } from "../integrations/google/oauth.client";
+import { TokenCipher } from "../integrations/token.cipher";
+import { Repository } from "../repositories/repository";
+import { CalendarConnectionService } from "./calendar-connection.service";
+import { CalendarCredentialService } from "./calendar-credential.service";
+import { CalendarSyncService } from "./calendar-sync.service";
+
+const db = createDb({ DATABASE_URL: "postgres://localhost:1/never-connected" });
+const repository = new Repository(db);
+const oauth = new GoogleOAuth({ clientId: "client-id", clientSecret: "secret", redirectUrl: "" });
+const cipher = new TokenCipher(randomBytes(32).toString("base64"));
+const credentials = new CalendarCredentialService(repository.calendarConnection, oauth, cipher);
+const calendarSync = new CalendarSyncService(
+  repository.calendarConnection,
+  repository.calendar,
+  repository.calendarEvent,
+  new GoogleCalendarClient(),
+  credentials,
+);
+const service = new CalendarConnectionService(
+  repository.calendarConnection,
+  repository.calendarOAuthState,
+  oauth,
+  credentials,
+  calendarSync,
+);
+
+const NOW = new Date("2026-11-20T00:00:00.000Z");
+const USER_ID = "user-1";
+const STATE_ID = "6f1d3c1e-8a52-4a8e-9a43-2a3f6f0b9e11";
+
+const state = {
+  id: STATE_ID,
+  codeVerifier: "verifier-1",
+  expiresAt: new Date(NOW.getTime() + GOOGLE_OAUTH.STATE_TTL_MS),
+  createdAt: NOW,
+  userId: USER_ID,
+};
+
+const tokens = {
+  refreshToken: "1//refresh",
+  accessToken: "ya29.access",
+  accessTokenExpiresAt: new Date("2026-11-20T01:00:00.000Z"),
+  scope: GOOGLE_OAUTH.SCOPES.join(" "),
+  idToken: "id-token",
+};
+
+const connection = {
+  id: "connection-1",
+  googleAccountId: "google-1",
+  email: "me@gmail.com",
+  scope: tokens.scope,
+  refreshToken: cipher.seal(tokens.refreshToken),
+  accessToken: cipher.seal(tokens.accessToken),
+  accessTokenExpiresAt: tokens.accessTokenExpiresAt,
+  status: CalendarConnectionStatus.ACTIVE,
+  lastError: null,
+  lastSyncedAt: null,
+  createdAt: NOW,
+  updatedAt: NOW,
+  userId: USER_ID,
+};
+
+const googleError = (reason: GoogleCalendarErrorReason, status: number) =>
+  new GoogleCalendarError(reason, status, {});
+
+const spies = () => ({
+  consume: vi.spyOn(repository.calendarOAuthState, "consume").mockResolvedValue(state),
+  exchange: vi.spyOn(oauth, "exchange").mockResolvedValue(tokens),
+  identify: vi
+    .spyOn(oauth, "identify")
+    .mockResolvedValue({ googleAccountId: "google-1", email: "me@gmail.com" }),
+  revoke: vi.spyOn(oauth, "revoke").mockResolvedValue(),
+  upsert: vi
+    .spyOn(repository.calendarConnection, "upsertForGoogleAccount")
+    .mockResolvedValue({ id: "connection-1" }),
+  findOwned: vi.spyOn(repository.calendarConnection, "findOwned").mockResolvedValue(connection),
+  deleteOwned: vi.spyOn(repository.calendarConnection, "deleteOwned").mockResolvedValue(connection),
+});
+
+let mocks: ReturnType<typeof spies>;
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  mocks = spies();
+});
+
+afterAll(async () => {
+  vi.useRealTimers();
+  await db.$client.end();
+});
+
+describe("CalendarConnectionService.connect", () => {
+  it("stores a short-lived state with the verifier and returns the consent url", async () => {
+    const deleteExpired = vi
+      .spyOn(repository.calendarOAuthState, "deleteExpired")
+      .mockResolvedValue();
+    const create = vi
+      .spyOn(repository.calendarOAuthState, "create")
+      .mockResolvedValue({ id: STATE_ID });
+    vi.spyOn(oauth, "createVerifier").mockResolvedValue({
+      codeVerifier: "verifier-1",
+      codeChallenge: "challenge-1",
+    });
+
+    const { url } = await service.connect(USER_ID);
+
+    expect(deleteExpired).toHaveBeenCalledWith(USER_ID, NOW);
+    expect(create).toHaveBeenCalledWith(USER_ID, "verifier-1", state.expiresAt);
+    expect(new URL(url).searchParams.get("state")).toBe(STATE_ID);
+    expect(new URL(url).searchParams.get("code_challenge")).toBe("challenge-1");
+  });
+});
+
+describe("CalendarConnectionService.completeConnect", () => {
+  it("saves the connection with sealed tokens", async () => {
+    const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
+
+    expect(mocks.consume).toHaveBeenCalledWith(USER_ID, STATE_ID, NOW);
+    expect(mocks.exchange).toHaveBeenCalledWith("code-1", "verifier-1");
+    expect(mocks.identify).toHaveBeenCalledWith("id-token");
+    const [saved] = mocks.upsert.mock.calls[0] ?? [];
+    expect(saved).toMatchObject({
+      userId: USER_ID,
+      googleAccountId: "google-1",
+      email: "me@gmail.com",
+      scope: tokens.scope,
+      accessTokenExpiresAt: tokens.accessTokenExpiresAt,
+    });
+    expect(saved && cipher.open(saved.refreshToken)).toBe(tokens.refreshToken);
+    expect(saved && cipher.open(saved.accessToken)).toBe(tokens.accessToken);
+    expect(outcome).toEqual({
+      result: CalendarConnectResult.CONNECTED,
+      connectionId: "connection-1",
+    });
+  });
+
+  it("fails an unknown, expired or used state without calling google", async () => {
+    mocks.consume.mockResolvedValue(undefined);
+    const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
+    expect(outcome).toEqual({ result: CalendarConnectResult.FAILED });
+    expect(mocks.exchange).not.toHaveBeenCalled();
+  });
+
+  it("reports a denied consent", async () => {
+    const outcome = await service.completeConnect(USER_ID, {
+      state: STATE_ID,
+      error: "access_denied",
+    });
+    expect(outcome).toEqual({ result: CalendarConnectResult.DENIED });
+    expect(mocks.exchange).not.toHaveBeenCalled();
+  });
+
+  it("revokes and denies a grant missing a calendar scope", async () => {
+    mocks.exchange.mockResolvedValue({ ...tokens, scope: "openid email" });
+    const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
+    expect(mocks.revoke).toHaveBeenCalledWith(tokens.refreshToken);
+    expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(outcome).toEqual({ result: CalendarConnectResult.DENIED });
+  });
+
+  it("fails when google rejects the code", async () => {
+    mocks.exchange.mockRejectedValue(googleError(GoogleCalendarErrorReason.UNAUTHORIZED, 400));
+    const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
+    expect(outcome).toEqual({ result: CalendarConnectResult.FAILED });
+    expect(mocks.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("CalendarConnectionService.disconnect", () => {
+  it("revokes the refresh token, then deletes the connection", async () => {
+    await expect(service.disconnect(USER_ID, { id: connection.id })).resolves.toEqual({
+      id: connection.id,
+    });
+    expect(mocks.revoke).toHaveBeenCalledWith(tokens.refreshToken);
+    expect(mocks.deleteOwned).toHaveBeenCalledWith(USER_ID, connection.id);
+    const [revokeOrder] = mocks.revoke.mock.invocationCallOrder;
+    const [deleteOrder] = mocks.deleteOwned.mock.invocationCallOrder;
+    expect(deleteOrder).toBeGreaterThan(revokeOrder ?? Infinity);
+  });
+
+  it("still deletes when google rejects the revoke", async () => {
+    mocks.revoke.mockRejectedValue(googleError(GoogleCalendarErrorReason.UNKNOWN, 400));
+    await service.disconnect(USER_ID, { id: connection.id });
+    expect(mocks.deleteOwned).toHaveBeenCalledWith(USER_ID, connection.id);
+  });
+
+  it("rejects a connection the user does not own", async () => {
+    mocks.findOwned.mockResolvedValue(undefined);
+    await expect(service.disconnect(USER_ID, { id: connection.id })).rejects.toBeInstanceOf(
+      ORPCError,
+    );
+    expect(mocks.revoke).not.toHaveBeenCalled();
+    expect(mocks.deleteOwned).not.toHaveBeenCalled();
+  });
+});
+
+describe("CalendarConnectionService.sync", () => {
+  it("syncs an owned connection", async () => {
+    const result = { outcome: CalendarSyncOutcome.SYNCED, calendars: [] };
+    const syncConnection = vi.spyOn(calendarSync, "syncConnection").mockResolvedValue(result);
+    await expect(service.sync(USER_ID, { id: connection.id })).resolves.toBe(result);
+    expect(syncConnection).toHaveBeenCalledWith(connection.id, CalendarSyncMode.INCREMENTAL);
+  });
+
+  it("rejects a connection the user does not own", async () => {
+    mocks.findOwned.mockResolvedValue(undefined);
+    const syncConnection = vi.spyOn(calendarSync, "syncConnection");
+    await expect(service.sync(USER_ID, { id: connection.id })).rejects.toBeInstanceOf(ORPCError);
+    expect(syncConnection).not.toHaveBeenCalled();
+  });
+});
