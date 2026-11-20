@@ -12,6 +12,31 @@ export type CalendarEventRange = {
   toDay: string;
 };
 
+const onExternalIdConflict = () => ({
+  target: [calendarEvent.calendarId, calendarEvent.externalId],
+  set: {
+    recurringEventId: excluded(calendarEvent.recurringEventId),
+    etag: excluded(calendarEvent.etag),
+    externalUpdatedAt: excluded(calendarEvent.externalUpdatedAt),
+    status: excluded(calendarEvent.status),
+    title: excluded(calendarEvent.title),
+    description: excluded(calendarEvent.description),
+    location: excluded(calendarEvent.location),
+    conferenceUrl: excluded(calendarEvent.conferenceUrl),
+    htmlLink: excluded(calendarEvent.htmlLink),
+    isAllDay: excluded(calendarEvent.isAllDay),
+    startsAt: excluded(calendarEvent.startsAt),
+    endsAt: excluded(calendarEvent.endsAt),
+    startDate: excluded(calendarEvent.startDate),
+    endDate: excluded(calendarEvent.endDate),
+    timeZone: excluded(calendarEvent.timeZone),
+    attendees: excluded(calendarEvent.attendees),
+    responseStatus: excluded(calendarEvent.responseStatus),
+    isBusy: excluded(calendarEvent.isBusy),
+    updatedAt: new Date(),
+  },
+});
+
 export class CalendarEventRepository {
   constructor(private readonly db: Database) {}
 
@@ -41,35 +66,38 @@ export class CalendarEventRepository {
       .orderBy(asc(calendarEvent.startDate), asc(calendarEvent.startsAt));
   }
 
+  async findOwnedForWrite(userId: string, id: string) {
+    const [row] = await this.db
+      .select({
+        id: calendarEvent.id,
+        externalId: calendarEvent.externalId,
+        etag: calendarEvent.etag,
+        calendarId: calendarEvent.calendarId,
+        calendarExternalId: calendar.externalId,
+        connectionId: calendar.connectionId,
+        accessRole: calendar.accessRole,
+      })
+      .from(calendarEvent)
+      .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
+      .where(and(eq(calendarEvent.id, id), eq(calendarEvent.userId, userId)));
+    return row;
+  }
+
   async upsertMany(userId: string, calendarId: string, events: CalendarEventInput[]) {
     if (events.length === 0) return;
     await this.db
       .insert(calendarEvent)
       .values(events.map((values) => ({ ...values, userId, calendarId })))
-      .onConflictDoUpdate({
-        target: [calendarEvent.calendarId, calendarEvent.externalId],
-        set: {
-          recurringEventId: excluded(calendarEvent.recurringEventId),
-          etag: excluded(calendarEvent.etag),
-          externalUpdatedAt: excluded(calendarEvent.externalUpdatedAt),
-          status: excluded(calendarEvent.status),
-          title: excluded(calendarEvent.title),
-          description: excluded(calendarEvent.description),
-          location: excluded(calendarEvent.location),
-          conferenceUrl: excluded(calendarEvent.conferenceUrl),
-          htmlLink: excluded(calendarEvent.htmlLink),
-          isAllDay: excluded(calendarEvent.isAllDay),
-          startsAt: excluded(calendarEvent.startsAt),
-          endsAt: excluded(calendarEvent.endsAt),
-          startDate: excluded(calendarEvent.startDate),
-          endDate: excluded(calendarEvent.endDate),
-          timeZone: excluded(calendarEvent.timeZone),
-          attendees: excluded(calendarEvent.attendees),
-          responseStatus: excluded(calendarEvent.responseStatus),
-          isBusy: excluded(calendarEvent.isBusy),
-          updatedAt: new Date(),
-        },
-      });
+      .onConflictDoUpdate(onExternalIdConflict());
+  }
+
+  async upsertOne(userId: string, calendarId: string, event: CalendarEventInput) {
+    const [row] = await this.db
+      .insert(calendarEvent)
+      .values({ ...event, userId, calendarId })
+      .onConflictDoUpdate(onExternalIdConflict())
+      .returning();
+    return row;
   }
 
   async deleteByExternalIds(calendarId: string, externalIds: string[]) {

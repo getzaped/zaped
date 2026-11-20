@@ -26,7 +26,7 @@ export enum GoogleCalendarErrorReason {
   UNAUTHORIZED = "UNAUTHORIZED",
   FORBIDDEN = "FORBIDDEN",
   NOT_FOUND = "NOT_FOUND",
-  SYNC_TOKEN_EXPIRED = "SYNC_TOKEN_EXPIRED",
+  GONE = "GONE",
   RATE_LIMITED = "RATE_LIMITED",
   CONFLICT = "CONFLICT",
   UNKNOWN = "UNKNOWN",
@@ -63,11 +63,21 @@ export enum CalendarConnectResult {
 
 export const CALENDAR_EVENTS = {
   MAX_RANGE_DAYS: 62,
+  TITLE_MAX: 1024,
+  DESCRIPTION_MAX: 8192,
+  LOCATION_MAX: 1024,
+  WRITABLE_ROLES: [CalendarAccessRole.OWNER, CalendarAccessRole.WRITER],
 } as const;
 
 export const CALENDAR_ERRORS = {
   CONNECTION_NOT_FOUND: "Calendar connection not found",
   CALENDAR_NOT_FOUND: "Calendar not found",
+  EVENT_NOT_FOUND: "Event not found",
+  READ_ONLY: "This calendar is read-only",
+  EVENT_CONFLICT: "This event changed in Google Calendar. Your edit wasn't applied.",
+  NEEDS_RECONNECT: "Reconnect Google Calendar to make changes",
+  GOOGLE_FORBIDDEN: "Google Calendar didn't allow this change",
+  GOOGLE_RATE_LIMITED: "Google Calendar is busy. Try again in a moment.",
   RANGE_EMPTY: "The range must end after it starts",
   RANGE_TOO_LONG: "The range is too long",
 } as const;
