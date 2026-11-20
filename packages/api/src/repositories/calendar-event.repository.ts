@@ -42,7 +42,11 @@ export class CalendarEventRepository {
 
   listInRange(userId: string, range: CalendarEventRange) {
     return this.db
-      .select(getColumns(calendarEvent))
+      .select({
+        ...getColumns(calendarEvent),
+        calendarColor: calendar.color,
+        calendarName: calendar.name,
+      })
       .from(calendarEvent)
       .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
       .where(
