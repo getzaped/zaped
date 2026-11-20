@@ -33,7 +33,7 @@ const reasonOf = (status: number, data: unknown) => {
     return GoogleCalendarErrorReason.UNAUTHORIZED;
   }
   if (status === 404) return GoogleCalendarErrorReason.NOT_FOUND;
-  if (status === 410) return GoogleCalendarErrorReason.SYNC_TOKEN_EXPIRED;
+  if (status === 410) return GoogleCalendarErrorReason.GONE;
   if (status === 412) return GoogleCalendarErrorReason.CONFLICT;
   if (status === 429) return GoogleCalendarErrorReason.RATE_LIMITED;
   if (status === 403) {

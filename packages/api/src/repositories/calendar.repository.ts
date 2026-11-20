@@ -1,7 +1,10 @@
 import type { Database } from "@zaped/db";
-import { calendar } from "@zaped/db/schema/calendar";
+import { calendar, calendarConnection } from "@zaped/db/schema/calendar";
+import { preference } from "@zaped/db/schema/preference";
 import { excluded } from "@zaped/db/upsert";
-import { and, asc, eq, notInArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
+
+import { CALENDAR_EVENTS } from "../constants/calendar";
 
 import type { CalendarInput } from "../dto/calendar.dto";
 
@@ -13,6 +16,13 @@ const publicColumns = {
   accessRole: calendar.accessRole,
   isPrimary: calendar.isPrimary,
   isVisible: calendar.isVisible,
+};
+
+const writeTargetColumns = {
+  id: calendar.id,
+  externalId: calendar.externalId,
+  connectionId: calendar.connectionId,
+  accessRole: calendar.accessRole,
 };
 
 export class CalendarRepository {
@@ -28,6 +38,35 @@ export class CalendarRepository {
 
   listByConnection(connectionId: string) {
     return this.db.select().from(calendar).where(eq(calendar.connectionId, connectionId));
+  }
+
+  async findOwnedWriteTarget(userId: string, id: string) {
+    const [row] = await this.db
+      .select(writeTargetColumns)
+      .from(calendar)
+      .where(and(eq(calendar.id, id), eq(calendar.userId, userId)));
+    return row;
+  }
+
+  async findDefaultWriteTarget(userId: string) {
+    const [row] = await this.db
+      .select(writeTargetColumns)
+      .from(calendar)
+      .innerJoin(calendarConnection, eq(calendarConnection.id, calendar.connectionId))
+      .leftJoin(
+        preference,
+        and(eq(preference.userId, calendar.userId), eq(preference.defaultCalendarId, calendar.id)),
+      )
+      .where(
+        and(
+          eq(calendar.userId, userId),
+          inArray(calendar.accessRole, [...CALENDAR_EVENTS.WRITABLE_ROLES]),
+          or(isNotNull(preference.userId), eq(calendar.isPrimary, true)),
+        ),
+      )
+      .orderBy(sql`${preference.userId} is null`, asc(calendarConnection.createdAt))
+      .limit(1);
+    return row;
   }
 
   async findForSync(connectionId: string, id: string) {
