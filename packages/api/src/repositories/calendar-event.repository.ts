@@ -72,7 +72,8 @@ export class CalendarEventRepository {
       });
   }
 
-  deleteByExternalIds(calendarId: string, externalIds: string[]) {
+  async deleteByExternalIds(calendarId: string, externalIds: string[]) {
+    if (externalIds.length === 0) return [];
     return this.db
       .delete(calendarEvent)
       .where(
@@ -80,7 +81,8 @@ export class CalendarEventRepository {
           eq(calendarEvent.calendarId, calendarId),
           inArray(calendarEvent.externalId, externalIds),
         ),
-      );
+      )
+      .returning({ id: calendarEvent.id });
   }
 
   deleteMissing(calendarId: string, externalIds: string[]) {
@@ -91,6 +93,7 @@ export class CalendarEventRepository {
           eq(calendarEvent.calendarId, calendarId),
           notInArray(calendarEvent.externalId, externalIds),
         ),
-      );
+      )
+      .returning({ id: calendarEvent.id });
   }
 }
