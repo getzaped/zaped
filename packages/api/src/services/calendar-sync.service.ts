@@ -4,6 +4,7 @@ import {
   CALENDAR_SYNC,
   CalendarAccessRole,
   CalendarConnectionError,
+  CalendarEventSyncOutcome,
   CalendarSyncMode,
   CalendarSyncOutcome,
   GoogleCalendarErrorReason,
@@ -15,11 +16,16 @@ import type { CalendarConnectionRepository } from "../repositories/calendar-conn
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
 
+export type CalendarEventSyncResult = {
+  calendarId: string;
+  outcome: CalendarEventSyncOutcome;
+  saved: number;
+  deleted: number;
+};
+
 export type CalendarSyncResult = {
   outcome: CalendarSyncOutcome;
-  calendars: number;
-  savedEvents: number;
-  deletedEvents: number;
+  calendars: CalendarEventSyncResult[];
 };
 
 type SyncConnection = {
@@ -44,19 +50,6 @@ type SavedPages = {
   deleted: number;
   nextSyncToken: string | null;
 };
-
-const NO_EVENTS: EventCounts = { saved: 0, deleted: 0 };
-
-const resultOf = (
-  outcome: CalendarSyncOutcome,
-  calendars = 0,
-  events = NO_EVENTS,
-): CalendarSyncResult => ({
-  outcome,
-  calendars,
-  savedEvents: events.saved,
-  deletedEvents: events.deleted,
-});
 
 const hasReason = (error: unknown, ...reasons: GoogleCalendarErrorReason[]) =>
   error instanceof GoogleCalendarError && reasons.includes(error.reason);
@@ -90,30 +83,30 @@ export class CalendarSyncService {
 
   async syncConnection(connectionId: string, mode: CalendarSyncMode): Promise<CalendarSyncResult> {
     const connection = await this.connections.find(connectionId);
-    if (!connection) return resultOf(CalendarSyncOutcome.NOT_FOUND);
+    if (!connection) return { outcome: CalendarSyncOutcome.NOT_FOUND, calendars: [] };
     try {
       return await this.sync(connection, mode);
     } catch (error) {
       const reason = reconnectReasonOf(error);
       if (!reason) throw error;
       await this.connections.markFailed(connection.id, reason);
-      return resultOf(CalendarSyncOutcome.NEEDS_RECONNECT);
+      return { outcome: CalendarSyncOutcome.NEEDS_RECONNECT, calendars: [] };
     }
   }
 
-  private async sync(connection: SyncConnection, mode: CalendarSyncMode) {
+  private async sync(
+    connection: SyncConnection,
+    mode: CalendarSyncMode,
+  ): Promise<CalendarSyncResult> {
     const { accessToken } = await this.auth.api.getAccessToken({
       body: { accountId: connection.accountId, userId: connection.userId },
     });
     const calendars = await this.syncCalendars(connection, accessToken);
-    const total = { saved: 0, deleted: 0 };
-    for (const calendar of calendars) {
-      const counts = await this.syncEventsOrSkip(connection.userId, calendar, accessToken, mode);
-      total.saved += counts.saved;
-      total.deleted += counts.deleted;
-    }
+    const results = await Array.fromAsync(calendars, (calendar) =>
+      this.syncCalendar(connection.userId, calendar, accessToken, mode),
+    );
     await this.connections.markSynced(connection.id, new Date());
-    return resultOf(CalendarSyncOutcome.SYNCED, calendars.length, total);
+    return { outcome: CalendarSyncOutcome.SYNCED, calendars: results };
   }
 
   private async syncCalendars(connection: SyncConnection, accessToken: string) {
@@ -126,21 +119,27 @@ export class CalendarSyncService {
     return saved.filter((entry) => entry.accessRole !== CalendarAccessRole.FREE_BUSY);
   }
 
-  private async syncEventsOrSkip(
+  private async syncCalendar(
     userId: string,
     calendar: SyncCalendar,
     accessToken: string,
     mode: CalendarSyncMode,
-  ): Promise<EventCounts> {
+  ): Promise<CalendarEventSyncResult> {
     try {
-      return await this.syncEvents(userId, calendar, accessToken, mode);
+      const counts = await this.syncEvents(userId, calendar, accessToken, mode);
+      return { calendarId: calendar.id, outcome: CalendarEventSyncOutcome.SYNCED, ...counts };
     } catch (error) {
       if (
-        hasReason(error, GoogleCalendarErrorReason.NOT_FOUND, GoogleCalendarErrorReason.FORBIDDEN)
+        !hasReason(error, GoogleCalendarErrorReason.NOT_FOUND, GoogleCalendarErrorReason.FORBIDDEN)
       ) {
-        return NO_EVENTS;
+        throw error;
       }
-      throw error;
+      return {
+        calendarId: calendar.id,
+        outcome: CalendarEventSyncOutcome.SKIPPED,
+        saved: 0,
+        deleted: 0,
+      };
     }
   }
 
