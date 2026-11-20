@@ -28,18 +28,26 @@ import {
   EventCardTitle,
 } from "@zaped/ui/components/event-card";
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
-import { addDays, addMinutes, format, isSameDay, parseISO, subDays, subMinutes } from "date-fns";
+import { format, isSameDay, parseISO, subDays } from "date-fns";
 import { useState, type ReactElement } from "react";
 
 import { CalendarResponseStatus } from "@/constants/calendar";
 import type { ClockFormat } from "@/constants/preference";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
-import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT, MINUTES_PER_HOUR } from "../constants";
+import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
-import { atMinutes, formatClock, toDayKey } from "../lib/dates";
+import { formatClock } from "../lib/dates";
 import { eventTitle } from "../lib/events";
 import { isAllDayEvent, isTimedEvent, type CalendarEvent } from "../types";
+import {
+  allDayComposerTimes,
+  eventTimesOf,
+  localTimeZone,
+  sameTimes,
+  timedComposerTimes,
+  type ComposerTimes,
+} from "../lib/composer-times";
 import { CalendarEventComposer, type ComposerFields } from "./calendar-event-composer";
 
 const RSVP: Partial<Record<string, "yes" | "no" | "maybe">> = {
@@ -131,26 +139,15 @@ enum CardMode {
   CONFIRM_DELETE = "CONFIRM_DELETE",
 }
 
-const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
 type EventPatch = Omit<Parameters<ReturnType<typeof useCalendarEventActions>["update"]>[0], "id">;
 
-function timesFor(
+function composerTimesOf(
   event: CalendarEvent,
-  isAllDay: boolean,
-  { dayStartHour, blockMinutes }: { dayStartHour: number; blockMinutes: number },
-): EventPatch["times"] {
-  if (isAllDay && isTimedEvent(event)) {
-    return {
-      startDate: toDayKey(event.startsAt),
-      endDate: toDayKey(addDays(subMinutes(event.endsAt, 1), 1)),
-    };
-  }
-  if (!isAllDay && isAllDayEvent(event)) {
-    const startsAt = atMinutes(parseISO(event.startDate), dayStartHour * MINUTES_PER_HOUR);
-    return { startsAt, endsAt: addMinutes(startsAt, blockMinutes), timeZone: localTimeZone() };
-  }
-  return undefined;
+  defaults: { dayStartHour: number; blockMinutes: number },
+): ComposerTimes {
+  if (isTimedEvent(event)) return timedComposerTimes(event.startsAt, event.endsAt);
+  if (isAllDayEvent(event)) return allDayComposerTimes(event.startDate, event.endDate, defaults);
+  return timedComposerTimes(new Date(), new Date());
 }
 
 function CalendarEventEditor({ event, onDone }: { event: CalendarEvent; onDone: () => void }) {
@@ -160,23 +157,18 @@ function CalendarEventEditor({ event, onDone }: { event: CalendarEvent; onDone: 
     title: event.title,
     description: event.description ? plainText(event.description) : "",
     location: event.location ?? "",
-    isAllDay: event.isAllDay,
+    times: composerTimesOf(event, preferences),
   };
-  const firstDay = isTimedEvent(event)
-    ? event.startsAt
-    : isAllDayEvent(event)
-      ? parseISO(event.startDate)
-      : new Date();
 
   const save = async (fields: ComposerFields) => {
+    const times = sameTimes(fields.times, initial.times)
+      ? undefined
+      : eventTimesOf(fields.times, event.timeZone ?? localTimeZone());
     const patch: EventPatch = {
       title: fields.title !== initial.title ? fields.title : undefined,
       description: fields.description !== initial.description ? fields.description : undefined,
       location: fields.location !== initial.location ? fields.location : undefined,
-      times:
-        fields.isAllDay !== initial.isAllDay
-          ? timesFor(event, fields.isAllDay, preferences)
-          : undefined,
+      times: times ?? undefined,
     };
     if (Object.values(patch).some((value) => value !== undefined)) {
       await update({ id: event.id, ...patch }).catch(() => undefined);
@@ -187,7 +179,6 @@ function CalendarEventEditor({ event, onDone }: { event: CalendarEvent; onDone: 
   return (
     <CalendarEventComposer
       initial={initial}
-      when={{ timed: whenOf(event, preferences.clockFormat), allDay: day(firstDay) }}
       submitLabel={CALENDAR_EVENT_COPY.SAVE}
       pickCalendar={false}
       onSubmit={save}
