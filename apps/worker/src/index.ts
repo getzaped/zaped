@@ -17,7 +17,7 @@ DBOS.setConfig({
   systemDatabaseUrl: ENV.DBOS_SYSTEM_DATABASE_URL,
 });
 
-const calendarSync = registerCalendarSyncWorkflows(service.calendarSync);
+const calendarSync = registerCalendarSyncWorkflows(service.calendarSync, service.calendarChannel);
 const history = registerHistoryWorkflows();
 
 await DBOS.launch();
