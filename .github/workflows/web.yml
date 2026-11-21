@@ -26,26 +26,33 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm run env:generate
+
+      - run: pnpm --filter web run build
+        env:
+          NODE_ENV: production
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Upload to S3
+        env:
+          BUCKET: ${{ vars.WEB_BUCKET }}
+        run: |
+          aws s3 sync apps/web/dist/assets "s3://$BUCKET/assets" --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync apps/web/dist "s3://$BUCKET" --delete --exclude "assets/*" --cache-control "no-cache"
 
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: apps/web/Dockerfile
-          push: true
-          build-args: VITE_SERVER_URL=${{ vars.VITE_SERVER_URL }}
-          tags: ${{ vars.WEB_REPOSITORY }}:${{ github.sha }}
-          cache-from: type=gha,scope=web
-          cache-to: type=gha,scope=web,mode=max
-
-      - uses: ./.github/actions/deploy
-        with:
-          instance-id: ${{ vars.INSTANCE_ID }}
-          images: web=${{ vars.WEB_REPOSITORY }}:${{ github.sha }}
+      - name: Refresh CloudFront
+        env:
+          DISTRIBUTION_ID: ${{ vars.WEB_DISTRIBUTION_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"

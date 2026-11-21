@@ -102,11 +102,11 @@ For more details, see the guide on [Deploying with Docker Compose](https://www.b
 
 ### AWS EC2
 
-One EC2 instance runs Caddy (HTTPS), web, server, worker and Postgres with Docker Compose. Images live in ECR, config and secrets in SSM Parameter Store under `/zaped/`, and GitHub Actions deploys over SSM, so the instance has no SSH port open.
+The web app is static files in S3 served by CloudFront; the API runs on one EC2 instance where Caddy (HTTPS), server, worker and Postgres run with Docker Compose. Staging lives in the `zaped-staging` account in `ap-south-1`: the web at `https://staging.getzaped.com` and the API at `https://api.staging.getzaped.com`. Images live in ECR, config and secrets in SSM Parameter Store under `/zaped/`, and GitHub Actions deploys over SSM, so the instance has no SSH port open.
 
-- Infrastructure: `infra/terraform`
+- Infrastructure: `infra/terraform` (staging was built by hand; Terraform is for production)
 - Files on the instance: `infra/ec2` (copied to `/opt/zaped` on every deploy)
-- Workflows: `.github/workflows/web.yml` and `.github/workflows/server.yml` run on pushes to `main` or `staging` that touch their paths, or manually. Both branches deploy to the same instance; `deploy_branches` in Terraform lists the branches AWS trusts.
+- Workflows: `.github/workflows/server.yml` builds the server and worker images and deploys them to the instance; `.github/workflows/web.yml` builds the web app, syncs it to the `WEB_BUCKET` bucket and invalidates the `WEB_DISTRIBUTION_ID` distribution. Both run on pushes to `main` or `staging` that touch their paths, or manually.
 
 First-time setup:
 
