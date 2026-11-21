@@ -15,10 +15,6 @@ services:
       - caddy_config:/config
     restart: unless-stopped
 
-  web:
-    image: ${WEB_IMAGE:-zaped-web:unset}
-    restart: unless-stopped
-
   server:
     image: ${SERVER_IMAGE:-zaped-server:unset}
     init: true

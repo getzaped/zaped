@@ -43,5 +43,5 @@ if [[ " ${services[*]} " == *" server "* ]]; then
 fi
 
 docker compose up -d --no-deps --wait "${services[@]}"
-docker compose up -d caddy
+docker compose up -d --remove-orphans caddy
 docker image prune -af
