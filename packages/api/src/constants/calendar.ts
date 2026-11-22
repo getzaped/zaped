@@ -66,6 +66,11 @@ export enum CalendarConnectResult {
   FAILED = "FAILED",
 }
 
+export enum CalendarConnectClient {
+  WEB = "WEB",
+  APP = "APP",
+}
+
 export const RSVP_RESPONSES = [
   CalendarResponseStatus.ACCEPTED,
   CalendarResponseStatus.TENTATIVE,
@@ -95,6 +100,7 @@ export const CALENDAR_ERRORS = {
   GOOGLE_RATE_LIMITED: "Google Calendar is busy. Try again in a moment.",
   RANGE_EMPTY: "The range must end after it starts",
   RANGE_TOO_LONG: "The range is too long",
+  APP_RETURN_UNAVAILABLE: "Connecting from the app isn't set up on this server",
 } as const;
 
 export const CALENDAR_SYNC = {
@@ -141,6 +147,7 @@ export const GOOGLE_OAUTH = {
 export const CALENDAR_CONNECT_RETURN = {
   RESULT_PARAM: "calendar",
   CONNECTION_PARAM: "connection",
+  APP_PARAMS: ["state", "code", "error"],
 } as const;
 
 export const GOOGLE_OAUTH_ERRORS = {

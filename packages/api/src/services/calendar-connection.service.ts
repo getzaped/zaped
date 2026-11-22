@@ -5,6 +5,7 @@ import {
   CALENDAR_CONNECT_RETURN,
   CALENDAR_ERRORS,
   CALENDAR_SYNC,
+  CalendarConnectClient,
   CalendarConnectResult,
   CalendarSyncMode,
   CalendarSyncOutcome,
@@ -13,6 +14,7 @@ import {
 import {
   calendarSyncOutcome,
   oauthStateId,
+  type CalendarConnectInput,
   type CalendarConnectOutcome,
   type CalendarConnectionIdInput,
   type GoogleCallbackInput,
@@ -40,14 +42,18 @@ export class CalendarConnectionService {
     private readonly jobs: JobClient,
     private readonly calendarChannels: CalendarChannelService,
     private readonly returnUrl: string,
+    private readonly appReturnUrl: string | null,
   ) {}
 
-  async connect(userId: string) {
+  async connect(userId: string, { client }: CalendarConnectInput) {
+    if (client === CalendarConnectClient.APP && !this.appReturnUrl) {
+      throw new ORPCError("BAD_REQUEST", { message: CALENDAR_ERRORS.APP_RETURN_UNAVAILABLE });
+    }
     const now = new Date();
     await this.oauthStates.deleteExpired(userId, now);
     const { codeVerifier, codeChallenge } = await this.oauth.createVerifier();
     const expiresAt = new Date(now.getTime() + GOOGLE_OAUTH.STATE_TTL_MS);
-    const state = await this.oauthStates.create(userId, codeVerifier, expiresAt);
+    const state = await this.oauthStates.create(userId, codeVerifier, expiresAt, client);
     if (!state) throw new ORPCError("INTERNAL_SERVER_ERROR");
     return { url: this.oauth.authUrl(state.id, codeChallenge) };
   }
@@ -82,8 +88,27 @@ export class CalendarConnectionService {
   }
 
   async callbackLocation(userId: string | undefined, input: GoogleCallbackInput) {
+    if (this.appReturnUrl && (await this.startedInApp(input.state))) {
+      return this.appLocation(this.appReturnUrl, input);
+    }
     const outcome = userId ? await this.completeConnect(userId, input) : failed;
     return this.returnLocation(outcome);
+  }
+
+  private async startedInApp(state: string | undefined) {
+    const stateId = oauthStateId.safeParse(state);
+    if (!stateId.success) return false;
+    const client = await this.oauthStates.findClient(stateId.data, new Date());
+    return client === CalendarConnectClient.APP;
+  }
+
+  private appLocation(appReturnUrl: string, input: GoogleCallbackInput) {
+    const url = new URL(appReturnUrl);
+    for (const param of CALENDAR_CONNECT_RETURN.APP_PARAMS) {
+      const value = input[param];
+      if (value) url.searchParams.set(param, value);
+    }
+    return url.href;
   }
 
   private returnLocation(outcome: CalendarConnectOutcome) {
