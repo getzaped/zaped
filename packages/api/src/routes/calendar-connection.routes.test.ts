@@ -41,4 +41,17 @@ describe("calendarConnection.callback", () => {
       headers: { location: "http://localhost:3001/settings?calendar=denied" },
     });
   });
+
+  it("redirects to the app's link", async () => {
+    const location = "com.orblabs.zaped://integrations/google?state=state-1&code=code-1";
+    vi.spyOn(service.calendarConnection, "callbackLocation").mockResolvedValue(location);
+
+    const output = await call(
+      routes.callback,
+      { state: "state-1", code: "code-1" },
+      { context: { session: null } },
+    );
+
+    expect(output).toEqual({ headers: { location } });
+  });
 });

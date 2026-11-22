@@ -1,7 +1,10 @@
 import { protectedProcedure, publicProcedure } from "../app/procedures";
 import { GOOGLE_OAUTH } from "../constants/calendar";
 import {
+  calendarConnectCompleteInput,
+  calendarConnectInput,
   calendarConnectionIdInput,
+  calendarConnectOutcomeOutput,
   calendarConnectOutput,
   calendarDisconnectOutput,
   calendarSyncOutput,
@@ -14,8 +17,14 @@ export function calendarConnectionRoutes(connections: CalendarConnectionService)
   return {
     connect: protectedProcedure
       .route({ method: "POST", path: "/calendar/connections" })
+      .input(calendarConnectInput)
       .output(calendarConnectOutput)
-      .handler(({ context }) => connections.connect(context.session.user.id)),
+      .handler(({ input, context }) => connections.connect(context.session.user.id, input)),
+    complete: protectedProcedure
+      .route({ method: "POST", path: "/calendar/connections/complete" })
+      .input(calendarConnectCompleteInput)
+      .output(calendarConnectOutcomeOutput)
+      .handler(({ input, context }) => connections.completeConnect(context.session.user.id, input)),
     callback: publicProcedure
       .route({
         method: "GET",

@@ -5,8 +5,9 @@ import {
   CALENDAR_EVENTS,
   CALENDAR_SYNC,
   CalendarAccessRole,
+  CalendarConnectClient,
   CalendarConnectionStatus,
-  type CalendarConnectResult,
+  CalendarConnectResult,
   CalendarEventStatus,
   CalendarResponseStatus,
   CalendarSyncOutcome,
@@ -97,6 +98,16 @@ export const calendarSyncOutcome = z.enum(CalendarSyncOutcome);
 
 export const oauthStateId = fields.id;
 
+export const calendarConnectInput = z
+  .object({ client: z.enum(CalendarConnectClient).default(CalendarConnectClient.WEB) })
+  .prefault({});
+
+export const calendarConnectCompleteInput = z.object({
+  state: z.string(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+});
+
 export const googleCallbackInput = z.object({
   state: z.string().optional(),
   code: z.string().optional(),
@@ -177,6 +188,11 @@ export const calendarEventIdOutput = z.object({ id: fields.id });
 
 export const calendarConnectOutput = z.object({ url: z.url() });
 
+export const calendarConnectOutcomeOutput = z.object({
+  result: z.enum(CalendarConnectResult),
+  connectionId: fields.id.optional(),
+});
+
 export const calendarDisconnectOutput = z.object({ id: fields.id, revoked: z.boolean() });
 
 export const calendarSyncOutput = z.object({ outcome: calendarSyncOutcome });
@@ -186,6 +202,7 @@ export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
 export type CalendarDefaultInput = z.infer<typeof calendarDefaultInput>;
 export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
 export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
+export type CalendarConnectInput = z.infer<typeof calendarConnectInput>;
 export type CalendarEventTimesInput = z.infer<typeof calendarEventTimesInput>;
 export type CalendarEventCreateInput = z.infer<typeof calendarEventCreateInput>;
 export type CalendarEventUpdateInput = z.infer<typeof calendarEventUpdateInput>;
