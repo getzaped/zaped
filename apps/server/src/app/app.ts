@@ -12,6 +12,7 @@ import { desktopOrigins, ENV } from "../config/env.server";
 import { auth } from "./container";
 import { createContext, type AppEnv } from "./context";
 import { API_ROUTES, GOOGLE_NOTIFICATIONS_PATH } from "../constants/routes";
+import { API_SPEC } from "../constants/server";
 import { apiHandler, rpcHandler } from "./handlers";
 
 initLogger({
@@ -75,7 +76,10 @@ app.use("/*", async (c, next) => {
   });
 
   if (apiResult.matched) {
-    return c.newResponse(apiResult.response.body, apiResult.response);
+    const response = c.newResponse(apiResult.response.body, apiResult.response);
+    if (response.status === 401)
+      response.headers.set("WWW-Authenticate", API_SPEC.BEARER_CHALLENGE);
+    return response;
   }
 
   await next();
