@@ -4,7 +4,7 @@ import type { Context } from "./context";
 
 export const o = os.$context<Context>();
 
-export const publicProcedure = o;
+export const publicProcedure = o.route({ spec: (operation) => ({ ...operation, security: [] }) });
 
 const requireAuth = o.middleware(async ({ context, next }) => {
   if (!context.session?.user) {
@@ -13,4 +13,4 @@ const requireAuth = o.middleware(async ({ context, next }) => {
   return next({ context: { session: context.session } });
 });
 
-export const protectedProcedure = publicProcedure.use(requireAuth);
+export const protectedProcedure = o.use(requireAuth);
