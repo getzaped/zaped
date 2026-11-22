@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "06126e93-e4d2-4b22-8a5c-b4e22363be5b",
+  "prevIds": ["f0c099ab-2e7b-4646-ad57-e5ba5db712b0"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "calendar_oauth_state", "client"],
+      "writes": [
+        "s|col|public.calendar_oauth_state.client",
+        "n|col|public.calendar_oauth_state.client",
+        "e|col|public.calendar_oauth_state.client"
+      ],
+      "reads": ["n|tbl|public.calendar_oauth_state", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "calendar_oauth_state",
+        "name": "client",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'WEB'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
