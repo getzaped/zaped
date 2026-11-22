@@ -51,4 +51,14 @@ describe("rest contract", () => {
     );
     expect(operations).toHaveLength(all.length);
   });
+
+  it("marks only the intended routes as public", async () => {
+    const spec = await generator.generate(router);
+    const open = Object.values(spec.paths ?? {})
+      .flatMap((item) => [item?.get, item?.put, item?.post, item?.patch, item?.delete])
+      .filter((operation) => operation?.security !== undefined)
+      .map((operation) => operation?.operationId)
+      .sort();
+    expect(open).toEqual(["calendarChannel.notify", "calendarConnection.callback", "healthCheck"]);
+  });
 });

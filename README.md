@@ -126,6 +126,25 @@ Values Terraform creates are changed in Terraform. Add other runtime config with
 
 Open a shell on the instance with `aws ssm start-session --target <instance-id>`.
 
+## Mobile Clients
+
+Native apps use two OpenAPI specs on the API's domain:
+
+- Product API: `/v1/spec.json` (browsable at `/v1`). Every route except `health` and the Google callbacks requires `Authorization: Bearer <token>`.
+- Auth API (Better-Auth): `/api/auth/open-api/generate-schema` (browsable at `/api/auth/reference`).
+
+Signing in:
+
+1. Get a session from one of:
+   - Google: sign in natively and send the ID token to `POST /api/auth/sign-in/social` with `{ "provider": "google", "idToken": { "token": "<id token>" } }`. On Android, request the ID token with Credential Manager's `GetGoogleIdOption`, passing the server's web client ID as `serverClientId`.
+   - Email: `POST /api/auth/sign-up/email` with `{ name, email, password }`, or `POST /api/auth/sign-in/email` with `{ email, password }`.
+2. Store the `set-auth-token` response header in secure storage. It is the signed session token; the `token` field in the response body is not accepted as a bearer token.
+3. Send `Authorization: Bearer <token>` on every request. `GET /api/auth/get-session` returns the current user.
+4. There is no refresh token: a session lasts 7 days and extends itself while the app is used. A `401` with `WWW-Authenticate: Bearer` means the session has ended, so clear the token and sign in again.
+5. Sign out with `POST /api/auth/sign-out` and the bearer header.
+
+Send requests without `Origin` or `Sec-Fetch-*` headers, as native HTTP clients do. With those headers, Better-Auth treats the request as coming from a browser and checks its origin.
+
 ## Git Hooks and Formatting
 
 - Run checks: `pnpm run check`
