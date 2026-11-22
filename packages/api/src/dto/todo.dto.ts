@@ -43,7 +43,20 @@ export const updateTodoInput = z
 export const toggleTodoInput = z.object({ id: fields.id, completed: z.boolean() });
 export const todoIdInput = z.object({ id: fields.id });
 
+export const todoOutput = z.object({
+  id: z.uuid(),
+  text: z.string(),
+  completed: z.boolean(),
+  dueOn: z.iso.date().nullable(),
+  scheduledAt: z.date().nullable(),
+  duration: z.number().int().nullable(),
+  priority: z.number().int().nullable(),
+  createdAt: z.date(),
+  listId: z.uuid(),
+});
+
 export type CreateTodoInput = z.infer<typeof createTodoInput>;
 export type UpdateTodoInput = z.infer<typeof updateTodoInput>;
 export type ToggleTodoInput = z.infer<typeof toggleTodoInput>;
 export type TodoIdInput = z.infer<typeof todoIdInput>;
+export type TodoOutput = z.infer<typeof todoOutput>;

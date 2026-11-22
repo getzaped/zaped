@@ -24,8 +24,10 @@ export class ListService {
     return found;
   }
 
-  create(userId: string, input: CreateListInput) {
-    return this.lists.create(userId, input);
+  async create(userId: string, input: CreateListInput) {
+    const created = await this.lists.create(userId, input);
+    if (!created) throw new ORPCError("INTERNAL_SERVER_ERROR");
+    return created;
   }
 
   async update(userId: string, { id, ...patch }: UpdateListInput) {
@@ -34,7 +36,9 @@ export class ListService {
     if (found.isInbox && patch.name !== undefined && patch.name !== found.name) {
       throw new ORPCError("BAD_REQUEST", { message: LIST_ERRORS.INBOX_RENAME });
     }
-    return this.lists.update(userId, id, patch);
+    const updated = await this.lists.update(userId, id, patch);
+    if (!updated) throw new ORPCError("NOT_FOUND", { message: LIST_ERRORS.NOT_FOUND });
+    return updated;
   }
 
   async delete(userId: string, { id }: ListIdInput) {
@@ -42,6 +46,8 @@ export class ListService {
     if (!found) throw new ORPCError("NOT_FOUND", { message: LIST_ERRORS.NOT_FOUND });
     if (found.isInbox) throw new ORPCError("BAD_REQUEST", { message: LIST_ERRORS.INBOX_DELETE });
     const inbox = await this.ensureInbox(userId);
-    return this.lists.deleteMovingTodos(userId, id, inbox.id);
+    const deleted = await this.lists.deleteMovingTodos(userId, id, inbox.id);
+    if (!deleted) throw new ORPCError("NOT_FOUND", { message: LIST_ERRORS.NOT_FOUND });
+    return deleted;
   }
 }

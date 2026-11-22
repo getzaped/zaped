@@ -10,7 +10,7 @@ import type { CalendarConnectionRepository } from "../repositories/calendar-conn
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
 import type { PreferenceRepository } from "../repositories/preference.repository";
-import { assertWritable, canEditEvent, canRespondToEvent } from "./calendar-access";
+import { assertWritable, withEventAccess } from "./calendar-access";
 
 export class CalendarService {
   constructor(
@@ -50,10 +50,6 @@ export class CalendarService {
 
   async getEvents(userId: string, range: CalendarEventRangeInput) {
     const events = await this.events.listInRange(userId, range);
-    return events.map((event) => ({
-      ...event,
-      isEditable: canEditEvent(event.calendarAccessRole, event.attendees),
-      canRespond: canRespondToEvent(event.calendarAccessRole, event.attendees),
-    }));
+    return events.map(withEventAccess);
   }
 }
