@@ -26,7 +26,9 @@ export class TodoService {
     const list = listId
       ? await this.lists.assertOwned(userId, listId)
       : await this.lists.ensureInbox(userId);
-    return this.todos.create(userId, { ...input, listId: list.id });
+    const todo = await this.todos.create(userId, { ...input, listId: list.id });
+    if (!todo) throw new ORPCError("INTERNAL_SERVER_ERROR");
+    return todo;
   }
 
   async update(userId: string, { id, ...patch }: UpdateTodoInput) {

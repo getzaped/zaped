@@ -18,7 +18,7 @@ import { toEvent, toGoogleEvent, withSelfResponse } from "../integrations/google
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
-import { assertEditable, assertInvited, assertWritable } from "./calendar-access";
+import { assertEditable, assertInvited, assertWritable, withEventAccess } from "./calendar-access";
 import type { CalendarCredentialService } from "./calendar-credential.service";
 
 type WriteTarget = {
@@ -206,7 +206,8 @@ export class CalendarEventService {
     const event = toEvent(item);
     if (!event) throw new ORPCError("INTERNAL_SERVER_ERROR");
     const row = await this.events.upsertOne(userId, calendarId, event);
-    if (!row) throw new ORPCError("INTERNAL_SERVER_ERROR");
-    return row;
+    const saved = row && (await this.events.findForPlanner(userId, row.id));
+    if (!saved) throw new ORPCError("INTERNAL_SERVER_ERROR");
+    return withEventAccess(saved);
   }
 }
