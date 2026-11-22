@@ -18,6 +18,14 @@ export const canEditEvent = (accessRole: string, attendees: EventGuest[]) =>
 export const canRespondToEvent = (accessRole: string, attendees: EventGuest[]) =>
   writableRoles.has(accessRole) && invited(attendees);
 
+export const withEventAccess = <T extends { calendarAccessRole: string; attendees: EventGuest[] }>(
+  event: T,
+) => ({
+  ...event,
+  isEditable: canEditEvent(event.calendarAccessRole, event.attendees),
+  canRespond: canRespondToEvent(event.calendarAccessRole, event.attendees),
+});
+
 export function assertWritable(accessRole: string) {
   if (!writableRoles.has(accessRole)) {
     throw new ORPCError("FORBIDDEN", { message: CALENDAR_ERRORS.READ_ONLY });

@@ -37,17 +37,19 @@ const onExternalIdConflict = () => ({
   },
 });
 
+const plannerColumns = {
+  ...getColumns(calendarEvent),
+  calendarColor: calendar.color,
+  calendarName: calendar.name,
+  calendarAccessRole: calendar.accessRole,
+};
+
 export class CalendarEventRepository {
   constructor(private readonly db: Database) {}
 
   listInRange(userId: string, range: CalendarEventRange) {
     return this.db
-      .select({
-        ...getColumns(calendarEvent),
-        calendarColor: calendar.color,
-        calendarName: calendar.name,
-        calendarAccessRole: calendar.accessRole,
-      })
+      .select(plannerColumns)
       .from(calendarEvent)
       .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
       .where(
@@ -95,6 +97,15 @@ export class CalendarEventRepository {
       .insert(calendarEvent)
       .values(events.map((values) => ({ ...values, userId, calendarId })))
       .onConflictDoUpdate(onExternalIdConflict());
+  }
+
+  async findForPlanner(userId: string, id: string) {
+    const [row] = await this.db
+      .select(plannerColumns)
+      .from(calendarEvent)
+      .innerJoin(calendar, eq(calendar.id, calendarEvent.calendarId))
+      .where(and(eq(calendarEvent.id, id), eq(calendarEvent.userId, userId)));
+    return row;
   }
 
   async upsertOne(userId: string, calendarId: string, event: CalendarEventInput) {
