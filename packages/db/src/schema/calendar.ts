@@ -57,6 +57,7 @@ export const calendarOAuthState = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     codeVerifier: text("code_verifier").notNull(),
+    client: text("client").default("WEB").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     userId: text("user_id")
