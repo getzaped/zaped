@@ -1,0 +1,1 @@
+ALTER TABLE "calendar_oauth_state" ADD COLUMN "client" text DEFAULT 'WEB' NOT NULL;
