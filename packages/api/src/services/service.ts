@@ -19,6 +19,7 @@ export type ServiceConfig = {
   google: GoogleOAuthConfig;
   tokenKey: string;
   calendarReturnUrl: string;
+  calendarAppReturnUrl?: string;
   jobs: JobClientConfig;
   calendarWebhookUrl?: string;
 };
@@ -83,6 +84,7 @@ export class Service {
       this.jobs,
       this.calendarChannel,
       config.calendarReturnUrl,
+      config.calendarAppReturnUrl ?? null,
     );
     this.list = new ListService(repository.list);
     this.preference = new PreferenceService(repository.preference);
