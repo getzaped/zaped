@@ -127,13 +127,24 @@ const savedRow = (title: string) => ({
 const googleError = (reason: GoogleCalendarErrorReason, status: number) =>
   new GoogleCalendarError(reason, status, {});
 
+let savedTitle = "";
+
 const spies = () => ({
   ownedTarget: vi.spyOn(repository.calendar, "findOwnedWriteTarget").mockResolvedValue(target),
   defaultTarget: vi.spyOn(repository.calendar, "findDefaultWriteTarget").mockResolvedValue(target),
   ownedEvent: vi.spyOn(repository.calendarEvent, "findOwnedForWrite").mockResolvedValue(owned),
   upsertOne: vi
     .spyOn(repository.calendarEvent, "upsertOne")
-    .mockImplementation(async (_userId, _calendarId, event) => savedRow(event.title)),
+    .mockImplementation(async (_userId, _calendarId, event) => {
+      savedTitle = event.title;
+      return savedRow(event.title);
+    }),
+  forPlanner: vi.spyOn(repository.calendarEvent, "findForPlanner").mockImplementation(async () => ({
+    ...savedRow(savedTitle),
+    calendarColor: "#039be5",
+    calendarName: "Work",
+    calendarAccessRole: CalendarAccessRole.OWNER,
+  })),
   deleteLocal: vi
     .spyOn(repository.calendarEvent, "deleteByExternalIds")
     .mockResolvedValue([{ id: owned.id }]),
@@ -181,7 +192,13 @@ describe("CalendarEventService.create", () => {
       target.id,
       expect.objectContaining({ externalId: "event-1", title: "Review" }),
     );
-    expect(row.title).toBe("Review");
+    expect(mocks.forPlanner).toHaveBeenCalledWith(USER_ID, owned.id);
+    expect(row).toMatchObject({
+      title: "Review",
+      calendarName: "Work",
+      isEditable: true,
+      canRespond: false,
+    });
   });
 
   it("writes to a calendar the user picked", async () => {
