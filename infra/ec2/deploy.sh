@@ -30,6 +30,7 @@ done
 {
   params /zaped/compose/
   cat images.env
+  printf 'AWS_REGION=%s\n' "$AWS_REGION"
 } >.env
 params /zaped/app/ >app.env
 
@@ -45,3 +46,7 @@ fi
 docker compose up -d --no-deps --wait "${services[@]}"
 docker compose up -d --remove-orphans caddy
 docker image prune -af
+
+install -m 644 zaped-backup.service zaped-backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now zaped-backup.timer
