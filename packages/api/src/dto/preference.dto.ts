@@ -10,7 +10,7 @@ import {
   ThemePreference,
   WeekStart,
 } from "../constants/preference";
-import { enumValue } from "./enum-value";
+import { enumValue, storedEnum } from "./enum-value";
 
 export const preferenceFields = {
   theme: enumValue(ThemePreference),
@@ -36,4 +36,16 @@ export const updatePreferenceInput = z
     message: "Nothing to update",
   });
 
+export const preferenceOutput = z.object({
+  ...preferenceFields,
+  theme: storedEnum(ThemePreference),
+  clockFormat: storedEnum(ClockFormat),
+  defaultView: storedEnum(PreferredView),
+  defaultLayout: storedEnum(PreferredLayout),
+  defaultTab: storedEnum(PreferredTab),
+  defaultCalendarId: z.uuid().nullable(),
+  updatedAt: z.date(),
+});
+
 export type UpdatePreferenceInput = z.infer<typeof updatePreferenceInput>;
+export type PreferenceOutput = z.infer<typeof preferenceOutput>;

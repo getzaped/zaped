@@ -4,13 +4,15 @@ import {
   CALENDAR_ERRORS,
   CALENDAR_EVENTS,
   CALENDAR_SYNC,
-  type CalendarAccessRole,
+  CalendarAccessRole,
+  CalendarConnectionStatus,
   type CalendarConnectResult,
-  type CalendarEventStatus,
-  type CalendarResponseStatus,
+  CalendarEventStatus,
+  CalendarResponseStatus,
   CalendarSyncOutcome,
   RSVP_RESPONSES,
 } from "../constants/calendar";
+import { storedEnum } from "./enum-value";
 
 const fields = {
   id: z.uuid(),
@@ -114,6 +116,70 @@ export const googleNotificationOutput = z.object({});
 export const googleCallbackOutput = z.object({
   headers: z.object({ location: z.url() }),
 });
+
+export const calendarOutput = z.object({
+  id: fields.id,
+  connectionId: fields.id,
+  name: z.string(),
+  color: z.string(),
+  accessRole: storedEnum(CalendarAccessRole),
+  isPrimary: z.boolean(),
+  isVisible: z.boolean(),
+});
+
+export const calendarConnectionOutput = z.object({
+  id: fields.id,
+  email: z.string(),
+  status: storedEnum(CalendarConnectionStatus),
+  lastError: z.string().nullable(),
+  lastSyncedAt: z.date().nullable(),
+  createdAt: z.date(),
+  calendars: z.array(calendarOutput.extend({ isDefault: z.boolean() })),
+});
+
+export const calendarDefaultOutput = z.object({ calendarId: fields.id });
+
+export const calendarAttendeeOutput = z.object({
+  email: z.string(),
+  name: z.string().nullable(),
+  responseStatus: storedEnum(CalendarResponseStatus),
+  isOrganizer: z.boolean(),
+  isSelf: z.boolean(),
+});
+
+export const calendarEventOutput = z.object({
+  id: fields.id,
+  calendarId: fields.id,
+  calendarName: z.string(),
+  calendarColor: z.string(),
+  calendarAccessRole: storedEnum(CalendarAccessRole),
+  recurringEventId: z.string().nullable(),
+  status: storedEnum(CalendarEventStatus),
+  title: z.string(),
+  description: z.string().nullable(),
+  location: z.string().nullable(),
+  conferenceUrl: z.string().nullable(),
+  htmlLink: z.string().nullable(),
+  isAllDay: z.boolean(),
+  startsAt: z.date().nullable(),
+  endsAt: z.date().nullable(),
+  startDate: fields.day.nullable(),
+  endDate: fields.day.nullable(),
+  timeZone: z.string().nullable(),
+  attendees: z.array(calendarAttendeeOutput),
+  responseStatus: storedEnum(CalendarResponseStatus).nullable(),
+  isBusy: z.boolean(),
+  isEditable: z.boolean(),
+  canRespond: z.boolean(),
+});
+
+export const calendarEventIdOutput = z.object({ id: fields.id });
+
+export const calendarConnectOutput = z.object({ url: z.url() });
+
+export const calendarDisconnectOutput = z.object({ id: fields.id, revoked: z.boolean() });
+
+export const calendarSyncOutput = z.object({ outcome: calendarSyncOutcome });
 
 export type CalendarConnectionIdInput = z.infer<typeof calendarConnectionIdInput>;
 export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
