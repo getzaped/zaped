@@ -2,6 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Database } from "@zaped/db";
 import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
+import { bearer, openAPI } from "better-auth/plugins";
 
 export type AuthConfig = {
   NODE_ENV: "development" | "production" | "test";
@@ -48,6 +49,7 @@ export function createAuth(
     account: {
       encryptOAuthTokens: true,
     },
+    plugins: [bearer({ requireSignature: true }), openAPI()],
     // built-in limits in every environment: 3 sign-in/sign-up attempts per 10s per IP
     rateLimit: { enabled: true },
     secret: env.BETTER_AUTH_SECRET,
