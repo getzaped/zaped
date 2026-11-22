@@ -2,7 +2,7 @@ import { CALENDAR_CHANNELS } from "@zaped/api";
 
 export const API_ROUTES = {
   RPC: "/rpc",
-  OPENAPI: "/api/v1",
+  OPENAPI: "/v1",
 } as const;
 
 export const WEB_ROUTES = {
