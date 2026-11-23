@@ -4,7 +4,7 @@ import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 const item =
-  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm text-foreground outline-hidden select-none transition duration-200 ease-out focus:bg-muted data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-disabled:[&>svg]:text-disabled-foreground";
+  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-lg p-2 text-sm text-foreground outline-hidden select-none transition duration-200 ease-out focus:bg-accent data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-disabled:[&>svg]:text-disabled-foreground";
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;

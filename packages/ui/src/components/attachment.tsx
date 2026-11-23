@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 snap-start flex-wrap rounded-10 bg-background text-sm text-foreground inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus has-[>a,>button]:hover:bg-muted data-[state=error]:inset-ring-destructive",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 snap-start flex-wrap rounded-10 bg-background text-sm text-foreground inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus has-[>a,>button]:hover:bg-accent data-[state=error]:inset-ring-destructive",
   {
     variants: {
       size: {
