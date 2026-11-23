@@ -21,8 +21,8 @@ export default defineConfig({
     }),
     react(),
     VitePWA({
-      registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
+      registerType: "prompt",
+      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"], skipWaiting: true },
       manifest: {
         name: "zaped",
         short_name: "zaped",
