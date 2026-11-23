@@ -43,7 +43,7 @@ describe("calendarConnection.callback", () => {
   });
 
   it("redirects to the app's link", async () => {
-    const location = "com.orblabs.zaped://integrations/google?state=state-1&code=code-1";
+    const location = "zaped://integrations/google?state=state-1&code=code-1";
     vi.spyOn(service.calendarConnection, "callbackLocation").mockResolvedValue(location);
 
     const output = await call(
