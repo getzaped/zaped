@@ -148,8 +148,8 @@ Send requests without `Origin` or `Sec-Fetch-*` headers, as native HTTP clients 
 Connecting Google Calendar:
 
 1. `POST /v1/calendar/connections` with `{ "client": "APP" }` returns `{ url }`.
-2. Open the URL in Custom Tabs (Android) or `ASWebAuthenticationSession` (iOS, callback scheme `com.orblabs.zaped`).
-3. After the consent screen, the server redirects to `com.orblabs.zaped://integrations/google` with Google's `state` and either `code` or `error`. The server's `CALENDAR_APP_RETURN_URL` sets this link.
+2. Open the URL in Custom Tabs (Android) or `ASWebAuthenticationSession` (iOS, callback scheme `zaped`).
+3. After the consent screen, the server redirects to `zaped://integrations/google` with Google's `state` and either `code` or `error`. The server's `CALENDAR_APP_RETURN_URL` sets this link.
 4. Send those values to `POST /v1/calendar/connections/complete` as `{ state, code, error }` with the bearer header. The response is `{ result: "CONNECTED" | "DENIED" | "FAILED", connectionId? }`. A new connection syncs in the background, so poll `GET /v1/calendar/connections` until it has calendars.
 
 On Android, register the link on the activity that handles the result:
@@ -159,7 +159,7 @@ On Android, register the link on the activity that handles the result:
   <action android:name="android.intent.action.VIEW" />
   <category android:name="android.intent.category.DEFAULT" />
   <category android:name="android.intent.category.BROWSABLE" />
-  <data android:scheme="com.orblabs.zaped" android:host="integrations" android:path="/google" />
+  <data android:scheme="zaped" android:host="integrations" android:path="/google" />
 </intent-filter>
 ```
 
