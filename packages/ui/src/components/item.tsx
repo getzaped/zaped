@@ -28,7 +28,7 @@ function ItemSeparator({ className, ...props }: ComponentProps<typeof Separator>
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center text-sm outline-none transition duration-200 ease-out focus-visible:shadow-focus [a]:hover:bg-muted [button]:cursor-pointer [button]:text-left [button]:hover:bg-muted",
+  "group/item flex w-full flex-wrap items-center text-sm outline-none transition duration-200 ease-out focus-visible:shadow-focus [a]:hover:bg-accent [button]:cursor-pointer [button]:text-left [button]:hover:bg-accent",
   {
     variants: {
       variant: {

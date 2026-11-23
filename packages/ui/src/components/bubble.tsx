@@ -60,7 +60,7 @@ function BubbleContent({ className, render, ...props }: useRender.ComponentProps
           "group-data-[variant=default]/bubble:bg-primary group-data-[variant=default]/bubble:text-primary-foreground group-data-[variant=default]/bubble:[a,button]:hover:bg-surface",
           "group-data-[variant=secondary]/bubble:bg-muted group-data-[variant=secondary]/bubble:text-foreground group-data-[variant=secondary]/bubble:[a,button]:hover:bg-input",
           "group-data-[variant=tinted]/bubble:bg-brand-lighter group-data-[variant=tinted]/bubble:text-foreground",
-          "group-data-[variant=outline]/bubble:bg-background group-data-[variant=outline]/bubble:inset-ring group-data-[variant=outline]/bubble:inset-ring-border group-data-[variant=outline]/bubble:[a,button]:hover:bg-muted",
+          "group-data-[variant=outline]/bubble:bg-background group-data-[variant=outline]/bubble:inset-ring group-data-[variant=outline]/bubble:inset-ring-border group-data-[variant=outline]/bubble:[a,button]:hover:bg-accent",
           "group-data-[variant=ghost]/bubble:rounded-none group-data-[variant=ghost]/bubble:p-0",
           "group-data-[variant=destructive]/bubble:bg-destructive-lighter group-data-[variant=destructive]/bubble:text-destructive",
           className,
