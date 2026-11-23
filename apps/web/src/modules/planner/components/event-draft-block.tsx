@@ -9,6 +9,7 @@ import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import { CALENDAR_EVENT_COPY, DRAFT_EVENT_COLOR, MINUTES_PER_HOUR } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
+import { useWritableCalendars } from "../hooks/use-writable-calendars";
 import type { EventDraft } from "../hooks/use-event-draft";
 import {
   eventTimesOf,
@@ -18,6 +19,7 @@ import {
 } from "../lib/composer-times";
 import { atMinutes, formatClock } from "../lib/dates";
 import { CalendarEventComposer, type ComposerFields } from "./calendar-event-composer";
+import { ConnectCalendarCard } from "./connect-calendar-card";
 
 function NewEventPopover({
   times,
@@ -31,6 +33,7 @@ function NewEventPopover({
   onDone: () => void;
 }) {
   const { create } = useCalendarEventActions();
+  const { isEmpty: noCalendar } = useWritableCalendars();
   const [pendingTitle, setPendingTitle] = useState<string | null>(null);
 
   const submit = async (fields: ComposerFields) => {
@@ -59,15 +62,19 @@ function NewEventPopover({
         side="right"
         align="start"
         showArrow={false}
-        className="w-120 rounded-[20px] p-0"
+        className={noCalendar ? "w-90 rounded-[20px] p-5" : "w-120 rounded-[20px] p-0"}
       >
-        <CalendarEventComposer
-          initial={{ title: "", description: "", location: "", times }}
-          submitLabel={CALENDAR_EVENT_COPY.CREATE}
-          pickCalendar
-          onSubmit={submit}
-          onClose={onDone}
-        />
+        {noCalendar ? (
+          <ConnectCalendarCard onClose={onDone} />
+        ) : (
+          <CalendarEventComposer
+            initial={{ title: "", description: "", location: "", times }}
+            submitLabel={CALENDAR_EVENT_COPY.CREATE}
+            pickCalendar
+            onSubmit={submit}
+            onClose={onDone}
+          />
+        )}
       </PopoverContent>
     </Popover>
   );

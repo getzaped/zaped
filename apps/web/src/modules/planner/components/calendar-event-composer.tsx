@@ -1,6 +1,4 @@
 import { RiArrowDownSLine, RiCloseLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Button } from "@zaped/ui/components/button";
 import { Checkbox } from "@zaped/ui/components/checkbox";
 import { ChipSwatch } from "@zaped/ui/components/chip";
@@ -26,10 +24,8 @@ import {
 import { Kbd } from "@zaped/ui/components/kbd";
 import { useState, type FormEvent } from "react";
 
-import { WRITABLE_CALENDAR_ROLES } from "@/constants/calendar";
-import { orpc } from "@/shared/lib/orpc";
-
-import { CALENDAR_EVENT_COPY, INTEGRATIONS_PATH } from "../constants";
+import { CALENDAR_EVENT_COPY } from "../constants";
+import { useWritableCalendars, type WritableGroup } from "../hooks/use-writable-calendars";
 import {
   eventTimesOf,
   localTimeZone,
@@ -47,44 +43,6 @@ export type ComposerFields = {
 };
 
 const TIME_INPUT = "w-auto flex-none tabular-nums";
-
-type WritableGroup = {
-  id: string;
-  email: string;
-  calendars: { id: string; name: string; color: string; isDefault: boolean }[];
-};
-
-function useWritableCalendars() {
-  const { data: connections = [], isPending } = useQuery(
-    orpc.calendar.getConnections.queryOptions(),
-  );
-  const groups: WritableGroup[] = connections
-    .map((connection) => ({
-      id: connection.id,
-      email: connection.email,
-      calendars: connection.calendars.filter((calendar) =>
-        WRITABLE_CALENDAR_ROLES.has(calendar.accessRole),
-      ),
-    }))
-    .filter((group) => group.calendars.length > 0);
-  return { groups, isPending };
-}
-
-function ConnectCalendarPrompt() {
-  return (
-    <div className="flex min-w-0 items-center gap-2 px-2 text-muted-foreground">
-      <span className="truncate">{CALENDAR_EVENT_COPY.NO_CALENDAR_CONNECTED}</span>
-      <Button
-        variant="outline"
-        size="xs"
-        nativeButton={false}
-        render={<Link to={INTEGRATIONS_PATH} />}
-      >
-        {CALENDAR_EVENT_COPY.CONNECT_CALENDAR}
-      </Button>
-    </div>
-  );
-}
 
 function CalendarPicker({
   groups,
@@ -210,12 +168,9 @@ export function CalendarEventComposer({
   const set = (patch: Partial<ComposerFields>) =>
     setFields((current) => ({ ...current, ...patch }));
   const writable = useWritableCalendars();
-  const noCalendar = pickCalendar && !writable.isPending && writable.groups.length === 0;
 
   const valid =
-    !noCalendar &&
-    Boolean(fields.title.trim()) &&
-    eventTimesOf(fields.times, localTimeZone()) !== null;
+    Boolean(fields.title.trim()) && eventTimesOf(fields.times, localTimeZone()) !== null;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -273,8 +228,7 @@ export function CalendarEventComposer({
         </EventComposerOption>
       </EventComposerRow>
       <EventComposerFooter>
-        {noCalendar && <ConnectCalendarPrompt />}
-        {pickCalendar && !noCalendar && (
+        {pickCalendar && (
           <CalendarPicker
             groups={writable.groups}
             value={fields.calendarId}
