@@ -4,6 +4,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Toaster } from "@zaped/ui/components/sonner";
 
 import { ThemeProvider } from "@/shared/components/theme-provider";
+import { UpdateToast } from "@/shared/components/update-toast";
 
 import { Header } from "./header";
 
@@ -28,6 +29,7 @@ export function RootLayout() {
           </div>
         )}
         <Toaster position="bottom-right" />
+        <UpdateToast />
       </ThemeProvider>
       <TanStackRouterDevtools position="bottom-left" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
