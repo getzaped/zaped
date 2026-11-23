@@ -25,7 +25,7 @@ function ToolbarButton({
       data-tone={tone}
       className={cn(
         "grid size-9 cursor-pointer place-items-center rounded-10 text-muted-foreground outline-none transition duration-200 ease-out [&>svg]:size-4.5",
-        "hover:bg-muted hover:text-foreground focus-visible:shadow-focus data-popup-open:bg-muted data-popup-open:text-foreground",
+        "hover:bg-accent hover:text-foreground focus-visible:shadow-focus data-popup-open:bg-muted data-popup-open:text-foreground",
         "data-[tone=ai]:[&>svg]:text-purple-base",
         className,
       )}
