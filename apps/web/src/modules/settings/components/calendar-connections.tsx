@@ -48,7 +48,7 @@ function DisconnectDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" color="destructive" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         {CALENDAR_COPY.DISCONNECT}
       </Button>
       <DialogContent>
@@ -169,7 +169,12 @@ export function CalendarConnections() {
               ))}
             </ul>
             <div>
-              <Button variant="outline" size="sm" disabled={isConnecting} onClick={connect}>
+              <Button
+                variant={connections.length === 0 ? "default" : "outline"}
+                size="sm"
+                disabled={isConnecting}
+                onClick={connect}
+              >
                 {isConnecting ? <Spinner /> : <RiAddLine />}
                 {connections.length === 0 ? CALENDAR_COPY.CONNECT : CALENDAR_COPY.CONNECT_ANOTHER}
               </Button>
