@@ -66,6 +66,7 @@ function NewEventPopover({
           submitLabel={CALENDAR_EVENT_COPY.CREATE}
           pickCalendar
           onSubmit={submit}
+          onClose={onDone}
         />
       </PopoverContent>
     </Popover>
