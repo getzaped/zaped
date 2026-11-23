@@ -1,5 +1,6 @@
-import { RiArrowDownSLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
+import { RiArrowDownSLine, RiCloseLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@zaped/ui/components/button";
 import { Checkbox } from "@zaped/ui/components/checkbox";
 import { ChipSwatch } from "@zaped/ui/components/chip";
@@ -28,7 +29,7 @@ import { useState, type FormEvent } from "react";
 import { WRITABLE_CALENDAR_ROLES } from "@/constants/calendar";
 import { orpc } from "@/shared/lib/orpc";
 
-import { CALENDAR_EVENT_COPY } from "../constants";
+import { CALENDAR_EVENT_COPY, INTEGRATIONS_PATH } from "../constants";
 import {
   eventTimesOf,
   localTimeZone,
@@ -53,9 +54,11 @@ type WritableGroup = {
   calendars: { id: string; name: string; color: string; isDefault: boolean }[];
 };
 
-function useWritableCalendars(): WritableGroup[] {
-  const { data: connections = [] } = useQuery(orpc.calendar.getConnections.queryOptions());
-  return connections
+function useWritableCalendars() {
+  const { data: connections = [], isPending } = useQuery(
+    orpc.calendar.getConnections.queryOptions(),
+  );
+  const groups: WritableGroup[] = connections
     .map((connection) => ({
       id: connection.id,
       email: connection.email,
@@ -64,16 +67,34 @@ function useWritableCalendars(): WritableGroup[] {
       ),
     }))
     .filter((group) => group.calendars.length > 0);
+  return { groups, isPending };
+}
+
+function ConnectCalendarPrompt() {
+  return (
+    <div className="flex min-w-0 items-center gap-2 px-2 text-muted-foreground">
+      <span className="truncate">{CALENDAR_EVENT_COPY.NO_CALENDAR_CONNECTED}</span>
+      <Button
+        variant="outline"
+        size="xs"
+        nativeButton={false}
+        render={<Link to={INTEGRATIONS_PATH} />}
+      >
+        {CALENDAR_EVENT_COPY.CONNECT_CALENDAR}
+      </Button>
+    </div>
+  );
 }
 
 function CalendarPicker({
+  groups,
   value,
   onChange,
 }: {
+  groups: WritableGroup[];
   value: string | undefined;
   onChange: (calendarId: string) => void;
 }) {
-  const groups = useWritableCalendars();
   const choices = groups.flatMap((group) => group.calendars);
   const current =
     choices.find((calendar) => calendar.id === value) ??
@@ -177,18 +198,24 @@ export function CalendarEventComposer({
   submitLabel,
   pickCalendar,
   onSubmit,
+  onClose,
 }: {
   initial: ComposerFields;
   submitLabel: string;
   pickCalendar: boolean;
   onSubmit: (fields: ComposerFields) => void;
+  onClose: () => void;
 }) {
   const [fields, setFields] = useState(initial);
   const set = (patch: Partial<ComposerFields>) =>
     setFields((current) => ({ ...current, ...patch }));
+  const writable = useWritableCalendars();
+  const noCalendar = pickCalendar && !writable.isPending && writable.groups.length === 0;
 
   const valid =
-    Boolean(fields.title.trim()) && eventTimesOf(fields.times, localTimeZone()) !== null;
+    !noCalendar &&
+    Boolean(fields.title.trim()) &&
+    eventTimesOf(fields.times, localTimeZone()) !== null;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -198,20 +225,32 @@ export function CalendarEventComposer({
 
   return (
     <EventComposer onSubmit={submit} className="w-full">
-      <EventComposerHeader>
-        <EventComposerTitle
-          autoFocus
-          value={fields.title}
-          placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-          aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-          onChange={(event) => set({ title: event.target.value })}
-        />
-        <EventComposerDescription
-          value={fields.description}
-          placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-          aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-          onChange={(event) => set({ description: event.target.value })}
-        />
+      <EventComposerHeader className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <EventComposerTitle
+            autoFocus
+            value={fields.title}
+            placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+            aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+            onChange={(event) => set({ title: event.target.value })}
+          />
+          <EventComposerDescription
+            value={fields.description}
+            placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+            aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+            onChange={(event) => set({ description: event.target.value })}
+          />
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="-mt-0.5 -mr-1.5"
+          aria-label={CALENDAR_EVENT_COPY.CLOSE}
+          onClick={onClose}
+        >
+          <RiCloseLine />
+        </Button>
       </EventComposerHeader>
       <EventComposerRow>
         <RiMapPinLine />
@@ -234,8 +273,10 @@ export function CalendarEventComposer({
         </EventComposerOption>
       </EventComposerRow>
       <EventComposerFooter>
-        {pickCalendar && (
+        {noCalendar && <ConnectCalendarPrompt />}
+        {pickCalendar && !noCalendar && (
           <CalendarPicker
+            groups={writable.groups}
             value={fields.calendarId}
             onChange={(calendarId) => set({ calendarId })}
           />
