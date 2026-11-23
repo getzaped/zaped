@@ -26,7 +26,7 @@ import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 
 const RETURN_URL = "http://localhost:3001/settings";
-const APP_RETURN_URL = "com.orblabs.zaped://integrations/google";
+const APP_RETURN_URL = "zaped://integrations/google";
 
 const db = createDb({ DATABASE_URL: "postgres://localhost:1/never-connected" });
 const repository = new Repository(db);
