@@ -30,7 +30,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import { format, isSameDay, parseISO, subDays } from "date-fns";
-import { useState, type ReactElement } from "react";
+import { useId, useState, type ReactElement } from "react";
 
 import { CalendarResponseStatus } from "@/constants/calendar";
 import type { ClockFormat } from "@/constants/preference";
@@ -38,6 +38,7 @@ import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
+import { useEventDisclosure } from "../hooks/use-event-disclosure";
 import { formatClock } from "../lib/dates";
 import { eventTitle } from "../lib/events";
 import { isAllDayEvent, isTimedEvent, type CalendarEvent } from "../types";
@@ -189,6 +190,7 @@ function CalendarEventEditor({ event, onDone }: { event: CalendarEvent; onDone: 
       submitLabel={CALENDAR_EVENT_COPY.SAVE}
       pickCalendar={false}
       onSubmit={save}
+      onClose={onDone}
     />
   );
 }
@@ -388,7 +390,13 @@ export function CalendarEventPopover({
   trigger: ReactElement;
   nativeButton?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const id = useId();
+  const open = useEventDisclosure((state) => state.openId === id);
+  const setOpenId = useEventDisclosure((state) => state.setOpenId);
+  const setOpen = (next: boolean) => {
+    if (next) setOpenId(id);
+    else if (useEventDisclosure.getState().openId === id) setOpenId(null);
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

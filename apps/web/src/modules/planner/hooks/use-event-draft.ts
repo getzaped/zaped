@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 import { MINUTES_PER_DAY, SNAP_MINUTES } from "../constants";
 import { clamp, minutesAt, snap, snapDown } from "../lib/grid";
+import { closeEventDisclosure } from "./use-event-disclosure";
 
 export type EventDraft = {
   day: Date;
@@ -18,6 +19,7 @@ export function useEventDraft(blockMinutes: number) {
 
   const begin = (day: Date, event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || event.target !== event.currentTarget) return;
+    if (closeEventDisclosure()) return;
     event.preventDefault();
     const column = event.currentTarget;
     const anchor = clamp(

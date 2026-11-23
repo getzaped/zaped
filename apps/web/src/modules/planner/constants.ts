@@ -164,6 +164,8 @@ export const CALENDAR_EVENT_COPY = {
   CREATE: "Create event",
   CALENDAR_LABEL: "Calendar",
   NO_CALENDAR: "No calendar to write to",
+  NO_CALENDAR_CONNECTED: "Connect a calendar to create events",
+  CONNECT_CALENDAR: "Connect",
   CREATE_FAILED: "Couldn't create the event. Try again.",
   UPDATE_FAILED: "Couldn't save the event. Try again.",
   DELETE_FAILED: "Couldn't delete the event. Try again.",
