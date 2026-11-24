@@ -27,7 +27,7 @@ export const resizableStory = defineStory({
   render: (a) => {
     const vertical = a.direction === "vertical";
     return (
-      <div className="h-90 w-160 overflow-hidden rounded-2xl border bg-background">
+      <div className="h-90 w-160 overflow-hidden rounded-md border bg-background">
         <ResizablePanelGroup
           key={String(a.direction)}
           orientation={vertical ? "vertical" : "horizontal"}

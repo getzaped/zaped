@@ -61,7 +61,7 @@ type BadgeColor = keyof typeof tones;
 type BadgeVariant = keyof (typeof tones)[BadgeColor];
 
 const badgeVariants = cva(
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap outline-none transition duration-200 ease-out focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:-mx-1 [&>svg]:shrink-0",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap outline-none transition duration-200 ease-out focus-visible:shadow-focus [&>svg]:pointer-events-none [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -70,8 +70,9 @@ const badgeVariants = cva(
         outline: "inset-ring inset-ring-current",
       },
       size: {
-        sm: "h-4 gap-1.5 px-2 text-2xs uppercase has-data-[slot=badge-dot]:gap-2 [&>svg]:size-3 [&>[data-slot=badge-dot]]:-mx-2",
-        default: "h-5 gap-1.5 px-2 text-xs [&>svg]:size-4 [&>[data-slot=badge-dot]]:-mx-1.5",
+        sm: "h-4 gap-1.5 px-2 text-2xs uppercase has-data-icon:gap-0.5 has-data-[icon=inline-start]:pl-1 has-data-[icon=inline-end]:pr-1 has-data-[slot=badge-dot]:pl-1.5 [&>svg]:size-3",
+        default:
+          "h-5 gap-1.5 px-2 text-xs has-data-icon:gap-0.5 has-data-[icon=inline-start]:pl-1 has-data-[icon=inline-end]:pr-1 [&>svg]:size-4",
       },
       square: { true: "", false: "" },
     },
@@ -131,10 +132,7 @@ function BadgeDot({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="badge-dot"
       aria-hidden="true"
-      className={cn(
-        "flex size-4 shrink-0 items-center justify-center before:size-1 before:rounded-full before:bg-current",
-        className,
-      )}
+      className={cn("size-1 shrink-0 rounded-full bg-current", className)}
       {...props}
     />
   );

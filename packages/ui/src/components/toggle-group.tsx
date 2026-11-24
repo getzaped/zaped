@@ -62,8 +62,8 @@ function ToggleGroupItem({
         toggleVariants({ variant: variant ?? context.variant, size: resolvedSize }),
         "shrink-0 focus:z-10",
         "data-[spacing=0]:rounded-none",
-        "group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-lg group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-lg group-data-horizontal/toggle-group:data-[spacing=0]:not-first:-ml-[1.5px]",
-        "group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-lg group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-lg group-data-vertical/toggle-group:data-[spacing=0]:not-first:-mt-[1.5px]",
+        "group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-md group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-md group-data-horizontal/toggle-group:data-[spacing=0]:not-first:-ml-[1.5px]",
+        "group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-md group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-md group-data-vertical/toggle-group:data-[spacing=0]:not-first:-mt-[1.5px]",
         "group-data-horizontal/toggle-group:data-[spacing=0]:data-[size=sm]:first:rounded-l-md group-data-horizontal/toggle-group:data-[spacing=0]:data-[size=sm]:last:rounded-r-md group-data-vertical/toggle-group:data-[spacing=0]:data-[size=sm]:first:rounded-t-md group-data-vertical/toggle-group:data-[spacing=0]:data-[size=sm]:last:rounded-b-md",
         className,
       )}

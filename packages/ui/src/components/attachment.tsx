@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 snap-start flex-wrap rounded-10 bg-background text-sm text-foreground inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus has-[>a,>button]:hover:bg-accent data-[state=error]:inset-ring-destructive",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 snap-start flex-wrap rounded-md bg-background text-sm text-foreground inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus has-[>a,>button]:hover:bg-accent data-[state=error]:inset-ring-destructive",
   {
     variants: {
       size: {
@@ -45,7 +45,7 @@ function Attachment({
 }
 
 const attachmentMediaVariants = cva(
-  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[state=error]/attachment:bg-destructive-lighter group-data-[state=error]/attachment:text-destructive [&>svg]:pointer-events-none [&>svg:not([class*='size-'])]:size-5 group-data-[orientation=vertical]/attachment:[&>svg:not([class*='size-'])]:size-6",
+  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[state=error]/attachment:bg-destructive-lighter group-data-[state=error]/attachment:text-destructive [&>svg]:pointer-events-none [&>svg:not([class*='size-'])]:size-5 group-data-[orientation=vertical]/attachment:[&>svg:not([class*='size-'])]:size-6",
   {
     variants: {
       variant: {

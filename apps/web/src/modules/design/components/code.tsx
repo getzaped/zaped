@@ -10,7 +10,7 @@ export function Code({ code }: { code: string }) {
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <div className="relative rounded-xl bg-muted inset-ring inset-ring-border">
+    <div className="relative rounded-md bg-muted inset-ring inset-ring-border">
       <pre className="overflow-x-auto p-4 pr-14 font-mono text-xs leading-5">{code}</pre>
       <Button
         variant="ghost"

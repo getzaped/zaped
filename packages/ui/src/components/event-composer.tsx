@@ -19,7 +19,7 @@ function EventComposerHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-composer-header"
-      className={cn("border-b border-border px-4 pt-4 pb-3", className)}
+      className={cn("border-b border-border pt-3 pr-3 pb-3 pl-4", className)}
       {...props}
     />
   );
@@ -93,7 +93,7 @@ function EventComposerFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-composer-footer"
-      className={cn("flex h-11 items-center gap-0.5 px-1", className)}
+      className={cn("flex h-13 items-center gap-0.5 px-3", className)}
       {...props}
     />
   );

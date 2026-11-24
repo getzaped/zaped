@@ -39,7 +39,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         showCloseButton={false}
-        className={cn("top-20 max-w-150 translate-y-0 overflow-hidden rounded-2xl", className)}
+        className={cn("top-20 max-w-150 translate-y-0 overflow-hidden", className)}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
@@ -128,7 +128,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-pointer items-center gap-3 rounded-10 px-3 py-2.5 text-sm text-foreground outline-none select-none transition duration-200 ease-out data-[selected=true]:bg-muted data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        "group/command-item relative flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm text-foreground outline-none select-none transition duration-200 ease-out data-[selected=true]:bg-muted data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
         className,
       )}
       {...props}

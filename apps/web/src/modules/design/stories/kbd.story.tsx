@@ -32,12 +32,12 @@ export const kbdStory = defineStory({
     <div className="flex flex-wrap items-center gap-6">
       <Keys a={a} />
       <Button variant="outline">
-        <RiSearch2Line />
+        <RiSearch2Line data-icon="inline-start" />
         Search
         <Keys a={a} />
       </Button>
       <Button>
-        <RiSearch2Line />
+        <RiSearch2Line data-icon="inline-start" />
         Search
         <Keys a={a} />
       </Button>

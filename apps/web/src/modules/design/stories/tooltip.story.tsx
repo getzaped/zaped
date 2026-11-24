@@ -33,7 +33,7 @@ export const tooltipStory = defineStory({
   },
   render: (a, theme) => (
     <div className="flex h-36 items-end">
-      <div className="flex h-11 items-center gap-0.5 rounded-xl bg-background p-1 shadow-md inset-ring inset-ring-border">
+      <div className="flex h-11 items-center gap-0.5 rounded-md bg-background p-1 shadow-md inset-ring inset-ring-border">
         {tools.map(({ label, key, Icon, color }, i) => (
           <Tooltip key={`${label}-${a.side}`} defaultOpen={i === 0}>
             <TooltipTrigger

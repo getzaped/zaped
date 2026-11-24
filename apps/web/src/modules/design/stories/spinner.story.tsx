@@ -21,7 +21,7 @@ export const spinnerStory = defineStory({
     if (a.context === "button")
       return (
         <Button disabled>
-          <Spinner className={size} />
+          <Spinner data-icon="inline-start" className={size} />
           Saving…
         </Button>
       );

@@ -11,7 +11,7 @@ function PlanDiff({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="plan-diff"
-      className={cn("overflow-hidden rounded-xl inset-ring inset-ring-border", className)}
+      className={cn("overflow-hidden rounded-md inset-ring inset-ring-border", className)}
       {...props}
     />
   );
