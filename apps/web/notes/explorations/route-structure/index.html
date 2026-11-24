@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Route Structure</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #ffffff;
+        --text: #17171a;
+        --muted: #6b6b76;
+        --line: #e3e3e8;
+        --add: #0f7b3f;
+        --add-bg: #e8f6ee;
+        --del: #b42318;
+        --del-bg: #fdecea;
+        --mod: #9a5b00;
+        --mod-bg: #fff4e0;
+        --pub: #2457c5;
+        --pub-bg: #e9effc;
+        --auth: #6b3fc4;
+        --auth-bg: #f0eafc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f0f11;
+          --surface: #18181b;
+          --text: #ececf0;
+          --muted: #9a9aa6;
+          --line: #2c2c32;
+          --add: #5fd38d;
+          --add-bg: #12301f;
+          --del: #f28b82;
+          --del-bg: #3a1714;
+          --mod: #f0b45a;
+          --mod-bg: #34260f;
+          --pub: #8fb0f5;
+          --pub-bg: #16233f;
+          --auth: #b9a0f0;
+          --auth-bg: #251b3d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 44px 0 12px;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0 0 8px;
+        max-width: 70ch;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      pre.tree {
+        margin: 0;
+        font:
+          13px/1.7 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .a {
+        color: var(--add);
+        background: var(--add-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .d {
+        color: var(--del);
+        background: var(--del-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+        text-decoration: line-through;
+      }
+      .m {
+        color: var(--mod);
+        background: var(--mod-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .c {
+        color: var(--muted);
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 760px) {
+        .flow {
+          grid-template-columns: 1fr;
+        }
+      }
+      .zone {
+        border-radius: 12px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+      }
+      .zone.root {
+        grid-column: 1 / -1;
+        background: var(--surface);
+      }
+      .zone.pub {
+        background: var(--pub-bg);
+        border-color: transparent;
+      }
+      .zone.auth {
+        background: var(--auth-bg);
+        border-color: transparent;
+        grid-column: span 2;
+      }
+      @media (max-width: 760px) {
+        .zone.auth {
+          grid-column: auto;
+        }
+      }
+      .zone b {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .zone.pub b {
+        color: var(--pub);
+      }
+      .zone.auth b {
+        color: var(--auth);
+      }
+      .zone ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      .zone small {
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
+      ol.steps {
+        margin: 0;
+        padding-left: 20px;
+      }
+      ol.steps li {
+        margin: 6px 0;
+      }
+      .phase {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 2px 10px;
+        margin-bottom: 8px;
+      }
+      .p1 {
+        background: var(--add-bg);
+        color: var(--add);
+      }
+      .p2 {
+        background: var(--mod-bg);
+        color: var(--mod);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Route structure</h1>
+      <p class="lead">
+        Make <code>/</code> the planner, remove the starter pages (the Better-T-Stack ASCII home and
+        the dashboard), and split the routes into two pathless groups. <code>_public</code> holds
+        the pages you use while signed out. <code>_protected</code> holds the app. The route tree
+        decides each page's layout, so the root header and the <code>staticData.bare</code> flag go
+        away.
+      </p>
+
+      <h2>Shape</h2>
+      <div class="flow">
+        <div class="zone root">
+          <b>__root</b
+          ><small
+            >Providers only: theme, Toaster, UpdateToast, devtools, HeadContent. No header and no
+            layout choice.</small
+          >
+        </div>
+        <div class="zone pub">
+          <b>_public</b>
+          <small
+            >Redirects to <code>/</code> if you're already signed in. Renders the centred auth shell
+            (logo and card).</small
+          >
+          <ul>
+            <li><code>/sign-in</code></li>
+            <li><code>/sign-up</code></li>
+            <li><code>/forgot-password</code></li>
+            <li><code>/reset-password?token=</code></li>
+          </ul>
+        </div>
+        <div class="zone auth">
+          <b>_protected</b>
+          <small
+            >Requires a session, otherwise redirects to <code>/sign-in?redirect=…</code>. Enforces
+            onboarding progress, loads preferences and renders PreferenceTheme. Each page provides
+            its own layout.</small
+          >
+          <ul>
+            <li><code>/</code>: planner</li>
+            <li><code>/onboarding</code></li>
+            <li><code>/settings</code>, <code>/settings/integrations</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>File tree: <code>apps/web/src/routes</code></h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Current</h3>
+          <pre class="tree">routes/
+├── __root.tsx            <span class="c">RootLayout + Header / bare flag</span>
+├── <span class="d">index.tsx</span>             <span class="c">ASCII HomePage</span>
+├── <span class="d">login.tsx</span>             <span class="c">sign-in / sign-up toggle</span>
+├── design.tsx
+└── _auth/
+    ├── route.tsx         <span class="c">session + onboarding gate</span>
+    ├── <span class="d">dashboard.tsx</span>
+    ├── <span class="d">planner.tsx</span>         <span class="c">bare</span>
+    ├── onboarding.tsx    <span class="c">bare</span>
+    ├── settings.tsx      <span class="c">bare</span>
+    └── settings/
+        ├── index.tsx
+        └── integrations.tsx</pre>
+        </div>
+        <div class="card">
+          <h3>Proposed</h3>
+          <pre class="tree">routes/
+├── <span class="m">__root.tsx</span>            <span class="c">providers only</span>
+├── design.tsx            <span class="c">dev only (see decisions)</span>
+├── <span class="a">_public/</span>
+│   ├── <span class="a">route.tsx</span>         <span class="c">signed-in → "/", AuthShell</span>
+│   ├── <span class="a">sign-in.tsx</span>
+│   ├── <span class="a">sign-up.tsx</span>
+│   ├── <span class="a">forgot-password.tsx</span>  <span class="c">phase 2</span>
+│   └── <span class="a">reset-password.tsx</span>   <span class="c">phase 2</span>
+└── <span class="m">_protected/</span>        <span class="c">renamed from _auth</span>
+    ├── <span class="m">route.tsx</span>         <span class="c">→ /sign-in?redirect=</span>
+    ├── <span class="a">index.tsx</span>         <span class="c">"/" PlannerPage + search</span>
+    ├── <span class="m">onboarding.tsx</span>    <span class="c">drop bare, done → "/"</span>
+    ├── <span class="m">settings.tsx</span>      <span class="c">drop bare</span>
+    └── settings/
+        ├── index.tsx
+        └── integrations.tsx</pre>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="a">added</span></span
+        ><span><span class="m">changed</span></span
+        ><span><span class="d">removed</span></span>
+      </div>
+
+      <h2>File tree: the rest of <code>apps/web/src</code></h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Current</h3>
+          <pre class="tree">app/
+├── router.tsx            <span class="c">StaticDataRouteOption.bare</span>
+└── layout/
+    ├── root-layout.tsx
+    └── <span class="d">header.tsx</span>
+modules/
+├── auth/
+│   ├── components/
+│   │   ├── google-sign-in-button.tsx
+│   │   ├── sign-in-form.tsx
+│   │   ├── sign-up-form.tsx
+│   │   └── <span class="d">user-menu.tsx</span>
+│   └── pages/
+│       └── <span class="d">login-page.tsx</span>
+├── <span class="d">home/</span>                 <span class="c">ASCII + ApiStatus</span>
+├── <span class="d">dashboard/</span>
+├── onboarding/  planner/  settings/  design/
+shared/components/
+└── <span class="d">mode-toggle.tsx</span>       <span class="c">only used by Header</span></pre>
+        </div>
+        <div class="card">
+          <h3>Proposed</h3>
+          <pre class="tree">app/
+├── <span class="m">router.tsx</span>            <span class="c">bare type removed</span>
+└── layout/
+    └── <span class="m">root-layout.tsx</span>   <span class="c">providers only</span>
+modules/
+├── auth/
+│   ├── <span class="a">constants.ts</span>      <span class="c">paths + copy</span>
+│   ├── components/
+│   │   ├── <span class="a">auth-shell.tsx</span>
+│   │   ├── google-sign-in-button.tsx
+│   │   ├── <span class="m">sign-in-form.tsx</span>   <span class="c">Link, → redirect | "/"</span>
+│   │   ├── <span class="m">sign-up-form.tsx</span>   <span class="c">Link, → "/onboarding"</span>
+│   │   ├── <span class="a">forgot-password-form.tsx</span>  <span class="c">p2</span>
+│   │   └── <span class="a">reset-password-form.tsx</span>   <span class="c">p2</span>
+│   └── pages/
+│       ├── <span class="a">sign-in-page.tsx</span>
+│       ├── <span class="a">sign-up-page.tsx</span>
+│       ├── <span class="a">forgot-password-page.tsx</span>  <span class="c">p2</span>
+│       └── <span class="a">reset-password-page.tsx</span>   <span class="c">p2</span>
+├── onboarding/  planner/  settings/  design/</pre>
+        </div>
+      </div>
+
+      <h2>Route behaviour</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Signed out</th>
+              <th>Signed in, onboarding incomplete</th>
+              <th>Signed in, onboarded</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/</code></td>
+              <td>→ <code>/sign-in?redirect=/</code></td>
+              <td>→ <code>/onboarding</code></td>
+              <td>Planner</td>
+            </tr>
+            <tr>
+              <td><code>/settings/*</code></td>
+              <td>→ <code>/sign-in?redirect=…</code></td>
+              <td>→ <code>/onboarding</code></td>
+              <td>Settings</td>
+            </tr>
+            <tr>
+              <td><code>/onboarding</code></td>
+              <td>→ <code>/sign-in</code></td>
+              <td>Onboarding</td>
+              <td>→ <code>/</code></td>
+            </tr>
+            <tr>
+              <td><code>/sign-in</code>, <code>/sign-up</code></td>
+              <td>Form</td>
+              <td colspan="2">
+                → <code>/</code> (the <code>_protected</code> gate then routes to onboarding if
+                needed)
+              </td>
+            </tr>
+            <tr>
+              <td><code>/forgot-password</code>, <code>/reset-password</code></td>
+              <td>Form</td>
+              <td colspan="2">→ <code>/</code></td>
+            </tr>
+            <tr>
+              <td><code>/planner</code>, <code>/login</code>, <code>/dashboard</code></td>
+              <td colspan="3">
+                Removed, so these show the 404. Staging only, so no redirects need keeping.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Things outside <code>routes/</code> that point at old paths</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Where</th>
+              <th>Now</th>
+              <th>Becomes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>modules/onboarding/constants.ts</code> PLANNER_PATH</td>
+              <td><code>/planner</code></td>
+              <td><code>/</code></td>
+            </tr>
+            <tr>
+              <td><code>modules/settings/constants.ts</code> PLANNER_PATH</td>
+              <td><code>/planner</code></td>
+              <td><code>/</code></td>
+            </tr>
+            <tr>
+              <td><code>planner-toolbar.tsx</code> sign-out ROOT_PATH</td>
+              <td><code>/</code> (the ASCII home page)</td>
+              <td><code>/sign-in</code></td>
+            </tr>
+            <tr>
+              <td><code>sign-in-form.tsx</code> / <code>sign-up-form.tsx</code> onSuccess</td>
+              <td><code>/dashboard</code></td>
+              <td><code>redirect</code> search param, falling back to <code>/</code></td>
+            </tr>
+            <tr>
+              <td><code>google-sign-in-button.tsx</code> callbackURL</td>
+              <td><code>/dashboard</code></td>
+              <td><code>/</code></td>
+            </tr>
+            <tr>
+              <td>
+                <code>_protected/route.tsx</code> (was <code>_auth</code>) unauthenticated redirect
+              </td>
+              <td><code>/login</code></td>
+              <td><code>/sign-in?redirect=&lt;href&gt;</code></td>
+            </tr>
+            <tr>
+              <td>Server <code>WEB_ROUTES.CALENDAR_RETURN</code></td>
+              <td><code>/settings/integrations</code></td>
+              <td>Unchanged</td>
+            </tr>
+            <tr>
+              <td>oRPC <code>privateData</code></td>
+              <td>Only the dashboard uses it</td>
+              <td>Leave it for now and remove it in an API cleanup</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Plan</h2>
+      <div class="grid2">
+        <div class="card">
+          <span class="phase p1">Phase 1: this PR</span>
+          <ol class="steps">
+            <li>
+              Rename <code>routes/_auth</code> to <code>routes/_protected</code> with
+              <code>git mv</code> and update each <code>createFileRoute("/_auth/…")</code> id.
+            </li>
+            <li>
+              Move the planner route to <code>_protected/index.tsx</code> as <code>/</code>, keeping
+              <code>validateSearch</code>.
+            </li>
+            <li>
+              Delete the <code>index.tsx</code>, <code>login.tsx</code> and
+              <code>_auth/dashboard.tsx</code> routes, the <code>home</code> and
+              <code>dashboard</code> modules, <code>header.tsx</code>,
+              <code>user-menu.tsx</code> and <code>mode-toggle.tsx</code>.
+            </li>
+            <li>
+              Reduce <code>root-layout.tsx</code> to providers, and remove <code>bare</code> from
+              <code>router.tsx</code> and the three routes that set it.
+            </li>
+            <li>
+              Add a <code>_public/route.tsx</code> guard and an <code>AuthShell</code> layout.
+            </li>
+            <li>
+              Split the login page into <code>/sign-in</code> and <code>/sign-up</code> pages. The
+              forms link to each other instead of toggling state.
+            </li>
+            <li>
+              Add a <code>redirect</code> search param to the <code>_protected</code> gate and to
+              sign-in.
+            </li>
+            <li>Update the paths in the table above, then regenerate the route tree.</li>
+            <li>Check signed-out, new-user and returning-user flows in the CDP browser.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <span class="phase p2">Phase 2: after SES is planned</span>
+          <ol class="steps">
+            <li>Send email through SES: add an email service in the server and the env vars.</li>
+            <li>
+              Add <code>sendResetPassword</code> to <code>emailAndPassword</code> in
+              <code>packages/auth</code>, pointing the reset URL at <code>/reset-password</code>.
+            </li>
+            <li>
+              Add the <code>/forgot-password</code> page using
+              <code>authClient.requestPasswordReset</code>, with the same response whether or not
+              the email exists.
+            </li>
+            <li>
+              Add the <code>/reset-password?token=</code> page using
+              <code>authClient.resetPassword</code>. Handle invalid or expired tokens.
+            </li>
+            <li>
+              Optionally add email verification (<code>/verify-email</code>) on the same mailer.
+            </li>
+          </ol>
+          <p class="c" style="margin: 10px 0 0; font-size: 14px">
+            The forgot-password and reset-password routes wait for phase 2. Without a sender,
+            better-auth rejects reset requests, so shipping the pages early would leave a broken
+            form.
+          </p>
+        </div>
+      </div>
+
+      <h2>Decisions</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Proposed default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/design</code> (component gallery)</td>
+              <td>
+                Keep it public outside both groups but register it only in dev
+                (<code>import.meta.env.DEV</code>). The alternative is to move it under
+                <code>_protected</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>Theme toggle once the header is gone</td>
+              <td>
+                The planner toolbar account menu already toggles the theme, and settings has the
+                preference, so nothing is lost. Auth pages follow the system theme.
+              </td>
+            </tr>
+            <tr>
+              <td>Where sign-up lands</td>
+              <td>
+                <code>/</code>, then the gate sends new users to <code>/onboarding</code>. Pages
+                don't need special cases.
+              </td>
+            </tr>
+            <tr>
+              <td>A marketing or landing page at <code>/</code> for signed-out visitors</td>
+              <td>
+                None. Signed-out visitors go straight to <code>/sign-in</code>. A landing page can
+                live on a separate site later.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>
