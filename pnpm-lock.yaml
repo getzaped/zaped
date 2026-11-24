@@ -333,6 +333,9 @@ importers:
       '@zaped/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@zaped/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       better-auth:
         specifier: 'catalog:'
         version: 1.7.12(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(next@16.4.5(@babel/core@7.29.13(supports-color@8.1.1))(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.18)(vitest@5.1.1(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)))
@@ -525,9 +528,6 @@ importers:
 
   packages/api:
     dependencies:
-      '@aws-sdk/client-sesv2':
-        specifier: ^3.1175.0
-        version: 3.1175.0
       '@googleapis/calendar':
         specifier: ^20.2.0
         version: 20.2.0(supports-color@8.1.1)
@@ -632,6 +632,25 @@ importers:
       varlock:
         specifier: 'catalog:'
         version: 1.23.0
+
+  packages/email:
+    dependencies:
+      '@aws-sdk/client-sesv2':
+        specifier: ^3.1175.0
+        version: 3.1175.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.6
+      '@zaped/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/jobs:
     dependencies:

@@ -1,0 +1,22 @@
+{
+  "name": "@zaped/email",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./templates/*": "./templates/*"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "check-types": "tsc -b",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1175.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@zaped/config": "workspace:*",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.1"
+  }
+}
