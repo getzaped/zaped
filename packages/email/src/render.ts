@@ -1,10 +1,5 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-
-import { EMAIL_ERRORS, EMAIL_LAYOUT, TEMPLATE_PACKAGE_PATH } from "./constants";
-
-const require = createRequire(import.meta.url);
-const cache = new Map<string, string>();
+import { EMAIL_ERRORS, LAYOUT_SLOTS, TemplateFormat } from "./constants";
+import type { TemplateSource, TemplateVariables } from "./types";
 
 const PLACEHOLDER = /\{\{\{\s*(\w+)\s*\}\}\}|\{\{\s*(\w+)\s*\}\}/g;
 
@@ -16,36 +11,51 @@ export const escapeHtml = (value: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-export function loadTemplate(file: string) {
-  const cached = cache.get(file);
-  if (cached !== undefined) return cached;
-  const source = readFileSync(require.resolve(`${TEMPLATE_PACKAGE_PATH}/${file}`), "utf8");
-  cache.set(file, source);
-  return source;
-}
+const identity = (value: string) => value;
 
 export function fill(
-  name: string,
+  file: string,
   source: string,
-  variables: Record<string, string>,
+  variables: TemplateVariables,
   escape: (value: string) => string,
 ) {
   return source.replace(PLACEHOLDER, (_match, raw?: string, escaped?: string) => {
     const key = (raw ?? escaped) as string;
     const value = variables[key];
-    if (value === undefined) throw new Error(EMAIL_ERRORS.MISSING_VARIABLE(name, key));
+    if (value === undefined) throw new Error(EMAIL_ERRORS.MISSING_VARIABLE(file, key));
     return raw ? value : escape(value);
   });
 }
 
-export function renderTemplate(name: string, subject: string, variables: Record<string, string>) {
-  const content = fill(name, loadTemplate(`${name}.html`), variables, escapeHtml);
-  const html = fill(
-    EMAIL_LAYOUT,
-    loadTemplate(`${EMAIL_LAYOUT}.html`),
-    { subject, content },
-    escapeHtml,
-  );
-  const text = fill(name, loadTemplate(`${name}.txt`), variables, (value) => value);
-  return { html, text };
+export const templateFile = (name: string, format: TemplateFormat) => `${name}.${format}`;
+
+export type RendererOptions = {
+  source: TemplateSource;
+  layout?: string;
+};
+
+export function createRenderer({ source, layout }: RendererOptions) {
+  const renderFile = (name: string, format: TemplateFormat, variables: TemplateVariables) => {
+    const file = templateFile(name, format);
+    return fill(
+      file,
+      source.read(file),
+      variables,
+      format === TemplateFormat.HTML ? escapeHtml : identity,
+    );
+  };
+
+  return {
+    render(name: string, subject: string, variables: TemplateVariables) {
+      const body = renderFile(name, TemplateFormat.HTML, variables);
+      const html = layout
+        ? renderFile(layout, TemplateFormat.HTML, {
+            [LAYOUT_SLOTS.SUBJECT]: subject,
+            [LAYOUT_SLOTS.CONTENT]: body,
+          })
+        : body;
+      const text = renderFile(name, TemplateFormat.TEXT, variables);
+      return { html, text };
+    },
+  };
 }

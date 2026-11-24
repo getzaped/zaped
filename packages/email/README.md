@@ -1,44 +1,37 @@
 # @zaped/email
 
-Transactional email: templates on disk, rendered with `{{placeholders}}`, sent through a swappable provider.
+A small, app-agnostic engine for transactional email. It has no templates, copy or branding of its own. The app passes in its templates and chooses a provider.
 
 ```ts
-const mailer = createMailer({ provider: EmailProvider.SES, from, region });
-await mailer.send(EmailTemplate.PASSWORD_RESET, user.email, { name: user.name, url });
+const templates = defineTemplates({
+  "password-reset": defineTemplate<{ name: string; url: string }>({
+    subject: "Reset your password",
+  }),
+});
+
+const mailer = createMailer({
+  sender: createSender({ provider: EmailProvider.SES, from, region }),
+  templates,
+  source: createFileSource("/path/to/templates", { cache: true }),
+  layout: "layout",
+});
+
+await mailer.send("password-reset", user.email, { name: user.name, url });
 ```
 
-## Layout
+## Pieces
 
-```
-templates/
-  layout.html            shared wrapper; the email body goes into {{{content}}}
-  password-reset.html    HTML body
-  password-reset.txt     plain-text body
-src/
-  constants.ts           EmailTemplate, EmailProvider, subjects
-  types.ts               TemplateVariables: the values each template needs
-  render.ts              loads templates, fills placeholders
-  mailer.ts              Mailer and createMailer
-  providers/             one file per provider (log, ses)
-```
-
-`{{name}}` is HTML-escaped in `.html` files and inserted as-is in `.txt` files. `{{{name}}}` is never escaped and is only for trusted markup, such as `{{{content}}}` in the layout. A placeholder with no value throws, so a typo fails loudly instead of sending a broken email.
-
-## Add an email
-
-1. Add `templates/<name>.html` and `templates/<name>.txt`.
-2. In `src/constants.ts`, add a member to `EmailTemplate` with the value `<name>`, plus its subject in `EMAIL_SUBJECTS`.
-3. In `src/types.ts`, add the template's variables to `TemplateVariables`.
-4. Call `mailer.send(EmailTemplate.<NAME>, to, variables)`. The variables are type-checked against step 3.
+| Piece                                | Job                                                                                                                                                                                                                                                  |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defineTemplate` / `defineTemplates` | Declare each email's subject (a string or a function of the variables) and its variables type. `send` is checked against it.                                                                                                                         |
+| `TemplateSource`                     | Where template files come from. `createFileSource(dir)` reads `<name>.html` and `<name>.txt` from disk, and can cache. `createMemorySource(files)` is for tests.                                                                                     |
+| Renderer                             | Fills `{{key}}` (HTML-escaped in `.html`, raw in `.txt`) and `{{{key}}}` (never escaped, for trusted markup). With a layout, the body goes into the layout's `{{{content}}}` and the subject into `{{subject}}`. A placeholder with no value throws. |
+| `EmailSender`                        | Delivers a rendered message. Built in: `ses` (SES v2, default AWS credential chain) and `log` (stdout).                                                                                                                                              |
+| `createMailer`                       | Puts the pieces together and checks every registered template, plus the layout, exists before returning.                                                                                                                                             |
 
 ## Add a provider
 
-1. Add `src/providers/<provider>.provider.ts` with a class that implements `EmailSender` (`send(message)`).
-2. Add a member to `EmailProvider`, add its config to `MailerConfig`, and add a case in `createSender` in `src/mailer.ts`.
-3. Map the server env to the new config in `apps/server/src/config/app.config.ts`.
+1. Add `src/providers/<provider>.sender.ts` with a class implementing `EmailSender`.
+2. Add a member to `EmailProvider`, add its config to `SenderConfig`, and add a case in `createSender` (`src/providers/index.ts`).
 
-Templates and callers don't change.
-
-## Local development
-
-`EMAIL_PROVIDER=log` (the server default) prints each email, links included, to stdout instead of sending it.
+Apps then only change the config they pass to `createSender`.

@@ -1,7 +1,7 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 import { describe, expect, it, vi } from "vitest";
 
-import { SesEmailSender } from "./ses.provider";
+import { SesEmailSender } from "./ses.sender";
 
 describe("SesEmailSender", () => {
   it("sends a simple text and HTML email from the configured address", async () => {

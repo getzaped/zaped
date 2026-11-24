@@ -2,8 +2,7 @@
   "name": "@zaped/email",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./templates/*": "./templates/*"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "build": "tsc -b",
