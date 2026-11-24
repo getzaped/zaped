@@ -1,5 +1,4 @@
-import { RiArrowDownSLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
+import { RiArrowDownSLine, RiCloseLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
 import { Button } from "@zaped/ui/components/button";
 import { Checkbox } from "@zaped/ui/components/checkbox";
 import { ChipSwatch } from "@zaped/ui/components/chip";
@@ -25,10 +24,8 @@ import {
 import { Kbd } from "@zaped/ui/components/kbd";
 import { useState, type FormEvent } from "react";
 
-import { WRITABLE_CALENDAR_ROLES } from "@/constants/calendar";
-import { orpc } from "@/shared/lib/orpc";
-
 import { CALENDAR_EVENT_COPY } from "../constants";
+import { useWritableCalendars, type WritableGroup } from "../hooks/use-writable-calendars";
 import {
   eventTimesOf,
   localTimeZone,
@@ -47,33 +44,15 @@ export type ComposerFields = {
 
 const TIME_INPUT = "w-auto flex-none tabular-nums";
 
-type WritableGroup = {
-  id: string;
-  email: string;
-  calendars: { id: string; name: string; color: string; isDefault: boolean }[];
-};
-
-function useWritableCalendars(): WritableGroup[] {
-  const { data: connections = [] } = useQuery(orpc.calendar.getConnections.queryOptions());
-  return connections
-    .map((connection) => ({
-      id: connection.id,
-      email: connection.email,
-      calendars: connection.calendars.filter((calendar) =>
-        WRITABLE_CALENDAR_ROLES.has(calendar.accessRole),
-      ),
-    }))
-    .filter((group) => group.calendars.length > 0);
-}
-
 function CalendarPicker({
+  groups,
   value,
   onChange,
 }: {
+  groups: WritableGroup[];
   value: string | undefined;
   onChange: (calendarId: string) => void;
 }) {
-  const groups = useWritableCalendars();
   const choices = groups.flatMap((group) => group.calendars);
   const current =
     choices.find((calendar) => calendar.id === value) ??
@@ -177,15 +156,18 @@ export function CalendarEventComposer({
   submitLabel,
   pickCalendar,
   onSubmit,
+  onClose,
 }: {
   initial: ComposerFields;
   submitLabel: string;
   pickCalendar: boolean;
   onSubmit: (fields: ComposerFields) => void;
+  onClose: () => void;
 }) {
   const [fields, setFields] = useState(initial);
   const set = (patch: Partial<ComposerFields>) =>
     setFields((current) => ({ ...current, ...patch }));
+  const writable = useWritableCalendars();
 
   const valid =
     Boolean(fields.title.trim()) && eventTimesOf(fields.times, localTimeZone()) !== null;
@@ -198,20 +180,32 @@ export function CalendarEventComposer({
 
   return (
     <EventComposer onSubmit={submit} className="w-full">
-      <EventComposerHeader>
-        <EventComposerTitle
-          autoFocus
-          value={fields.title}
-          placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-          aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-          onChange={(event) => set({ title: event.target.value })}
-        />
-        <EventComposerDescription
-          value={fields.description}
-          placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-          aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-          onChange={(event) => set({ description: event.target.value })}
-        />
+      <EventComposerHeader className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <EventComposerTitle
+            autoFocus
+            value={fields.title}
+            placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+            aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+            onChange={(event) => set({ title: event.target.value })}
+          />
+          <EventComposerDescription
+            value={fields.description}
+            placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+            aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+            onChange={(event) => set({ description: event.target.value })}
+          />
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="-mt-0.5 -mr-1.5"
+          aria-label={CALENDAR_EVENT_COPY.CLOSE}
+          onClick={onClose}
+        >
+          <RiCloseLine />
+        </Button>
       </EventComposerHeader>
       <EventComposerRow>
         <RiMapPinLine />
@@ -236,6 +230,7 @@ export function CalendarEventComposer({
       <EventComposerFooter>
         {pickCalendar && (
           <CalendarPicker
+            groups={writable.groups}
             value={fields.calendarId}
             onChange={(calendarId) => set({ calendarId })}
           />

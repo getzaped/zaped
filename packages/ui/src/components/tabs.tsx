@@ -39,7 +39,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          "-z-10 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-md bg-background shadow-toggle transition-[translate,opacity]",
+          "-z-10 h-(--active-tab-height) translate-y-(--active-tab-top) rounded-md bg-raised shadow-toggle transition-[translate,opacity]",
         pill: "hidden",
         line: "top-auto -bottom-px h-0.5 bg-brand transition-[translate,width,opacity] group-data-vertical/tabs:hidden",
       },
@@ -109,7 +109,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       data-slot="tabs-trigger"
       className={cn(
         "relative inline-flex cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap outline-none transition duration-300 ease-out focus-visible:shadow-focus disabled:pointer-events-none disabled:text-disabled-foreground aria-disabled:pointer-events-none aria-disabled:text-disabled-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition [&_svg]:duration-300 [&_svg]:ease-out",
-        "group-data-[variant=default]/tabs-list:h-7 group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-1 group-data-[variant=default]/tabs-list:text-subtle-foreground group-data-[variant=default]/tabs-list:data-active:text-foreground group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
+        "group-data-[variant=default]/tabs-list:h-7 group-data-[variant=default]/tabs-list:rounded-md group-data-[variant=default]/tabs-list:px-1 group-data-[variant=default]/tabs-list:text-subtle-foreground group-data-[variant=default]/tabs-list:hover:text-muted-foreground group-data-[variant=default]/tabs-list:data-active:text-foreground group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=pill]/tabs-list:h-7 group-data-[variant=pill]/tabs-list:gap-1.5 group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-2.5 group-data-[variant=pill]/tabs-list:text-[13px] group-data-[variant=pill]/tabs-list:text-muted-foreground group-data-[variant=pill]/tabs-list:hover:bg-muted group-data-[variant=pill]/tabs-list:hover:text-foreground group-data-[variant=pill]/tabs-list:data-active:bg-muted group-data-[variant=pill]/tabs-list:data-active:text-foreground group-data-[variant=pill]/tabs-list:data-active:inset-ring group-data-[variant=pill]/tabs-list:data-active:inset-ring-border group-data-[variant=pill]/tabs-list:[&>svg]:size-3.75",
         "group-data-[variant=line]/tabs-list:h-12 group-data-[variant=line]/tabs-list:rounded-md group-data-[variant=line]/tabs-list:py-3.5 group-data-[variant=line]/tabs-list:text-muted-foreground group-data-[variant=line]/tabs-list:data-active:text-foreground group-data-[variant=line]/tabs-list:data-active:[&>svg]:text-brand group-data-[variant=line]/tabs-list:[&>svg]:size-5",
         "group-data-vertical/tabs:group-data-[variant=line]/tabs-list:h-auto group-data-vertical/tabs:group-data-[variant=line]/tabs-list:w-full group-data-vertical/tabs:group-data-[variant=line]/tabs-list:justify-start group-data-vertical/tabs:group-data-[variant=line]/tabs-list:rounded-lg group-data-vertical/tabs:group-data-[variant=line]/tabs-list:p-2 group-data-vertical/tabs:group-data-[variant=line]/tabs-list:text-left group-data-vertical/tabs:group-data-[variant=line]/tabs-list:hover:bg-muted group-data-vertical/tabs:group-data-[variant=line]/tabs-list:data-active:bg-muted",
