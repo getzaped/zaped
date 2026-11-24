@@ -6,7 +6,7 @@ function Toolbar({ className, ...props }: ToolbarPrimitive.Root.Props) {
     <ToolbarPrimitive.Root
       data-slot="toolbar"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-[14px] bg-[color:color-mix(in_srgb,var(--background)_88%,transparent)] p-1 shadow-md inset-ring inset-ring-border backdrop-blur-lg",
+        "inline-flex items-center gap-0.5 rounded-float bg-[color:color-mix(in_srgb,var(--background)_88%,transparent)] p-1 shadow-md inset-ring inset-ring-border backdrop-blur-lg",
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ function ToolbarButton({
       data-slot="toolbar-button"
       data-tone={tone}
       className={cn(
-        "grid size-9 cursor-pointer place-items-center rounded-10 text-muted-foreground outline-none transition duration-200 ease-out [&>svg]:size-4.5",
+        "grid size-9 cursor-pointer place-items-center rounded-float-inset-4 text-muted-foreground outline-none transition duration-200 ease-out [&>svg]:size-4.5",
         "hover:bg-accent hover:text-foreground focus-visible:shadow-focus data-popup-open:bg-muted data-popup-open:text-foreground",
         "data-[tone=ai]:[&>svg]:text-purple-base",
         className,

@@ -60,7 +60,7 @@ function DisconnectDialog({
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>{CALENDAR_COPY.CANCEL}</DialogClose>
           <Button color="destructive" disabled={pending} onClick={confirm}>
-            {pending && <Spinner />}
+            {pending && <Spinner data-icon="inline-start" />}
             {CALENDAR_COPY.DISCONNECT}
           </Button>
         </DialogFooter>
@@ -115,7 +115,11 @@ function ConnectionCard({
             </Button>
           ) : (
             <Button variant="outline" size="sm" disabled={syncing} onClick={onSync}>
-              {syncing ? <Spinner /> : <RiRefreshLine />}
+              {syncing ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <RiRefreshLine data-icon="inline-start" />
+              )}
               {CALENDAR_COPY.SYNC}
             </Button>
           )}
@@ -175,7 +179,11 @@ export function CalendarConnections() {
                 disabled={isConnecting}
                 onClick={connect}
               >
-                {isConnecting ? <Spinner /> : <RiAddLine />}
+                {isConnecting ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <RiAddLine data-icon="inline-start" />
+                )}
                 {connections.length === 0 ? CALENDAR_COPY.CONNECT : CALENDAR_COPY.CONNECT_ANOTHER}
               </Button>
             </div>

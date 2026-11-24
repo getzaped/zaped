@@ -25,7 +25,7 @@ export function Choice<T extends string | number>({
     >
       {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => (
         <ToggleGroupItem key={String(optionValue)} value={String(optionValue)}>
-          {Icon && <Icon />}
+          {Icon && <Icon data-icon="inline-start" />}
           {optionLabel}
         </ToggleGroupItem>
       ))}

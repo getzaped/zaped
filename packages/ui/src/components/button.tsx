@@ -7,17 +7,19 @@ const buttonVariants = cva(
     "relative inline-flex shrink-0 cursor-pointer items-center justify-center text-sm font-medium whitespace-nowrap outline-none select-none",
     "inset-ring inset-ring-transparent transition duration-200 ease-out",
     "disabled:pointer-events-none disabled:opacity-40",
-    "[&_svg]:pointer-events-none [&_svg]:-mx-1 [&_svg]:size-5 [&_svg]:shrink-0",
+    "[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+    "has-data-icon:[&>[data-slot=kbd]]:ml-1",
   ],
   {
     variants: {
       variant: { default: "", secondary: "", outline: "", ghost: "", link: "" },
       color: { neutral: "", brand: "", destructive: "" },
       size: {
-        xs: "h-7 gap-2.5 rounded-lg px-2",
-        sm: "h-8 gap-2.5 rounded-lg px-2.5",
-        default: "h-9 gap-3 rounded-lg px-3",
-        lg: "h-10 gap-3 rounded-10 px-3.5",
+        xs: "h-7 gap-2.5 rounded-lg px-2 has-data-icon:gap-1.5 has-data-[icon=inline-start]:pl-1 has-data-[icon=inline-end]:pr-1",
+        sm: "h-8 gap-2.5 rounded-lg px-2.5 has-data-icon:gap-1.5 has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5",
+        default:
+          "h-9 gap-3 rounded-lg px-3 has-data-icon:gap-2 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2",
+        lg: "h-10 gap-3 rounded-10 px-3.5 has-data-icon:gap-2 has-data-[icon=inline-start]:pl-2.5 has-data-[icon=inline-end]:pr-2.5",
         "icon-xs": "size-7 rounded-lg",
         "icon-sm": "size-8 rounded-lg",
         icon: "size-9 rounded-lg",
@@ -109,7 +111,8 @@ const buttonVariants = cva(
 
       {
         variant: "link",
-        className: "h-auto px-0 underline-offset-4 hover:underline focus-visible:underline",
+        className:
+          "h-auto px-0 underline-offset-4 hover:underline focus-visible:underline has-data-[icon=inline-start]:pl-0 has-data-[icon=inline-end]:pr-0",
       },
       {
         variant: "link",

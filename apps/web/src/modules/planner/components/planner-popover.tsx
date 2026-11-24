@@ -38,7 +38,7 @@ function NewEventContent({ times }: { times: ComposerTimes }) {
 
   if (noCalendar) {
     return (
-      <div className="w-90 p-4">
+      <div className="w-90 p-3">
         <ConnectCalendarCard onClose={close} />
       </div>
     );
@@ -63,7 +63,7 @@ function PlannerPopoverContent({ payload }: { payload: PlannerPopoverPayload }) 
       align="start"
       showArrow={false}
       initialFocus={(openType) => openType === "keyboard"}
-      className="rounded-[20px] p-0"
+      className="p-0"
     >
       {payload.type === PlannerPopoverType.EVENT ? (
         <CalendarEventCard key={payload.event.id} event={payload.event} />
