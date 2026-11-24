@@ -1,5 +1,5 @@
 import { Button } from "@zaped/ui/components/button";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { AUTH_COPY, HOME_PATH, SIGN_IN_PATH } from "../constants";
 import { authClient } from "../lib/auth-client";

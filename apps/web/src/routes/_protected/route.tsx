@@ -3,6 +3,7 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { SIGN_IN_PATH, authClient } from "@/modules/auth";
 import { ONBOARDING_PATH } from "@/modules/onboarding";
 import { PreferenceTheme } from "@/shared/components/preference-theme";
+import { CalendarNotices } from "@/shared/notices/calendar-notices";
 import { ProgressTrack } from "@/shared/progress/constants";
 import { requireProgress } from "@/shared/progress/require-progress";
 import { hydratePreferences } from "@/shared/stores/preferences";
@@ -11,6 +12,7 @@ function AuthLayout() {
   return (
     <>
       <PreferenceTheme />
+      <CalendarNotices />
       <Outlet />
     </>
   );

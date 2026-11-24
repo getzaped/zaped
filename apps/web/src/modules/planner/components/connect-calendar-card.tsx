@@ -2,7 +2,7 @@ import { RiCalendar2Line } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@zaped/ui/components/button";
 import { Spinner } from "@zaped/ui/components/spinner";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { orpc } from "@/shared/lib/orpc";
 
