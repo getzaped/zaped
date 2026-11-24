@@ -14,3 +14,5 @@ index.ts                 Email enum, Emails (the data each email needs), subject
 3. Send it: `mailer.send(Email.<NAME>, { to, subject: EMAIL_SUBJECTS[Email.<NAME>], data })`. The name and the data are type-checked.
 
 Templates are read once when the server starts, so a missing file stops it from booting. Restart the dev server after editing a template.
+
+Every send is logged as `email_sent` (with the SES message ID) or `email_failed` (with the error), along with the template and user ID. Outside production the log also carries the link from the email, so password reset can be tested locally without AWS credentials. In production links are never logged, because they contain live tokens.

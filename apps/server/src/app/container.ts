@@ -6,7 +6,7 @@ import { log } from "evlog";
 
 import { createAppConfig } from "../config/app.config";
 import { ENV, desktopOrigins } from "../config/env.server";
-import { EMAIL_SUBJECTS, Email, type Emails, loadEmailTemplates } from "../emails";
+import { EMAIL_LOG, EMAIL_SUBJECTS, Email, type Emails, loadEmailTemplates } from "../emails";
 
 const config = createAppConfig(ENV);
 
@@ -22,15 +22,19 @@ const service = new Service(repository, config.service);
 export const auth = createAuth(config.auth, db, desktopOrigins, {
   onUserCreated: (user) => service.list.ensureInbox(user.id),
   sendResetPassword: async ({ user, url }) => {
+    const event = {
+      template: Email.PASSWORD_RESET,
+      userId: user.id,
+      ...(ENV.NODE_ENV === "production" ? {} : { url }),
+    };
     void mailer
       .send(Email.PASSWORD_RESET, {
         to: user.email,
         subject: EMAIL_SUBJECTS[Email.PASSWORD_RESET],
         data: { name: user.name, url },
       })
-      .catch((error: unknown) =>
-        log.error({ action: "password_reset_email", userId: user.id, error }),
-      );
+      .then((messageId) => log.info({ action: EMAIL_LOG.SENT, ...event, messageId }))
+      .catch((error: unknown) => log.error({ action: EMAIL_LOG.FAILED, ...event, error }));
   },
 });
 
