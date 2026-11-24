@@ -93,7 +93,7 @@ function EventComposerFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-composer-footer"
-      className={cn("flex h-11 items-center gap-0.5 px-1", className)}
+      className={cn("flex h-13 items-center gap-0.5 pr-3 pl-1.5", className)}
       {...props}
     />
   );
