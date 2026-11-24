@@ -38,6 +38,7 @@ import {
 } from "../lib/dates";
 import { allDayOn, eventTitle, isDeclined, segmentsOn, type EventSegment } from "../lib/events";
 import { usePlannerLists } from "../lists-context";
+import { closeEventDisclosure } from "../hooks/use-event-disclosure";
 import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { AllDayCalendarEvent, CalendarEvent, ScheduledTodo, TodoActions } from "../types";
 import { CalendarEventPopover } from "./calendar-event-card";
@@ -256,7 +257,8 @@ export function MonthPane({
               weekend={shaded(day)}
               target={Boolean(dnd.drag?.target && isSameDay(dnd.drag.target.day, day))}
               onClick={(event) => {
-                if (event.target === event.currentTarget) setDraftDay(day);
+                if (event.target === event.currentTarget && !closeEventDisclosure())
+                  setDraftDay(day);
               }}
             >
               <MonthGridDate aria-label={label} onClick={() => onOpenDay(day)}>

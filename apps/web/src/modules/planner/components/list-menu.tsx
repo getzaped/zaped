@@ -107,7 +107,7 @@ function ListRow({
   onEdit: () => void;
 }) {
   return (
-    <div className="group/list-row flex items-center rounded-md hover:bg-muted">
+    <div className="group/list-row flex items-center rounded-md hover:bg-accent">
       <button
         type="button"
         onClick={onSelect}

@@ -23,7 +23,7 @@ function CheckListItem({ className, ...props }: ComponentProps<"label">) {
     <label
       data-slot="check-list-item"
       className={cn(
-        "flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium text-muted-foreground transition duration-200 ease-out select-none hover:bg-muted hover:text-foreground has-data-unchecked:text-subtle-foreground",
+        "flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium text-muted-foreground transition duration-200 ease-out select-none hover:bg-accent hover:text-foreground has-data-unchecked:text-subtle-foreground",
         className,
       )}
       {...props}

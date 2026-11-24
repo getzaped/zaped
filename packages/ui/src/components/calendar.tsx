@@ -181,7 +181,7 @@ function CalendarDayButton({
       data-outside={modifiers.outside || undefined}
       className={cn(
         "flex size-(--cell) cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground tabular-nums outline-none transition duration-200 ease-out",
-        "hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground",
+        "hover:bg-accent hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground",
         "data-outside:text-disabled-foreground data-today:text-brand",
         "group-data-[size=sm]/calendar:data-today:bg-brand group-data-[size=sm]/calendar:data-today:text-white",
         "data-selected-single:bg-brand data-selected-single:text-white data-range-end:bg-brand data-range-end:text-white",
