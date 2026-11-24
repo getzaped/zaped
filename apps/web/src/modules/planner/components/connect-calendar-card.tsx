@@ -32,7 +32,7 @@ export function ConnectCalendarCard({ onClose }: { onClose: () => void }) {
           {CALENDAR_EVENT_COPY.NOT_NOW}
         </Button>
         <Button size="sm" autoFocus disabled={connect.isPending} onClick={() => connect.mutate({})}>
-          {connect.isPending && <Spinner />}
+          {connect.isPending && <Spinner data-icon="inline-start" />}
           {CALENDAR_EVENT_COPY.CONNECT_ACTION}
         </Button>
       </div>

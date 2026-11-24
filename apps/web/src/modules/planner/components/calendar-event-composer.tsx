@@ -65,7 +65,6 @@ function CalendarPicker({
           <Button
             variant="ghost"
             size="xs"
-            className="pl-1"
             aria-label={CALENDAR_EVENT_COPY.CALENDAR_LABEL}
             disabled={choices.length === 0}
           />
@@ -77,7 +76,7 @@ function CalendarPicker({
         <span className="max-w-40 truncate">
           {current?.name ?? CALENDAR_EVENT_COPY.NO_CALENDAR}
         </span>
-        <RiArrowDownSLine />
+        <RiArrowDownSLine data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuRadioGroup
@@ -182,7 +181,7 @@ export function CalendarEventComposer({
   return (
     <EventComposer onSubmit={submit} className="w-full">
       <EventComposerHeader className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pt-1">
           <EventComposerTitle
             autoFocus
             value={fields.title}
@@ -201,7 +200,6 @@ export function CalendarEventComposer({
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="-mt-1 -mr-1"
           aria-label={CALENDAR_EVENT_COPY.CLOSE}
           onClick={onClose}
         >

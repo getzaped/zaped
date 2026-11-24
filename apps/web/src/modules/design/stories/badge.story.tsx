@@ -49,7 +49,7 @@ export const badgeStory = defineStory({
   render: (a) => (
     <Badge {...props(a)}>
       {a.dot && <BadgeDot />}
-      {a.icon && <RiSparkling2Fill />}
+      {a.icon && <RiSparkling2Fill data-icon="inline-start" />}
       {a.label}
     </Badge>
   ),

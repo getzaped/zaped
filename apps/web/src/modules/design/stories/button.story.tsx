@@ -38,7 +38,7 @@ export const buttonStory = defineStory({
   },
   render: (a) => (
     <Button {...props(a)} aria-label={a.icon === "only" ? String(a.label) : undefined}>
-      {a.icon !== "none" && <RiAddLine />}
+      {a.icon !== "none" && <RiAddLine data-icon="inline-start" />}
       {a.icon !== "only" && a.label}
       {a.icon !== "only" && a.kbd && <Kbd>N</Kbd>}
     </Button>
@@ -54,7 +54,7 @@ export const buttonStory = defineStory({
       a.icon === "only" && `aria-label="${a.label}"`,
     ].filter(Boolean);
     const children = [
-      a.icon !== "none" && "<RiAddLine />",
+      a.icon !== "none" && '<RiAddLine data-icon="inline-start" />',
       a.icon !== "only" && a.label,
       a.icon !== "only" && a.kbd && "<Kbd>N</Kbd>",
     ].filter(Boolean);

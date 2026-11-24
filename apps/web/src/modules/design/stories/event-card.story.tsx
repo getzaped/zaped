@@ -102,7 +102,7 @@ export const eventCardStory = defineStory({
           {a.kind === "event" && (
             <>
               <Button size="sm" className="w-full">
-                <RiVidiconFill />
+                <RiVidiconFill data-icon="inline-start" />
                 Join Google Meet
                 <Kbd>J</Kbd>
               </Button>
@@ -170,7 +170,7 @@ export const eventCardStory = defineStory({
                 Unschedule
               </Button>
               <Button size="xs">
-                <RiCheckLine />
+                <RiCheckLine data-icon="inline-start" />
                 Mark done
               </Button>
             </EventCardFooter>
@@ -181,7 +181,7 @@ export const eventCardStory = defineStory({
   },
   code: () =>
     [
-      '<PopoverContent className="w-90 rounded-[20px]">',
+      '<PopoverContent className="w-90">',
       "  <EventCard>",
       "    <EventCardHeader>",
       '      <EventCardBar color="var(--color-blue-500)" />',
@@ -242,7 +242,7 @@ export const eventComposerStory = defineStory({
           <Button variant="ghost">
             <ChipSwatch className="size-2.5 rounded-full bg-blue-base" />
             Work
-            <RiArrowDownSLine />
+            <RiArrowDownSLine data-icon="inline-end" />
           </Button>
           <Button variant="ghost" size="icon" aria-label="Add video call">
             <RiVidiconLine />
@@ -254,7 +254,7 @@ export const eventComposerStory = defineStory({
             <RiNotification3Line />
           </Button>
           <Button variant="ghost">
-            <RiBriefcase4Line />
+            <RiBriefcase4Line data-icon="inline-start" />
             Busy
           </Button>
           <span className="flex-1" />
