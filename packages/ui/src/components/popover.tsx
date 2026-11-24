@@ -4,13 +4,15 @@ import { Button } from "@zaped/ui/components/button";
 import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
+function Popover<Payload>({ ...props }: PopoverPrimitive.Root.Props<Payload>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+function PopoverTrigger<Payload>({ ...props }: PopoverPrimitive.Trigger.Props<Payload>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
+
+const createPopoverHandle = PopoverPrimitive.createHandle;
 
 function PopoverContent({
   className,
@@ -122,6 +124,7 @@ function PopoverDescription({ className, ...props }: PopoverPrimitive.Descriptio
 }
 
 export {
+  createPopoverHandle,
   Popover,
   PopoverClose,
   PopoverContent,
