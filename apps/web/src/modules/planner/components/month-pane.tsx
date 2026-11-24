@@ -37,7 +37,7 @@ import {
   toDayKey,
 } from "../lib/dates";
 import { allDayOn, eventTitle, isDeclined, segmentsOn, type EventSegment } from "../lib/events";
-import { PlannerPopoverType, plannerPopover } from "../lib/planner-popover";
+import { eventPopover } from "../lib/event-popover";
 import { usePlannerLists } from "../lists-context";
 import { DraftKind, useDraft } from "../hooks/use-draft";
 import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
@@ -109,8 +109,8 @@ function entriesOn(day: Date, todos: ScheduledTodo[], events: CalendarEvent[]): 
 function MonthEventChip({ event, time }: { event: CalendarEvent; time?: string }) {
   return (
     <PopoverTrigger
-      handle={plannerPopover}
-      payload={{ type: PlannerPopoverType.EVENT, event }}
+      handle={eventPopover}
+      payload={event}
       render={
         <MonthGridEvent
           color={event.calendarColor}
@@ -226,7 +226,7 @@ export function MonthPane({
   const { body, rowHeight } = useRowHeight(days.length / DAYS_PER_WEEK);
   const draft = useDraft((state) => state.draft);
   const draftDay = draft?.kind === DraftKind.MONTH ? draft.day : null;
-  const popoverWasOpen = useRef(false);
+  const eventOpenAtPress = useRef(false);
   const fitsAll = chipsThatFit(rowHeight, 0);
   const fitsWithMore = chipsThatFit(rowHeight, MONTH_LAYOUT_PX.MORE);
   const byDay = new Map<string, ScheduledTodo[]>();
@@ -260,10 +260,10 @@ export function MonthPane({
               weekend={shaded(day)}
               target={Boolean(dnd.drag?.target && isSameDay(dnd.drag.target.day, day))}
               onPointerDown={() => {
-                popoverWasOpen.current = plannerPopover.isOpen;
+                eventOpenAtPress.current = eventPopover.isOpen;
               }}
               onClick={(event) => {
-                if (event.target !== event.currentTarget || popoverWasOpen.current) return;
+                if (event.target !== event.currentTarget || eventOpenAtPress.current) return;
                 useDraft.getState().set({ kind: DraftKind.MONTH, day });
               }}
             >
@@ -273,7 +273,7 @@ export function MonthPane({
               {entries.slice(0, shown).map((entry) => (
                 <MonthEntryChip key={entry.id} entry={entry} day={day} actions={actions} />
               ))}
-              {draftDay && isSameDay(draftDay, day) && <MonthDraftChip day={day} />}
+              {draftDay && isSameDay(draftDay, day) && <MonthDraftChip />}
               {hidden > 0 && (
                 <MonthGridMore onClick={() => onOpenDay(day)}>
                   {MONTH_COPY.MORE(hidden)}

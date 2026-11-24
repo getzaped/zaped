@@ -1,8 +1,8 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 
 import { MINUTES_PER_DAY, SNAP_MINUTES } from "../constants";
+import { eventPopover } from "../lib/event-popover";
 import { clamp, minutesAt, snap, snapDown } from "../lib/grid";
-import { plannerPopover } from "../lib/planner-popover";
 import { DraftKind, useDraft } from "./use-draft";
 
 export function useEventDraft(blockMinutes: number) {
@@ -11,8 +11,7 @@ export function useEventDraft(blockMinutes: number) {
   useEffect(() => () => stop.current?.(), []);
 
   const begin = (day: Date, event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || event.target !== event.currentTarget) return;
-    if (plannerPopover.isOpen) return;
+    if (event.button !== 0 || event.target !== event.currentTarget || eventPopover.isOpen) return;
     event.preventDefault();
     const { set, clear } = useDraft.getState();
     const column = event.currentTarget;
