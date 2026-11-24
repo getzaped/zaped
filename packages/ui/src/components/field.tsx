@@ -95,7 +95,7 @@ function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
       data-slot="field-label"
       className={cn(
         "group/field-label peer/field-label flex w-fit gap-px group-data-[disabled=true]/field:text-disabled-foreground",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-xl has-[>[data-slot=field]]:bg-background has-[>[data-slot=field]]:inset-ring has-[>[data-slot=field]]:inset-ring-border has-[>[data-slot=field]]:transition has-[>[data-slot=field]]:duration-200 *:data-[slot=field]:p-3",
+        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:bg-background has-[>[data-slot=field]]:inset-ring has-[>[data-slot=field]]:inset-ring-border has-[>[data-slot=field]]:transition has-[>[data-slot=field]]:duration-200 *:data-[slot=field]:p-3",
         "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled],[data-checked]]:hover:bg-accent has-[>[data-slot=field]]:has-[:focus-visible]:shadow-focus",
         "has-[>[data-slot=field]]:has-data-checked:bg-brand-lighter has-[>[data-slot=field]]:has-data-checked:inset-ring-brand",
         className,

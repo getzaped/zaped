@@ -204,7 +204,7 @@ export const aiCardStory = defineStory({
 
 function Ask({ a }: { a: Args }) {
   return (
-    <div className="flex w-110 flex-col overflow-hidden rounded-[20px] bg-popover shadow-md inset-ring inset-ring-border">
+    <div className="flex w-110 flex-col overflow-hidden rounded-md bg-popover shadow-md inset-ring inset-ring-border">
       <div className="flex items-center gap-2 px-4 pt-4">
         <MessageAiMark />
         <span className="text-sm font-medium">Ask zaped</span>

@@ -44,7 +44,7 @@ export function DesignPage() {
                   to="/design"
                   search={{ c: s.id, theme }}
                   className={cn(
-                    "rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+                    "rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                     s.id === story.id && "bg-muted text-foreground",
                   )}
                 >

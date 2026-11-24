@@ -103,7 +103,7 @@ export const taskRowStory = defineStory({
     actions: { control: "boolean", default: false },
   },
   render: (a) => (
-    <div className="w-90 rounded-2xl bg-background p-2 shadow-md inset-ring inset-ring-border">
+    <div className="w-90 rounded-md bg-background p-2 shadow-md inset-ring inset-ring-border">
       {groups.map((g) => (
         <TaskGroup key={g.label}>
           <TaskGroupHeader>

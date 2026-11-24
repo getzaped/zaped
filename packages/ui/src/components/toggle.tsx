@@ -13,15 +13,15 @@ const toggleVariants = cva(
       size: {
         sm: "h-6 gap-3 rounded-md px-3 text-xs has-data-icon:gap-1 has-data-[icon=inline-start]:pl-1 has-data-[icon=inline-end]:pr-1 [&_svg:not([class*='size-'])]:size-4",
         default:
-          "h-8 gap-3.5 rounded-lg px-3.5 text-sm has-data-icon:gap-1.5 has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5 [&_svg:not([class*='size-'])]:size-5",
-        lg: "h-9 gap-4 rounded-lg px-4 text-sm has-data-icon:gap-2 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2 [&_svg:not([class*='size-'])]:size-5",
+          "h-8 gap-3.5 rounded-md px-3.5 text-sm has-data-icon:gap-1.5 has-data-[icon=inline-start]:pl-1.5 has-data-[icon=inline-end]:pr-1.5 [&_svg:not([class*='size-'])]:size-5",
+        lg: "h-9 gap-4 rounded-md px-4 text-sm has-data-icon:gap-2 has-data-[icon=inline-start]:pl-2 has-data-[icon=inline-end]:pr-2 [&_svg:not([class*='size-'])]:size-5",
       },
     },
     compoundVariants: [
       {
         variant: "tile",
         className:
-          "h-auto w-21 flex-col gap-1 rounded-float-inset-4 bg-transparent px-1 pt-2 pb-1.5 text-xs inset-ring inset-ring-transparent focus:bg-transparent focus-visible:bg-muted hover:bg-muted hover:text-foreground data-pressed:bg-accent data-pressed:inset-ring-border [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-5",
+          "h-auto w-21 flex-col gap-1 rounded-md bg-transparent px-1 pt-2 pb-1.5 text-xs inset-ring inset-ring-transparent focus:bg-transparent focus-visible:bg-muted hover:bg-muted hover:text-foreground data-pressed:bg-accent data-pressed:inset-ring-border [&_svg]:mx-0 [&_svg:not([class*='size-'])]:size-5",
       },
     ],
     defaultVariants: {

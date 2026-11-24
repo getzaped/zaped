@@ -94,7 +94,7 @@ function Week({ a }: { a: Args }) {
   const drop = a.drop ? { start: hm(13), end: hm(13, 30) } : null;
 
   return (
-    <div className="h-130 w-215 overflow-hidden rounded-2xl shadow-md inset-ring inset-ring-border">
+    <div className="h-130 w-215 overflow-hidden rounded-md shadow-md inset-ring inset-ring-border">
       <TimeGrid ref={ref} days={days} className="h-full">
         <TimeGridHeader>
           <TimeGridDays>

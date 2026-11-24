@@ -58,7 +58,7 @@ export function OnboardingPage() {
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pt-[8vh] pb-16">
         {view && step && (
-          <div className="flex w-full max-w-130 flex-col gap-6 rounded-[20px] bg-background p-8 shadow-md inset-ring inset-ring-border">
+          <div className="flex w-full max-w-130 flex-col gap-6 rounded-md bg-background p-8 shadow-md inset-ring inset-ring-border">
             <div className="flex flex-col gap-2.5">
               <ProgressStepsLabel>
                 {ONBOARDING_COPY.STEP_OF(progress.index + 1, progress.total)}
