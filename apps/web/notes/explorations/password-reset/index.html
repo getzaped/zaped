@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Password Reset Email</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #ffffff;
+        --text: #17171a;
+        --muted: #6b6b76;
+        --line: #e3e3e8;
+        --add: #0f7b3f;
+        --add-bg: #e8f6ee;
+        --mod: #9a5b00;
+        --mod-bg: #fff4e0;
+        --you: #2457c5;
+        --you-bg: #e9effc;
+        --me: #6b3fc4;
+        --me-bg: #f0eafc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f0f11;
+          --surface: #18181b;
+          --text: #ececf0;
+          --muted: #9a9aa6;
+          --line: #2c2c32;
+          --add: #5fd38d;
+          --add-bg: #12301f;
+          --mod: #f0b45a;
+          --mod-bg: #34260f;
+          --you: #8fb0f5;
+          --you-bg: #16233f;
+          --me: #b9a0f0;
+          --me-bg: #251b3d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 44px 0 12px;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0;
+        max-width: 72ch;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      pre.tree {
+        margin: 0;
+        font:
+          13px/1.7 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .a {
+        color: var(--add);
+        background: var(--add-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .m {
+        color: var(--mod);
+        background: var(--mod-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .c {
+        color: var(--muted);
+      }
+      .flow {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .step:last-child {
+        border-bottom: 0;
+      }
+      .step .who {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      @media (max-width: 600px) {
+        .step {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 1px 9px;
+        white-space: nowrap;
+      }
+      .you {
+        background: var(--you-bg);
+        color: var(--you);
+      }
+      .me {
+        background: var(--me-bg);
+        color: var(--me);
+      }
+      ol.steps {
+        margin: 0;
+        padding-left: 20px;
+      }
+      ol.steps li {
+        margin: 6px 0;
+      }
+      pre.code {
+        margin: 8px 0 0;
+        padding: 12px 14px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font:
+          12.5px/1.6 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Password reset email</h1>
+      <p class="lead">
+        This adds <code>/forgot-password</code> and <code>/reset-password</code>, sending the reset
+        link through Amazon SES in <code>ap-south-1</code> from the staging account. Sending happens
+        on the API through a small email service in <code>@zaped/api</code>, wired into
+        better-auth's <code>sendResetPassword</code> hook the same way <code>onUserCreated</code> is
+        wired today. Local development logs the link instead of sending it.
+      </p>
+
+      <h2>How a reset works</h2>
+      <div class="card flow">
+        <div class="step">
+          <div class="who">Web</div>
+          <div>
+            On <code>/forgot-password</code> the user enters their email. The page calls
+            <code
+              >authClient.requestPasswordReset({ email, redirectTo: origin + "/reset-password"
+              })</code
+            >
+            and always shows "If an account exists, we've sent a link".
+          </div>
+        </div>
+        <div class="step">
+          <div class="who">API (better-auth)</div>
+          <div>
+            If the user exists, it stores a one-hour token and calls
+            <code>sendResetPassword({ user, url })</code>. The <code>url</code> is
+            <code>api.staging…/api/auth/reset-password/&lt;token&gt;?callbackURL=…</code>. Our
+            handler starts the send without awaiting it, so response time doesn't reveal whether the
+            account exists.
+          </div>
+        </div>
+        <div class="step">
+          <div class="who">EmailService</div>
+          <div>
+            <code>sendPasswordReset(user, url)</code> builds the subject and the text and HTML
+            bodies, then hands them to the configured transport: <code>ses</code> on staging,
+            <code>log</code> locally.
+          </div>
+        </div>
+        <div class="step">
+          <div class="who">SES</div>
+          <div>
+            Sends from <code>no-reply@staging.getzaped.com</code>, signed with DKIM, with a custom
+            MAIL FROM <code>mail.staging.getzaped.com</code> so SPF and DMARC align.
+          </div>
+        </div>
+        <div class="step">
+          <div class="who">User → API → Web</div>
+          <div>
+            The link hits the API, which checks the token and redirects to
+            <code>staging.getzaped.com/reset-password?token=…</code>. If the token is bad or
+            expired, it redirects with <code>?error=INVALID_TOKEN</code>.
+          </div>
+        </div>
+        <div class="step">
+          <div class="who">Web</div>
+          <div>
+            <code>/reset-password</code> takes the new password and calls
+            <code>authClient.resetPassword({ newPassword, token })</code>. All existing sessions are
+            revoked, and the user is sent to <code>/sign-in</code> with a toast.
+          </div>
+        </div>
+      </div>
+
+      <h2>AWS setup: zaped-staging, ap-south-1</h2>
+      <p class="lead" style="margin-bottom: 12px">
+        Following the lessons approach, you make these changes in the console and I verify each one
+        with read-only CLI. Your <code>zaped-staging</code> CLI session has expired, so run
+        <code>aws login</code> before the checks.
+      </p>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Step</th>
+              <th>Details</th>
+              <th>Check</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>E1</td>
+              <td>Domain identity</td>
+              <td>
+                Create a domain identity for <code>staging.getzaped.com</code> using Easy DKIM (RSA
+                2048). The hosted zone is in this account, so SES can publish the three DKIM CNAMEs
+                to Route 53 for you. Tag it
+                <code>Project=zaped, Environment=staging, ManagedBy=console</code>.
+              </td>
+              <td><code>sesv2 get-email-identity</code> shows DKIM <code>SUCCESS</code></td>
+            </tr>
+            <tr>
+              <td>E2</td>
+              <td>Custom MAIL FROM</td>
+              <td>
+                Set it to <code>mail.staging.getzaped.com</code>, with the behaviour on MX failure
+                set to "use default". Publish the MX and SPF TXT records to Route 53.
+              </td>
+              <td>
+                MAIL FROM status <code>SUCCESS</code>, plus <code>dig</code> on the MX and TXT
+              </td>
+            </tr>
+            <tr>
+              <td>E3</td>
+              <td>DMARC</td>
+              <td>
+                Route 53 TXT record <code>_dmarc.staging.getzaped.com</code> →
+                <code>v=DMARC1; p=none;</code>. Start with <code>none</code> and tighten it after a
+                few clean sends.
+              </td>
+              <td><code>dig TXT _dmarc…</code></td>
+            </tr>
+            <tr>
+              <td>E4</td>
+              <td>Sandbox test address</td>
+              <td>
+                While the account is in the sandbox, SES only sends to verified addresses. Verify
+                your own inbox as an email identity so staging can be tested right away.
+              </td>
+              <td>Identity status <code>SUCCESS</code></td>
+            </tr>
+            <tr>
+              <td>E5</td>
+              <td>Production access</td>
+              <td>
+                Request it from the SES account dashboard. Describe the email as transactional only
+                (password resets, later verification), low volume, with bounces and complaints
+                handled by the account-level suppression list, which is on by default. Approval
+                usually takes about a day.
+              </td>
+              <td>
+                <code>sesv2 get-account</code> shows <code>ProductionAccessEnabled: true</code>
+              </td>
+            </tr>
+            <tr>
+              <td>E6</td>
+              <td>IAM</td>
+              <td>
+                Add an inline policy <code>zaped-staging-send-email</code> to role
+                <code>zaped-staging-instance</code>. It allows only <code>ses:SendEmail</code> on
+                the domain identity, from one address (policy below).
+              </td>
+              <td><code>iam get-role-policy</code>, then <code>simulate-principal-policy</code></td>
+            </tr>
+            <tr>
+              <td>E7</td>
+              <td>SSM parameters</td>
+              <td>
+                Add <code>/zaped/app/EMAIL_PROVIDER=ses</code>,
+                <code>/zaped/app/EMAIL_FROM=zaped &lt;no-reply@staging.getzaped.com&gt;</code> and
+                <code>/zaped/app/AWS_REGION=ap-south-1</code>, all as String, not SecureString.
+                <code>deploy.sh</code> already copies <code>/zaped/app/*</code> into the containers'
+                <code>app.env</code>.
+              </td>
+              <td><code>ssm get-parameters-by-path /zaped/app</code></td>
+            </tr>
+            <tr>
+              <td>E8</td>
+              <td>IMDS hop limit</td>
+              <td>
+                The server runs in Docker, so its calls to the instance metadata service go through
+                one extra network hop. With IMDSv2 required, the hop limit must be 2 or the SDK
+                can't find the role's credentials. The AL2023 AMI defaults to 2, but this needs
+                confirming. If it's 1, change it from the instance's Actions → Instance settings →
+                Modify instance metadata options.
+              </td>
+              <td><code>ec2 describe-instances</code> → <code>HttpPutResponseHopLimit</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <pre class="code">
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "ses:SendEmail",
+    "Resource": "arn:aws:ses:ap-south-1:666102401554:identity/staging.getzaped.com",
+    "Condition": { "StringEquals": { "ses:FromAddress": "no-reply@staging.getzaped.com" } }
+  }]
+}</pre>
+        <p class="c" style="margin: 10px 0 0; font-size: 14px">
+          While the account is in the sandbox, the recipient address is also checked as an identity,
+          so add
+          <code>arn:aws:ses:ap-south-1:666102401554:identity/&lt;your test address&gt;</code> to
+          <code>Resource</code> until E5 is approved, then remove it.
+        </p>
+      </div>
+
+      <h2>Code changes</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Backend</h3>
+          <pre class="tree">packages/auth/src/index.ts       <span class="m">changed</span>
+  <span class="c">emailAndPassword: sendResetPassword → hooks,
+  resetPasswordTokenExpiresIn: 3600,
+  revokeSessionsOnPasswordReset: true</span>
+packages/api/src/
+├── integrations/email/
+│   ├── <span class="a">email.transport.ts</span>   <span class="c">EmailTransport type</span>
+│   ├── <span class="a">ses.transport.ts</span>     <span class="c">SESv2Client.SendEmail</span>
+│   └── <span class="a">log.transport.ts</span>     <span class="c">prints to stdout</span>
+├── services/
+│   ├── <span class="a">email.service.ts</span>     <span class="c">sendPasswordReset()</span>
+│   ├── <span class="a">email.service.test.ts</span>
+│   └── <span class="m">service.ts</span>           <span class="c">+ email</span>
+└── constants/<span class="a">email.ts</span>          <span class="c">subject, copy, EmailTransport enum</span>
+apps/server/
+├── <span class="m">.env.schema</span>                <span class="c">EMAIL_PROVIDER, EMAIL_FROM, AWS_REGION</span>
+├── <span class="m">package.json</span>               <span class="c">@aws-sdk/client-sesv2 (in api)</span>
+└── src/
+    ├── config/<span class="m">app.config.ts</span>   <span class="c">service.email</span>
+    └── app/<span class="m">container.ts</span>      <span class="c">sendResetPassword → service.email</span></pre>
+        </div>
+        <div class="card">
+          <h3>Web</h3>
+          <pre class="tree">routes/_public/
+├── <span class="a">forgot-password.tsx</span>
+└── <span class="a">reset-password.tsx</span>   <span class="c">search: token | error</span>
+modules/auth/
+├── <span class="m">constants.ts</span>         <span class="c">paths + copy</span>
+├── components/
+│   ├── <span class="m">sign-in-form.tsx</span>  <span class="c">"Forgot password?" link</span>
+│   ├── <span class="a">forgot-password-form.tsx</span>
+│   └── <span class="a">reset-password-form.tsx</span>
+└── pages/
+    ├── <span class="a">forgot-password-page.tsx</span>  <span class="c">form → "check your inbox"</span>
+    └── <span class="a">reset-password-page.tsx</span>   <span class="c">missing/invalid token →
+                                  "link expired" + resend</span></pre>
+        </div>
+      </div>
+
+      <h2>Environment variables</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th>Local</th>
+              <th>Staging</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>EMAIL_PROVIDER</code></td>
+              <td><code>log</code> (default)</td>
+              <td><code>ses</code></td>
+              <td>
+                An enum. With <code>log</code>, the server prints the reset link, so nobody needs
+                AWS credentials locally.
+              </td>
+            </tr>
+            <tr>
+              <td><code>EMAIL_FROM</code></td>
+              <td>optional</td>
+              <td><code>zaped &lt;no-reply@staging.getzaped.com&gt;</code></td>
+              <td>
+                Required when the transport is <code>ses</code>. This is checked when the server
+                starts.
+              </td>
+            </tr>
+            <tr>
+              <td><code>AWS_REGION</code></td>
+              <td>optional</td>
+              <td><code>ap-south-1</code></td>
+              <td>
+                Credentials come from the instance role through IMDS, so no keys are stored
+                anywhere.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Order</h2>
+      <div class="grid2">
+        <div class="card">
+          <span class="tag me">Me, in this worktree</span>
+          <ol class="steps">
+            <li>
+              Add the email transports, the service and its test (log and SES transports, with a
+              mocked SES client in the test).
+            </li>
+            <li>
+              Add the better-auth hook, the server env and config, and wire it up in the container.
+            </li>
+            <li>Build the web pages and add the sign-in link.</li>
+            <li>
+              Verify locally end to end with the <code>log</code> transport: request a reset, follow
+              the logged link, reset the password, sign in with it. Then check that old sessions are
+              revoked.
+            </li>
+            <li>Open a PR into staging.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <span class="tag you">You, in AWS (can run in parallel)</span>
+          <ol class="steps">
+            <li>E1–E3: domain identity, MAIL FROM and DMARC.</li>
+            <li>
+              E4: verify your inbox, then E5: request production access (start this early, since
+              approval takes about a day).
+            </li>
+            <li>E6–E8: the IAM policy, the SSM parameters and the hop limit check.</li>
+            <li>
+              After the PR merges and deploys, request a reset on staging to your verified inbox and
+              check the headers show <code>dkim=pass spf=pass dmarc=pass</code>.
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <h2>Decisions</h2>
+      <div class="card tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th>Proposed default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sending domain</td>
+              <td>
+                <code>staging.getzaped.com</code>. Its zone is in the staging account, so DKIM and
+                MAIL FROM records publish automatically and staging email never shares a reputation
+                with production. Production later verifies <code>getzaped.com</code> in its own
+                account.
+              </td>
+            </tr>
+            <tr>
+              <td>Where sending runs</td>
+              <td>
+                Inline on the API, without awaiting. One email per request at low volume doesn't
+                need DBOS. Move it to a worker workflow once there are more email types or retries
+                matter.
+              </td>
+            </tr>
+            <tr>
+              <td>Email format</td>
+              <td>
+                Plain text plus minimal inline HTML (wordmark, one button, the link as text), built
+                from constants. No template library until there's a second email.
+              </td>
+            </tr>
+            <tr>
+              <td>SES configuration set and event publishing</td>
+              <td>
+                Skip for now. The account-level suppression list handles bounces and complaints. Add
+                a configuration set with SNS events when production arrives.
+              </td>
+            </tr>
+            <tr>
+              <td>Email verification on sign-up</td>
+              <td>
+                Not in this PR. It reuses the same service and transport, so it's small to add next.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>
