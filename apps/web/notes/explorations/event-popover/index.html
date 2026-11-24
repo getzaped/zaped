@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Planner Popover</title>
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fff;
+        --text: #17171a;
+        --muted: #6b6b76;
+        --line: #e3e3e8;
+        --add: #0f7b3f;
+        --add-bg: #e8f6ee;
+        --del: #b42318;
+        --del-bg: #fdecea;
+        --mod: #9a5b00;
+        --mod-bg: #fff4e0;
+        --bad: #b42318;
+        --good: #0f7b3f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f0f11;
+          --surface: #18181b;
+          --text: #ececf0;
+          --muted: #9a9aa6;
+          --line: #2c2c32;
+          --add: #5fd38d;
+          --add-bg: #12301f;
+          --del: #f28b82;
+          --del-bg: #3a1714;
+          --mod: #f0b45a;
+          --mod-bg: #34260f;
+          --bad: #f28b82;
+          --good: #5fd38d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 ui-sans-serif,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 40px 0 12px;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0;
+        max-width: 74ch;
+      }
+      code {
+        font:
+          13px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 760px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      pre {
+        margin: 0;
+        font:
+          12.5px/1.65 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .a {
+        color: var(--add);
+        background: var(--add-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .d {
+        color: var(--del);
+        background: var(--del-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+        text-decoration: line-through;
+      }
+      .m {
+        color: var(--mod);
+        background: var(--mod-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .c {
+        color: var(--muted);
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .bad {
+        color: var(--bad);
+        font-weight: 600;
+      }
+      .good {
+        color: var(--good);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Planner popover</h1>
+      <p class="lead">
+        Event cards don't close on staging. Clicking ×, pressing Escape or pressing outside marks
+        the card closed, but it stays on screen. The cause is a remount key that interrupts Base
+        UI's exit, and that key only exists because of how the popovers are structured. This
+        proposal replaces the many per-event popovers with <b>one planner popover</b> and many
+        triggers, using Base UI's built-in detached-trigger handle.
+      </p>
+
+      <h2>Root cause, reproduced in headless Chrome</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Click ×</th>
+              <th>Open A, then B</th>
+              <th>Escape</th>
+              <th>Press grid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Staging now</td>
+              <td class="bad">stays visible</td>
+              <td class="good">one card</td>
+              <td class="bad">stays visible</td>
+              <td class="bad">stays visible</td>
+            </tr>
+            <tr>
+              <td>Without <code>key={open ? …}</code></td>
+              <td class="good">closes</td>
+              <td class="good">one card</td>
+              <td class="good">closes</td>
+              <td class="good">closes</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="c" style="margin: 10px 0 0; font-size: 14px">
+          On close the popup gets <code>data-closed</code> and <code>data-ending-style</code> but
+          keeps <code>opacity: 1</code> with no animation running. The key changes on close, so
+          React swaps in a new popup partway through the exit, Base UI loses track of the element it
+          was animating, and it never unmounts.
+        </p>
+      </div>
+
+      <h2>Why the structure is the real problem</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Now</h3>
+          <pre>EventBlock ×N (week/day) ─┐
+MonthChip  ×N             ├─ each owns a &lt;Popover&gt;  <span class="c">← dozens mounted</span>
+AllDay     ×N            ─┘    open = store.openId === useId()
+                               key={open ? "open":"closed"}  <span class="c">← breaks close</span>
+
+DraftBlock / MonthDraftChip ── own &lt;Popover&gt;  <span class="c">← a second system</span>
+
+use-event-draft ─┐
+month-pane      ─┴─ closeEventDisclosure()  <span class="c">← manual coordination</span></pre>
+        </div>
+        <div class="card">
+          <h3>Proposed</h3>
+          <pre>plannerPopover = Popover.createHandle&lt;Payload&gt;()
+
+EventBlock / MonthChip / AllDay
+  └─ &lt;PopoverTrigger handle payload={{ type: EVENT, event }}&gt;
+DraftBlock / MonthDraftChip
+  └─ &lt;PopoverTrigger handle payload={{ type: DRAFT, … }}&gt;
+
+&lt;PlannerPopover/&gt;   <span class="c">← mounted once</span>
+  └─ &lt;Popover handle&gt;{({ payload }) =&gt;
+       EVENT → &lt;EventCard key={event.id}/&gt;   <span class="c">← view/edit state lives here</span>
+       DRAFT → &lt;ConnectCalendarCard/&gt; | &lt;NewEventComposer/&gt;}</pre>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 16px">
+        <ul>
+          <li>
+            <b>One popover, so nothing can stack.</b> Opening any trigger, whether an event or a
+            draft, replaces what's open, and Base UI moves the popup to the new trigger.
+          </li>
+          <li>
+            <b>Base UI owns dismissal:</b> outside press, Escape, × (<code>PopoverClose</code>) and
+            returning focus to the trigger. No zustand store, no <code>useId</code>, no
+            <code>closeEventDisclosure</code>.
+          </li>
+          <li>
+            <b>Card state resets naturally.</b> Edit mode lives inside the popup content, keyed by
+            event id, so it resets per event and the popup itself never remounts.
+          </li>
+          <li>
+            <b>The grid asks one question:</b> "is the planner popover open?"
+            (<code>plannerPopover.isOpen</code>). If it is, the first press only closes it.
+            Otherwise it starts a draft, and on release the draft opens via
+            <code>plannerPopover.open(DRAFT_TRIGGER_ID)</code>.
+          </li>
+          <li>
+            <b>Closing a draft clears it:</b> the popover's <code>onOpenChange(false)</code> clears
+            the draft store. Drafts move from local state in two panes to one small store.
+          </li>
+        </ul>
+      </div>
+
+      <h2>Files</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Current</h3>
+          <pre>modules/planner/
+├── components/
+│   ├── calendar-event-card.tsx    <span class="c">card + CalendarEventPopover</span>
+│   ├── calendar-event-block.tsx   <span class="c">wraps block in popover</span>
+│   ├── calendar-pane.tsx          <span class="c">all-day popover, draft</span>
+│   ├── month-pane.tsx             <span class="c">chip popover, draftDay state</span>
+│   └── event-draft-block.tsx      <span class="c">NewEventPopover ×2</span>
+└── hooks/
+    ├── use-event-disclosure.ts
+    └── use-event-draft.ts
+packages/ui/components/popover.tsx</pre>
+        </div>
+        <div class="card">
+          <h3>Proposed</h3>
+          <pre>modules/planner/
+├── components/
+│   ├── <span class="a">planner-popover.tsx</span>        <span class="c">the one popover + content switch</span>
+│   ├── <span class="m">calendar-event-card.tsx</span>    <span class="c">card only; no popover</span>
+│   ├── <span class="m">calendar-event-block.tsx</span>   <span class="c">PopoverTrigger + payload</span>
+│   ├── <span class="m">calendar-pane.tsx</span>          <span class="c">trigger; mounts PlannerPopover</span>
+│   ├── <span class="m">month-pane.tsx</span>             <span class="c">trigger; draft via store</span>
+│   └── <span class="m">event-draft-block.tsx</span>      <span class="c">draft visuals as triggers</span>
+├── <span class="a">lib/planner-popover.ts</span>         <span class="c">handle, payload type, DRAFT_TRIGGER_ID</span>
+└── hooks/
+    ├── <span class="d">use-event-disclosure.ts</span>
+    ├── <span class="a">use-draft.ts</span>               <span class="c">one draft store for week + month</span>
+    └── <span class="m">use-event-draft.ts</span>         <span class="c">drag gesture only → use-draft</span>
+packages/ui/components/<span class="m">popover.tsx</span>  <span class="c">+ createPopoverHandle export</span></pre>
+        </div>
+      </div>
+
+      <h2>Verification</h2>
+      <div class="card">
+        <ul>
+          <li>
+            A headless Chrome script with real mouse events covers ×, Escape, outside press, A→B
+            (one card), grid press (closes first, then drafts), drag-to-create, the month chip, the
+            all-day row, and edit mode resetting on reopen.
+          </li>
+          <li>Type check, lint and format pass, and I compare before-and-after screenshots.</li>
+        </ul>
+      </div>
+    </main>
+  </body>
+</html>
