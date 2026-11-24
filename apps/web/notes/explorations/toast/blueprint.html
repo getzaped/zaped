@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notice Card Blueprint</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f7f7f8;
+        --surface: #fff;
+        --text: #17171a;
+        --muted: #6b6b76;
+        --line: #e3e3e8;
+        --code: #f3f3f5;
+        --add: #0f7b3f;
+        --add-bg: #e8f6ee;
+        --del: #b42318;
+        --del-bg: #fdecea;
+        --mod: #9a5b00;
+        --mod-bg: #fff4e0;
+        --ui: #2457c5;
+        --ui-bg: #e9effc;
+        --app: #6b3fc4;
+        --app-bg: #f0eafc;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f0f11;
+          --surface: #18181b;
+          --text: #ececf0;
+          --muted: #9a9aa6;
+          --line: #2c2c32;
+          --code: #111114;
+          --add: #5fd38d;
+          --add-bg: #12301f;
+          --del: #f28b82;
+          --del-bg: #3a1714;
+          --mod: #f0b45a;
+          --mod-bg: #34260f;
+          --ui: #8fb0f5;
+          --ui-bg: #16233f;
+          --app: #b9a0f0;
+          --app-bg: #251b3d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.55 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 40px 16px 96px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 44px 0 12px;
+        font-weight: 600;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0;
+        max-width: 78ch;
+      }
+      code {
+        font:
+          12.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 800px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      pre {
+        margin: 0;
+        font:
+          12.5px/1.65 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      pre.code {
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .a {
+        color: var(--add);
+        background: var(--add-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .d {
+        color: var(--del);
+        background: var(--del-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+        text-decoration: line-through;
+      }
+      .m {
+        color: var(--mod);
+        background: var(--mod-bg);
+        border-radius: 4px;
+        padding: 0 3px;
+      }
+      .c {
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .layers {
+        display: grid;
+        gap: 10px;
+      }
+      .layer {
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .layer b {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      .layer.ui {
+        background: var(--ui-bg);
+      }
+      .layer.ui b {
+        color: var(--ui);
+      }
+      .layer.app {
+        background: var(--app-bg);
+      }
+      .layer.app b {
+        color: var(--app);
+      }
+      .layer.lib {
+        border: 1px dashed var(--line);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .pill {
+        font:
+          12px ui-monospace,
+          Menlo,
+          monospace;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .arrow {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Notice card: code blueprint</h1>
+      <p class="lead">
+        The illustrated toast becomes a reusable <b>NoticeCard</b> component in
+        <code>@zaped/ui</code>. The app uses it for three moments: <b>update available</b> (app
+        tile), <b>no calendar connected</b> (flip board with today's date) and
+        <b>calendar sync paused</b> (orange flip board on an overcast sky). Corners are 6px
+        (<code>rounded-md</code>) everywhere, spacing is positive only, and colours are theme tokens
+        with no <code>dark:</code> classes. Sonner only does the stacking and placement; the card is
+        ours.
+      </p>
+
+      <h2>Layers</h2>
+      <div class="card layers">
+        <div class="layer app">
+          <b>App: when to show a notice, and what it does</b>
+          <div class="row">
+            <span class="pill">UpdateNotice</span><span class="pill">CalendarNotices</span
+            ><span class="pill">showNotice()</span>
+          </div>
+          <div class="c" style="font-size: 13px; margin-top: 6px">
+            Watches the service worker and the <code>getConnections</code> query, decides which
+            notice to show, wires the actions (reload, navigate, start OAuth) and remembers
+            dismissals for the session.
+          </div>
+        </div>
+        <div class="arrow">renders ↓</div>
+        <div class="layer ui">
+          <b>@zaped/ui: what a notice looks like</b>
+          <div class="row">
+            <span class="pill">NoticeCard</span><span class="pill">NoticeCardScene</span
+            ><span class="pill">NoticeCardClose</span><span class="pill">NoticeCardBody</span
+            ><span class="pill">NoticeCardTitle</span><span class="pill">NoticeCardDescription</span
+            ><span class="pill">NoticeCardAction</span><span class="pill">NoticeArtAppTile</span
+            ><span class="pill">NoticeArtFlipBoard</span>
+          </div>
+          <div class="c" style="font-size: 13px; margin-top: 6px">
+            Pure presentation with no app knowledge: it knows nothing about calendars or updates.
+            The sky backdrop, the illustrations and the slots, driven by tokens, with no
+            <code>dark:</code>.
+          </div>
+        </div>
+        <div class="arrow">placed by ↓</div>
+        <div class="layer lib">
+          <b>Sonner (already in the app)</b>
+          <div class="c" style="font-size: 13px">
+            One call, <code>toast.custom(render, { id, duration: Infinity })</code>. Sonner handles
+            stacking, the bottom-right placement, enter and exit animation, and de-duplication by
+            <code>id</code>. The existing <code>&lt;Toaster&gt;</code> in the root layout stays as
+            it is.
+          </div>
+        </div>
+      </div>
+
+      <h2>Component API (<code>packages/ui/src/components/notice-card.tsx</code>)</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Composition</h3>
+          <pre class="code">&lt;NoticeCard&gt;
+  &lt;NoticeCardScene tone="day"&gt;            <span class="c">// "day" | "overcast"</span>
+    &lt;NoticeArtAppTile mark={&lt;Logo /&gt;} badge={&lt;RiRefreshLine /&gt;} /&gt;
+    &lt;NoticeCardClose onClick={later} /&gt;
+  &lt;/NoticeCardScene&gt;
+  &lt;NoticeCardBody&gt;
+    &lt;NoticeCardTitle&gt;A new version is ready&lt;/NoticeCardTitle&gt;
+    &lt;NoticeCardDescription&gt;
+      Reload to get the latest zaped. It only takes a second.
+    &lt;/NoticeCardDescription&gt;
+  &lt;/NoticeCardBody&gt;
+  &lt;NoticeCardAction onClick={reload}&gt;
+    &lt;RiRefreshLine data-icon="inline-start" /&gt;
+    Reload now
+  &lt;/NoticeCardAction&gt;
+&lt;/NoticeCard&gt;</pre>
+        </div>
+        <div class="card">
+          <h3>Parts</h3>
+          <table>
+            <tr>
+              <th>Part</th>
+              <th>Renders</th>
+            </tr>
+            <tr>
+              <td><code>NoticeCard</code></td>
+              <td>
+                265px card, <code>bg-popover</code>, 1px ring, shadow, <code>rounded-md</code>,
+                overflow hidden, 14px bottom padding
+              </td>
+            </tr>
+            <tr>
+              <td><code>NoticeCardScene</code></td>
+              <td>
+                100px header: a token gradient for the chosen <code>tone</code>, the cloud and ray
+                backdrop (inline SVG, gradient ids from <code>useId</code> so several cards can
+                coexist), and the illustration centred
+              </td>
+            </tr>
+            <tr>
+              <td><code>NoticeCardClose</code></td>
+              <td>24px round × in the scene corner, 10px inset, translucent token background</td>
+            </tr>
+            <tr>
+              <td><code>NoticeCardBody</code>, <code>…Title</code>, <code>…Description</code></td>
+              <td>14px side padding; 16px medium title; muted 14px description</td>
+            </tr>
+            <tr>
+              <td><code>NoticeCardAction</code></td>
+              <td>
+                Our <code>Button</code> (default variant, 36px, full width, 14px inset). It accepts
+                <code>render</code> for links, and icons use <code>data-icon</code>
+              </td>
+            </tr>
+            <tr>
+              <td><code>NoticeArtAppTile</code></td>
+              <td>
+                40px brand tile with a <code>mark</code> slot and a round <code>badge</code> slot
+              </td>
+            </tr>
+            <tr>
+              <td><code>NoticeArtFlipBoard</code></td>
+              <td>
+                A frame of 34px panels with a seam and a side grip. <code>cells</code> is a string
+                array; <code>tone</code> is <code>"brand"</code> or <code>"warning"</code>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <h2>
+        Tokens (<code>globals.css</code>, light and dark, no <code>dark:</code> in components)
+      </h2>
+      <div class="card">
+        <pre
+          class="code"
+        >--notice-sky-day-from      <span class="c">light #80a8ff   · dark #24357a</span>
+--notice-sky-day-to        <span class="c">light #b1d0ff00 · dark #24357a00</span>
+--notice-sky-overcast-from <span class="c">light #b9c0cc   · dark #3a3f4a</span>
+--notice-sky-overcast-to   <span class="c">light #d6dbe300 · dark #3a3f4a00</span>
+--notice-cloud             <span class="c">light #ffffff   · dark #ffffff29</span>
+--notice-ray               <span class="c">light #335cff33 · dark #80a8ff29</span>
+--notice-panel / --notice-panel-ink / --notice-close-bg   <span class="c">flip panels and the × chip</span></pre>
+        <p class="c" style="margin: 10px 0 0; font-size: 13px">
+          The backdrop SVG is rendered inside the card, so its gradient stops can read these
+          variables (<code>style="stop-color: var(--notice-cloud)"</code>). That's what made the
+          clouds come out black in the first exploration, when the gradients sat in a shared,
+          unthemed <code>&lt;defs&gt;</code>.
+        </p>
+      </div>
+
+      <h2>Files</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Now</h3>
+          <pre>apps/web/src/
+├── app/layout/root-layout.tsx     <span class="c">&lt;Toaster/&gt; &lt;UpdateToast/&gt;</span>
+└── shared/components/
+    └── <span class="d">update-toast.tsx</span>            <span class="c">toast("Update available", …)</span>
+packages/ui/src/
+├── components/sonner.tsx          <span class="c">unchanged</span>
+└── styles/globals.css</pre>
+        </div>
+        <div class="card">
+          <h3>Proposed</h3>
+          <pre>packages/ui/src/
+├── components/
+│   ├── <span class="a">notice-card.tsx</span>          <span class="c">card, scene, slots, close, action</span>
+│   └── <span class="a">notice-art.tsx</span>           <span class="c">NoticeArtAppTile, NoticeArtFlipBoard, sky backdrop</span>
+└── styles/<span class="m">globals.css</span>           <span class="c">+ --notice-* tokens</span>
+apps/web/src/
+├── app/layout/<span class="m">root-layout.tsx</span>   <span class="c">&lt;UpdateNotice/&gt;</span>
+├── routes/_protected/<span class="m">route.tsx</span>   <span class="c">&lt;CalendarNotices/&gt;</span>
+├── shared/notices/
+│   ├── <span class="a">constants.ts</span>             <span class="c">ids, copy, session keys</span>
+│   ├── <span class="a">show-notice.tsx</span>          <span class="c">toast.custom wrapper</span>
+│   ├── <span class="a">update-notice.tsx</span>        <span class="c">replaces update-toast.tsx</span>
+│   └── <span class="a">calendar-notices.tsx</span>
+└── modules/design/stories/
+    └── <span class="a">notice-card.story.tsx</span>    <span class="c">all three variants, light and dark</span></pre>
+        </div>
+      </div>
+
+      <h2>One helper for every notice</h2>
+      <div class="card">
+        <pre class="code"><span class="c">// shared/notices/show-notice.tsx</span>
+export function showNotice(id: NoticeId, render: (dismiss: () =&gt; void) =&gt; ReactElement) {
+  toast.custom((toastId) =&gt; render(() =&gt; toast.dismiss(toastId)), { id, duration: Infinity });
+}
+export const hideNotice = (id: NoticeId) =&gt; toast.dismiss(id);</pre>
+        <p class="c" style="margin: 10px 0 0; font-size: 13px">
+          Every notice is persistent, keyed by an id (so it's never shown twice), and dismissed only
+          by its × or its action. Sonner gives each toast a 356px slot; the 265px card sits
+          right-aligned in it, next to the screen edge.
+        </p>
+      </div>
+
+      <h2>When each notice shows, and what it does</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Notice</th>
+              <th>Shows when</th>
+              <th>Action</th>
+              <th>× (Later)</th>
+              <th>Hides itself when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <b>Update available</b><br /><span class="c"
+                  >day sky, app tile + refresh badge</span
+                >
+              </td>
+              <td>
+                <code>useRegisterSW</code> reports <code>needRefresh</code> (a new worker is
+                waiting). The hourly update check stays as it is.
+              </td>
+              <td>"Reload now" runs <code>updateServiceWorker(true)</code></td>
+              <td><code>setNeedRefresh(false)</code>, so it comes back with the next deploy</td>
+              <td>The page reloads</td>
+            </tr>
+            <tr>
+              <td>
+                <b>No calendar connected</b><br /><span class="c"
+                  >day sky, flip board <code>NOV · 25</code> (today)</span
+                >
+              </td>
+              <td>
+                <code>getConnections</code> succeeded and returned none. Not on
+                <code>/onboarding</code> or <code>/settings/integrations</code>. Once per browser
+                session.
+              </td>
+              <td>
+                "Go to Integrations" navigates to <code>/settings/integrations</code> and dismisses
+              </td>
+              <td>Hidden for the rest of the session (<code>sessionStorage</code>)</td>
+              <td>A connection appears</td>
+            </tr>
+            <tr>
+              <td>
+                <b>Calendar sync paused</b><br /><span class="c"
+                  >overcast sky, orange flip board <code>SYNC · !</code></span
+                >
+              </td>
+              <td>
+                Any connection has <code>status === ERROR</code>. One notice per connection (the id
+                includes the connection id), naming the account email.
+              </td>
+              <td>
+                "Reconnect" runs <code>calendarConnection.connect</code> and goes to Google sign-in
+                (the same flow as Settings), coming back to Integrations
+              </td>
+              <td>Hidden for the session, per connection</td>
+              <td>That connection is <code>ACTIVE</code> again</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="c" style="margin: 10px 0 0; font-size: 13px">
+          <code>CalendarNotices</code> uses the same <code>getConnections</code> query (and cache)
+          as the planner and Settings, so it adds no requests. It's mounted in the
+          <code>_protected</code> layout, so it only runs for signed-in users. Everyday toasts
+          ("Event created", errors) keep the current Sonner styling for now; a compact restyle can
+          follow separately.
+        </p>
+      </div>
+
+      <h2>Verification plan</h2>
+      <div class="card">
+        <ol>
+          <li>
+            <b>Design story:</b> <code>/design?c=notice-card</code> shows all three cards in light
+            and dark. Screenshots are compared against the illustrated exploration.
+          </li>
+          <li>
+            <b>No calendar and sync paused, in headless Chrome:</b> intercept
+            <code>getConnections</code> at the network layer (no database changes) and return none,
+            an <code>ERROR</code> connection, then <code>ACTIVE</code>. Check that the right notice
+            appears, that its action navigates or calls connect (with the OAuth redirect blocked),
+            that × hides it for the session, and that it hides itself once the state clears. It must
+            never appear on onboarding or Integrations.
+          </li>
+          <li>
+            <b>Update available:</b> the story covers the look. The real flow is checked on staging
+            after the deploy, which is itself a new worker, so the notice should appear in a tab
+            that was already open.
+          </li>
+          <li>
+            Type check, lint, format, and the <code>/design</code> pixel-diff regression for the
+            existing stories, which should be unchanged.
+          </li>
+        </ol>
+      </div>
+
+      <h2>Open questions</h2>
+      <div class="card">
+        <table>
+          <tr>
+            <th>Question</th>
+            <th>Proposed default</th>
+          </tr>
+          <tr>
+            <td>How often "No calendar connected" shows</td>
+            <td>
+              Once per browser session until a calendar is connected. Without a limit it would nag
+              every page load.
+            </td>
+          </tr>
+          <tr>
+            <td>The mark inside the app tile</td>
+            <td>
+              The zaped logo (<code>public/logo.png</code>) on the brand tile, with a white refresh
+              badge.
+            </td>
+          </tr>
+          <tr>
+            <td>Card width</td>
+            <td>265px, as in the reference, right-aligned in Sonner's 356px slot.</td>
+          </tr>
+        </table>
+      </div>
+    </main>
+  </body>
+</html>

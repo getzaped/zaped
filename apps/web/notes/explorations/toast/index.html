@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Toast Directions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f7f7f7;
+        --page-text: #171717;
+        --page-muted: #5c5c5c;
+        --page-line: #ebebeb;
+        --gray-0: #ffffff;
+        --gray-50: #f7f7f7;
+        --gray-200: #ebebeb;
+        --gray-300: #d1d1d1;
+        --gray-400: #a3a3a3;
+        --gray-500: #7b7b7b;
+        --gray-600: #5c5c5c;
+        --gray-700: #333333;
+        --gray-800: #292929;
+        --gray-900: #1c1c1c;
+        --gray-950: #171717;
+        --blue: #335cff;
+        --green: #1fc16b;
+        --red: #fb3748;
+        --orange: #fa7319;
+        --purple: #7d52f4;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --page: #0f0f10;
+          --page-text: #ececf0;
+          --page-muted: #9a9aa6;
+          --page-line: #26262a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--page-text);
+        font:
+          14px/20px Inter,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.006em;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 40px 16px 96px;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 34px;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 48px 0 4px;
+        font-weight: 600;
+      }
+      .lead {
+        color: var(--page-muted);
+        margin: 0;
+        max-width: 76ch;
+      }
+      .note {
+        color: var(--page-muted);
+        margin: 0 0 14px;
+        max-width: 76ch;
+        font-size: 13px;
+      }
+      code {
+        font:
+          12.5px ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        border: 1px solid var(--page-line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      @media (max-width: 820px) {
+        .stage {
+          grid-template-columns: 1fr;
+        }
+      }
+      .theme {
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 14px;
+      }
+
+      /* themed tokens per panel */
+      .light {
+        --bg: var(--gray-0);
+        --fg: var(--gray-950);
+        --muted-fg: var(--gray-600);
+        --subtle: var(--gray-400);
+        --surface: var(--gray-0);
+        --border: var(--gray-200);
+        --accent: var(--gray-200);
+        --primary: var(--gray-950);
+        --primary-fg: var(--gray-0);
+        --canvas: #f7f7f7;
+        background: var(--canvas);
+        color: var(--fg);
+      }
+      .dark {
+        --bg: var(--gray-950);
+        --fg: var(--gray-0);
+        --muted-fg: var(--gray-400);
+        --subtle: var(--gray-500);
+        --surface: var(--gray-900);
+        --border: var(--gray-700);
+        --accent: var(--gray-800);
+        --primary: var(--gray-0);
+        --primary-fg: var(--gray-950);
+        --canvas: #121212;
+        background: var(--canvas);
+        color: var(--fg);
+      }
+      .theme-label {
+        align-self: flex-start;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        margin-bottom: 2px;
+      }
+
+      /* shared bits */
+      .btn {
+        height: 28px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 0;
+        font:
+          500 14px/20px Inter,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.006em;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: var(--primary-fg);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted-fg);
+      }
+      .btn-ghost:hover {
+        background: var(--accent);
+        color: var(--fg);
+      }
+      .icon {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      .x {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-fg);
+        flex: none;
+      }
+      .x svg {
+        width: 16px;
+        height: 16px;
+      }
+      .title {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .desc {
+        color: var(--muted-fg);
+        font-size: 13px;
+        line-height: 18px;
+      }
+
+      /* CURRENT */
+      .t-current {
+        width: 356px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        border-radius: 6px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        padding: 8px 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      }
+      .t-current .desc {
+        color: var(--primary-fg);
+        opacity: 0.72;
+        font-size: 14px;
+      }
+      .t-current .title {
+        color: var(--primary-fg);
+      }
+      .t-current .chip {
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+      }
+      .t-current .chip.a {
+        background: color-mix(in srgb, var(--primary-fg) 12%, transparent);
+        margin-left: auto;
+      }
+      .t-current .chip.c {
+        opacity: 0.72;
+      }
+
+      /* A — SURFACE CARD */
+      .t-a {
+        width: 360px;
+        background: var(--surface);
+        border-radius: 6px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.08),
+          0 0 0 1px var(--border);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .t-a .row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .t-a .body {
+        flex: 1;
+        min-width: 0;
+        padding-top: 4px;
+      }
+      .t-a .tile {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .t-a .tile svg {
+        width: 16px;
+        height: 16px;
+      }
+      .t-a .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+      .dark .t-a {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          0 0 0 1px var(--border);
+      }
+
+      /* B — COMPACT BAR */
+      .t-b {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 8px 0 12px;
+        border-radius: 6px;
+        background: var(--primary);
+        color: var(--primary-fg);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        max-width: 440px;
+      }
+      .t-b .title {
+        color: var(--primary-fg);
+        white-space: nowrap;
+      }
+      .t-b .sub {
+        color: var(--primary-fg);
+        opacity: 0.6;
+        white-space: nowrap;
+      }
+      .t-b .sep {
+        width: 1px;
+        height: 16px;
+        background: color-mix(in srgb, var(--primary-fg) 18%, transparent);
+      }
+      .t-b .btn-ghost {
+        color: color-mix(in srgb, var(--primary-fg) 70%, transparent);
+      }
+      .t-b .btn-ghost:hover {
+        background: color-mix(in srgb, var(--primary-fg) 12%, transparent);
+        color: var(--primary-fg);
+      }
+      .t-b .btn-invert {
+        background: var(--primary-fg);
+        color: var(--primary);
+      }
+
+      /* C — INLINE ACTIONS */
+      .t-c {
+        width: 400px;
+        background: var(--surface);
+        border-radius: 6px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.08),
+          0 0 0 1px var(--border);
+        padding: 12px 12px 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .t-c .body {
+        flex: 1;
+        min-width: 0;
+      }
+      .t-c .actions {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .dark .t-c {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          0 0 0 1px var(--border);
+      }
+
+      /* D — ACCENT EDGE (event-card bar language) */
+      .t-d {
+        width: 360px;
+        background: var(--surface);
+        border-radius: 6px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.08),
+          0 0 0 1px var(--border);
+        padding: 12px;
+        display: flex;
+        gap: 12px;
+      }
+      .t-d .bar {
+        width: 4px;
+        border-radius: 2px;
+        align-self: stretch;
+        flex: none;
+        margin: 2px 0 2px 4px;
+      }
+      .t-d .body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-top: 4px;
+      }
+      .t-d .actions {
+        display: flex;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .dark .t-d {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.4),
+          0 0 0 1px var(--border);
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spin {
+          animation: none;
+        }
+      }
+
+      .verdict {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (max-width: 820px) {
+        .verdict {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .verdict div {
+        border: 1px solid var(--page-line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+      .verdict b {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .verdict ul {
+        margin: 0;
+        padding-left: 16px;
+        color: var(--page-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Toast directions</h1>
+      <p class="lead">
+        Four directions for the app's toasts, each shown with the update prompt and the everyday
+        cases (success, error, a plain message), in light and dark. Everything uses the planner's
+        real values: Inter, the gray scale, 6px corners, 28px buttons, 12px insets. The update toast
+        is the hard case, because it has a title, a description and two actions.
+      </p>
+
+      <h2>Current</h2>
+      <p class="note">
+        An inverted fill, with 20px action chips squeezed onto the same line as the text. The
+        actions read as afterthoughts, the description pushes the buttons around, and in dark mode
+        it becomes a white slab.
+      </p>
+      <div class="stage">
+        <div class="theme light">
+          <span class="theme-label">Light</span>
+          <div class="t-current">
+            <div style="flex: 1; min-width: 0">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+            </div>
+            <span class="chip c">Later</span><span class="chip a">Reload</span>
+          </div>
+        </div>
+        <div class="theme dark">
+          <span class="theme-label">Dark</span>
+          <div class="t-current">
+            <div style="flex: 1; min-width: 0">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+            </div>
+            <span class="chip c">Later</span><span class="chip a">Reload</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>A · Surface card</h2>
+      <p class="note">
+        Same surface as the event popover: a white or gray-900 card with a 1px ring. An icon tile,
+        the title and description stacked, and the actions on their own row at the bottom right.
+        Calm and consistent with the rest of the app, and the actions get real 28px buttons. It's
+        the tallest option.
+      </p>
+      <div class="stage">
+        <div class="theme light">
+          <span class="theme-label">Light</span>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #ebf1ff; color: var(--blue)"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 14.6V18h-2v-1.4a4.6 4.6 0 0 1-3.5-4.4h2a2.5 2.5 0 1 0 2.5-2.5V11L8.6 7.6 12 4.2V6a6.6 6.6 0 0 1 1 13.1Z"
+                    opacity=".0"
+                  />
+                  <path
+                    d="M5.46 5.46A9 9 0 0 1 21 12h-2a7 7 0 0 0-12.13-4.73L9 9.5H3v-6l2.46 1.96ZM18.54 18.54A9 9 0 0 1 3 12h2a7 7 0 0 0 12.13 4.73L15 14.5h6v6l-2.46-1.96Z"
+                  /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Update available</div>
+                <div class="desc">A new version of zaped is ready.</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost">Later</button
+              ><button class="btn btn-primary">Reload</button>
+            </div>
+          </div>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #e0faec; color: var(--green)"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M10 15.17 19.19 6l1.42 1.41L10 18 3.64 11.64l1.41-1.41L10 15.17Z" /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Event created</div>
+                <div class="desc">Planning · Thu 10:30 – 12:15</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+          </div>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #ffebec; color: var(--red)"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V9h2v4Z" /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Couldn't save the event</div>
+                <div class="desc">Google Calendar didn't respond. Try again.</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+          </div>
+        </div>
+        <div class="theme dark">
+          <span class="theme-label">Dark</span>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #1e2a5a; color: #8aa4ff"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M5.46 5.46A9 9 0 0 1 21 12h-2a7 7 0 0 0-12.13-4.73L9 9.5H3v-6l2.46 1.96ZM18.54 18.54A9 9 0 0 1 3 12h2a7 7 0 0 0 12.13 4.73L15 14.5h6v6l-2.46-1.96Z"
+                  /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Update available</div>
+                <div class="desc">A new version of zaped is ready.</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost">Later</button
+              ><button class="btn btn-primary">Reload</button>
+            </div>
+          </div>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #123a26; color: #5fd38d"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M10 15.17 19.19 6l1.42 1.41L10 18 3.64 11.64l1.41-1.41L10 15.17Z" /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Event created</div>
+                <div class="desc">Planning · Thu 10:30 – 12:15</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+          </div>
+          <div class="t-a">
+            <div class="row">
+              <span class="tile" style="background: #45161a; color: #ff7b86"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V9h2v4Z" /></svg
+              ></span>
+              <div class="body">
+                <div class="title">Couldn't save the event</div>
+                <div class="desc">Google Calendar didn't respond. Try again.</div>
+              </div>
+              <span class="x"
+                ><svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                  /></svg
+              ></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>B · Compact bar</h2>
+      <p class="note">
+        Keeps the inverted look but done properly: one 44px line, title then a quieter subtitle, a
+        hairline separator, and real buttons, with Reload inverted again so it pops. Minimal and
+        fast to read, Linear or Vercel style. It suits short messages; anything longer than a line
+        has to truncate.
+      </p>
+      <div class="stage">
+        <div class="theme light">
+          <span class="theme-label">Light</span>
+          <div class="t-b">
+            <span class="title">New version ready</span><span class="sep"></span
+            ><button class="btn btn-ghost">Later</button
+            ><button class="btn btn-invert">Reload</button>
+          </div>
+          <div class="t-b">
+            <svg class="icon" viewBox="0 0 24 24" fill="#1fc16b">
+              <path
+                d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-6 7.07-7.07-1.41-1.41L11 13.17 8.17 10.34l-1.41 1.41L11 16Z"
+              /></svg
+            ><span class="title">Event created</span><span class="sub">Thu 10:30</span
+            ><span class="sep"></span><button class="btn btn-ghost">Undo</button>
+          </div>
+          <div class="t-b">
+            <svg class="icon" viewBox="0 0 24 24" fill="#fb3748">
+              <path
+                d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-7v2h2v-2h-2Zm0-8v6h2V7h-2Z"
+              /></svg
+            ><span class="title">Couldn't save the event</span><span class="sep"></span
+            ><button class="btn btn-ghost">Retry</button>
+          </div>
+        </div>
+        <div class="theme dark">
+          <span class="theme-label">Dark</span>
+          <div class="t-b">
+            <span class="title">New version ready</span><span class="sep"></span
+            ><button class="btn btn-ghost">Later</button
+            ><button class="btn btn-invert">Reload</button>
+          </div>
+          <div class="t-b">
+            <svg class="icon" viewBox="0 0 24 24" fill="#1fc16b">
+              <path
+                d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-6 7.07-7.07-1.41-1.41L11 13.17 8.17 10.34l-1.41 1.41L11 16Z"
+              /></svg
+            ><span class="title">Event created</span><span class="sub">Thu 10:30</span
+            ><span class="sep"></span><button class="btn btn-ghost">Undo</button>
+          </div>
+          <div class="t-b">
+            <svg class="icon" viewBox="0 0 24 24" fill="#fb3748">
+              <path
+                d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20Zm-1-7v2h2v-2h-2Zm0-8v6h2V7h-2Z"
+              /></svg
+            ><span class="title">Couldn't save the event</span><span class="sep"></span
+            ><button class="btn btn-ghost">Retry</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>C · Inline actions</h2>
+      <p class="note">
+        A surface card in one band: text on the left, actions vertically centred on the right, no
+        icon. Shorter than A but still has room for a description. The title has to stay short so
+        the actions don't wrap; the card is 400px wide.
+      </p>
+      <div class="stage">
+        <div class="theme light">
+          <span class="theme-label">Light</span>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost">Later</button
+              ><button class="btn btn-primary">Reload</button>
+            </div>
+          </div>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Event created</div>
+              <div class="desc">Planning · Thu 10:30 – 12:15</div>
+            </div>
+            <div class="actions"><button class="btn btn-ghost">Undo</button></div>
+          </div>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Couldn't save the event</div>
+              <div class="desc">Google Calendar didn't respond.</div>
+            </div>
+            <div class="actions"><button class="btn btn-ghost">Retry</button></div>
+          </div>
+        </div>
+        <div class="theme dark">
+          <span class="theme-label">Dark</span>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost">Later</button
+              ><button class="btn btn-primary">Reload</button>
+            </div>
+          </div>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Event created</div>
+              <div class="desc">Planning · Thu 10:30 – 12:15</div>
+            </div>
+            <div class="actions"><button class="btn btn-ghost">Undo</button></div>
+          </div>
+          <div class="t-c">
+            <div class="body">
+              <div class="title">Couldn't save the event</div>
+              <div class="desc">Google Calendar didn't respond.</div>
+            </div>
+            <div class="actions"><button class="btn btn-ghost">Retry</button></div>
+          </div>
+        </div>
+      </div>
+
+      <h2>D · Accent edge</h2>
+      <p class="note">
+        Borrows the event card's coloured bar: a 4px stripe carries the meaning (purple for an
+        update, green for done, red for a problem), so there's no icon. The actions sit under the
+        text. It reads as part of the planner rather than a system notice, but colour does most of
+        the work, so it relies on clear titles for colour-blind users.
+      </p>
+      <div class="stage">
+        <div class="theme light">
+          <span class="theme-label">Light</span>
+          <div class="t-d">
+            <span class="bar" style="background: var(--purple)"></span>
+            <div class="body">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+              <div class="actions">
+                <button class="btn btn-primary">Reload</button
+                ><button class="btn btn-ghost">Later</button>
+              </div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+          <div class="t-d">
+            <span class="bar" style="background: var(--green)"></span>
+            <div class="body">
+              <div class="title">Event created</div>
+              <div class="desc">Planning · Thu 10:30 – 12:15</div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+          <div class="t-d">
+            <span class="bar" style="background: var(--red)"></span>
+            <div class="body">
+              <div class="title">Couldn't save the event</div>
+              <div class="desc">Google Calendar didn't respond. Try again.</div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+        </div>
+        <div class="theme dark">
+          <span class="theme-label">Dark</span>
+          <div class="t-d">
+            <span class="bar" style="background: var(--purple)"></span>
+            <div class="body">
+              <div class="title">Update available</div>
+              <div class="desc">A new version of zaped is ready.</div>
+              <div class="actions">
+                <button class="btn btn-primary">Reload</button
+                ><button class="btn btn-ghost">Later</button>
+              </div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+          <div class="t-d">
+            <span class="bar" style="background: var(--green)"></span>
+            <div class="body">
+              <div class="title">Event created</div>
+              <div class="desc">Planning · Thu 10:30 – 12:15</div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+          <div class="t-d">
+            <span class="bar" style="background: var(--red)"></span>
+            <div class="body">
+              <div class="title">Couldn't save the event</div>
+              <div class="desc">Google Calendar didn't respond. Try again.</div>
+            </div>
+            <span class="x"
+              ><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 10.6 16.95 5.64l1.41 1.42L13.41 12l4.95 4.95-1.41 1.41L12 13.41l-4.95 4.95-1.41-1.41L10.59 12 5.64 7.05l1.41-1.41L12 10.6Z"
+                /></svg
+            ></span>
+          </div>
+        </div>
+      </div>
+
+      <h2>Side by side</h2>
+      <div class="verdict">
+        <div>
+          <b>A · Surface card</b>
+          <ul>
+            <li>Matches the popovers</li>
+            <li>Room for anything</li>
+            <li>Tallest</li>
+          </ul>
+        </div>
+        <div>
+          <b>B · Compact bar</b>
+          <ul>
+            <li>Fast to read, minimal</li>
+            <li>Short text only</li>
+            <li>Inverted, like today</li>
+          </ul>
+        </div>
+        <div>
+          <b>C · Inline actions</b>
+          <ul>
+            <li>Compact with a description</li>
+            <li>Titles must stay short</li>
+            <li>No icon</li>
+          </ul>
+        </div>
+        <div>
+          <b>D · Accent edge</b>
+          <ul>
+            <li>Speaks the event-card language</li>
+            <li>Colour-led meaning</li>
+            <li>Actions under the text</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

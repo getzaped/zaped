@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@zaped/ui/components/button";
 import { Input } from "@zaped/ui/components/input";
 import { Label } from "@zaped/ui/components/label";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 import z from "zod";
 
 import { AUTH_COPY, PASSWORD_MIN_LENGTH, SIGN_IN_PATH } from "../constants";
