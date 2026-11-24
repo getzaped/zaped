@@ -2,6 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { Badge } from "@zaped/ui/components/badge";
 import { DateNavPager, DateNavTitle } from "@zaped/ui/components/date-nav";
 import { Kbd } from "@zaped/ui/components/kbd";
+import { PopoverTrigger } from "@zaped/ui/components/popover";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import {
   TimeGrid,
@@ -50,6 +51,7 @@ import {
   visibleDays,
 } from "../lib/dates";
 import { useCalendarEvents } from "../hooks/use-calendar-events";
+import { DraftKind, useDraft } from "../hooks/use-draft";
 import { useEventDraft } from "../hooks/use-event-draft";
 import { useFillHours } from "../hooks/use-fill-hours";
 import type { DragState, TimeblockDnd } from "../hooks/use-timeblock-dnd";
@@ -63,11 +65,12 @@ import {
   type AllDayChip,
   type EventSegment,
 } from "../lib/events";
+import { PlannerPopoverType, plannerPopover } from "../lib/planner-popover";
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { CalendarEventBlock } from "./calendar-event-block";
-import { CalendarEventPopover } from "./calendar-event-card";
 import { EventDraftBlock } from "./event-draft-block";
+import { PlannerPopover } from "./planner-popover";
 import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
@@ -114,11 +117,12 @@ function AllDayRow({ chips }: { chips: AllDayChip[] }) {
   return (
     <TimeGridAllDay label={CALENDAR_EVENT_COPY.ALL_DAY} className="grid-flow-row-dense">
       {chips.map(({ event, day, span }) => (
-        <CalendarEventPopover
+        <PopoverTrigger
           key={event.id}
-          event={event}
+          handle={plannerPopover}
+          payload={{ type: PlannerPopoverType.EVENT, event }}
           nativeButton={false}
-          trigger={
+          render={
             <TimeGridAllDayChip
               color={event.calendarColor}
               day={day}
@@ -273,6 +277,8 @@ export function CalendarPane({
   const { preferences } = usePreferences();
   const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour, blockMinutes } = preferences;
   const eventDraft = useEventDraft(blockMinutes);
+  const draft = useDraft((state) => state.draft);
+  const timedDraft = draft?.kind === DraftKind.TIMED ? draft : null;
   const days = visibleDays(date, view, weekStartsOn);
   const events = useCalendarEvents(days);
   const showsToday = days.some((day) => isSameDay(day, now));
@@ -313,7 +319,7 @@ export function CalendarPane({
         <TimeGrid
           ref={grid}
           days={GRID_DAYS_BY_VIEW[view]}
-          className={cn("flex-1", eventDraft.draft?.selecting && "select-none")}
+          className={cn("flex-1", timedDraft?.selecting && "select-none")}
         >
           <TimeGridHeader>
             <TimeGridDays>
@@ -354,8 +360,13 @@ export function CalendarPane({
                   actions={actions}
                 />
                 <DropOutline drag={dnd.drag} day={day} scheduled={scheduled} />
-                {eventDraft.draft && isSameDay(eventDraft.draft.day, day) && (
-                  <EventDraftBlock draft={eventDraft.draft} onDone={eventDraft.clear} />
+                {timedDraft && isSameDay(timedDraft.day, day) && (
+                  <EventDraftBlock
+                    day={timedDraft.day}
+                    start={timedDraft.start}
+                    end={timedDraft.end}
+                    selecting={timedDraft.selecting}
+                  />
                 )}
               </DroppableColumn>
             ))}
@@ -363,6 +374,7 @@ export function CalendarPane({
           </TimeGridBody>
         </TimeGrid>
       )}
+      <PlannerPopover />
     </main>
   );
 }

@@ -27,10 +27,9 @@ import {
   EventCardTime,
   EventCardTitle,
 } from "@zaped/ui/components/event-card";
-import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
 import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import { format, isSameDay, parseISO, subDays } from "date-fns";
-import { useId, useState, type ReactElement } from "react";
+import { useState } from "react";
 
 import { CalendarResponseStatus } from "@/constants/calendar";
 import type { ClockFormat } from "@/constants/preference";
@@ -38,9 +37,9 @@ import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
-import { useEventDisclosure } from "../hooks/use-event-disclosure";
 import { formatClock } from "../lib/dates";
 import { eventTitle } from "../lib/events";
+import { plannerPopover } from "../lib/planner-popover";
 import { isAllDayEvent, isTimedEvent, type CalendarEvent } from "../types";
 import {
   allDayComposerTimes,
@@ -361,51 +360,20 @@ function CalendarEventDetails({
   );
 }
 
-function CalendarEventCard({ event, onClose }: { event: CalendarEvent; onClose: () => void }) {
+export function CalendarEventCard({ event }: { event: CalendarEvent }) {
   const [mode, setMode] = useState(CardMode.VIEW);
-  const editing = mode === CardMode.EDIT;
+  const close = () => plannerPopover.close();
 
+  if (mode === CardMode.EDIT) {
+    return (
+      <div className="w-120">
+        <CalendarEventEditor event={event} onDone={close} />
+      </div>
+    );
+  }
   return (
-    <PopoverContent
-      side="right"
-      align="start"
-      showArrow={false}
-      className={editing ? "w-120 rounded-[20px] p-0" : "w-90 rounded-[20px] p-5"}
-    >
-      {editing ? (
-        <CalendarEventEditor event={event} onDone={onClose} />
-      ) : (
-        <CalendarEventDetails event={event} mode={mode} onModeChange={setMode} onClose={onClose} />
-      )}
-    </PopoverContent>
-  );
-}
-
-export function CalendarEventPopover({
-  event,
-  trigger,
-  nativeButton = true,
-}: {
-  event: CalendarEvent;
-  trigger: ReactElement;
-  nativeButton?: boolean;
-}) {
-  const id = useId();
-  const open = useEventDisclosure((state) => state.openId === id);
-  const setOpenId = useEventDisclosure((state) => state.setOpenId);
-  const setOpen = (next: boolean) => {
-    if (next) setOpenId(id);
-    else if (useEventDisclosure.getState().openId === id) setOpenId(null);
-  };
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={trigger} nativeButton={nativeButton} />
-      <CalendarEventCard
-        key={open ? "open" : "closed"}
-        event={event}
-        onClose={() => setOpen(false)}
-      />
-    </Popover>
+    <div className="w-90 p-5">
+      <CalendarEventDetails event={event} mode={mode} onModeChange={setMode} onClose={close} />
+    </div>
   );
 }
