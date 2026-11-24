@@ -1,37 +1,19 @@
 # @zaped/email
 
-A small, app-agnostic engine for transactional email. It has no templates, copy or branding of its own. The app passes in its templates and chooses a provider.
+Sends transactional email through Amazon SES. SES renders the templates itself (Handlebars syntax: `{{name}}` is HTML-escaped, `{{{name}}}` isn't), so this package doesn't render anything.
 
 ```ts
-const templates = defineTemplates({
-  "password-reset": defineTemplate<{ name: string; url: string }>({
-    subject: "Reset your password",
-  }),
-});
+type Emails = { "password-reset": { name: string; url: string } };
 
-const mailer = createMailer({
-  sender: createSender({ provider: EmailProvider.SES, from, region }),
-  templates,
-  source: createFileSource("/path/to/templates", { cache: true }),
-  layout: "layout",
-});
+const mailer = createMailer<Emails>(
+  { provider: EmailProvider.SES, from: "zaped <no-reply@example.com>", region: "ap-south-1" },
+  { "password-reset": html },
+);
 
-await mailer.send("password-reset", user.email, { name: user.name, url });
+await mailer.send("password-reset", { to, subject: "Reset your password", data: { name, url } });
 ```
 
-## Pieces
-
-| Piece                                | Job                                                                                                                                                                                                                                                  |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineTemplate` / `defineTemplates` | Declare each email's subject (a string or a function of the variables) and its variables type. `send` is checked against it.                                                                                                                         |
-| `TemplateSource`                     | Where template files come from. `createFileSource(dir)` reads `<name>.html` and `<name>.txt` from disk, and can cache. `createMemorySource(files)` is for tests.                                                                                     |
-| Renderer                             | Fills `{{key}}` (HTML-escaped in `.html`, raw in `.txt`) and `{{{key}}}` (never escaped, for trusted markup). With a layout, the body goes into the layout's `{{{content}}}` and the subject into `{{subject}}`. A placeholder with no value throws. |
-| `EmailSender`                        | Delivers a rendered message. Built in: `ses` (SES v2, default AWS credential chain) and `log` (stdout).                                                                                                                                              |
-| `createMailer`                       | Puts the pieces together and checks every registered template, plus the layout, exists before returning.                                                                                                                                             |
-
-## Add a provider
-
-1. Add `src/providers/<provider>.sender.ts` with a class implementing `EmailSender`.
-2. Add a member to `EmailProvider`, add its config to `SenderConfig`, and add a case in `createSender` (`src/providers/index.ts`).
-
-Apps then only change the config they pass to `createSender`.
+- **The caller owns the templates.** It passes each email's HTML when creating the mailer, and the subject with every send. The subject can use placeholders too.
+- **Type checking:** `send` checks the template name and its `data` against the type you pass to `createMailer`.
+- **`EmailProvider.LOG`** prints the template, recipient, subject and data instead of sending, for local development without AWS.
+- **Credentials** come from the default AWS chain, which on EC2 means the instance role. No keys are configured.

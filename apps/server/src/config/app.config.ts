@@ -1,11 +1,9 @@
 import { GOOGLE_OAUTH, type ServiceConfig } from "@zaped/api";
 import type { AuthConfig } from "@zaped/auth";
 import type { DatabaseConfig } from "@zaped/db/config";
-import { EmailProvider, type SenderConfig } from "@zaped/email";
-import { resolve } from "node:path";
+import { EmailProvider, type MailerConfig } from "@zaped/email";
 
 import { API_ROUTES, WEB_ROUTES } from "../constants/routes";
-import { EMAIL_TEMPLATES_DIR } from "../constants/server";
 import type { CoercedEnvSchema } from "./env";
 
 const EMAIL_FROM_REQUIRED = "EMAIL_FROM is required when EMAIL_PROVIDER is ses";
@@ -14,16 +12,10 @@ export type AppConfig = {
   db: DatabaseConfig;
   auth: AuthConfig;
   service: ServiceConfig;
-  email: EmailConfig;
+  email: MailerConfig;
 };
 
-export type EmailConfig = {
-  sender: SenderConfig;
-  templatesDir: string;
-  cache: boolean;
-};
-
-function senderConfig(env: Readonly<CoercedEnvSchema>): SenderConfig {
+function emailConfig(env: Readonly<CoercedEnvSchema>): MailerConfig {
   if (env.EMAIL_PROVIDER !== EmailProvider.SES) return { provider: EmailProvider.LOG };
   if (!env.EMAIL_FROM) throw new Error(EMAIL_FROM_REQUIRED);
   return { provider: EmailProvider.SES, from: env.EMAIL_FROM, region: env.AWS_REGION };
@@ -54,10 +46,6 @@ export function createAppConfig(env: Readonly<CoercedEnvSchema>): AppConfig {
       calendarAppReturnUrl: env.CALENDAR_APP_RETURN_URL,
       jobs: { systemDatabaseUrl: env.DBOS_SYSTEM_DATABASE_URL },
     },
-    email: {
-      sender: senderConfig(env),
-      templatesDir: resolve(EMAIL_TEMPLATES_DIR),
-      cache: env.NODE_ENV === "production",
-    },
+    email: emailConfig(env),
   };
 }
