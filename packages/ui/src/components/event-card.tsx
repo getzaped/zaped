@@ -158,7 +158,7 @@ function EventCardFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="event-card-footer"
       className={cn(
-        "flex items-center justify-between gap-2 border-t border-border pt-4",
+        "-mb-1 flex items-center justify-between gap-2 border-t border-border pt-4",
         className,
       )}
       {...props}
