@@ -7,7 +7,12 @@ import {
 } from "@remixicon/react";
 import { Spinner } from "@zaped/ui/components/spinner";
 import { useTheme } from "next-themes";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+import {
+  Toaster as Sonner,
+  toast as sonnerToast,
+  type ExternalToast,
+  type ToasterProps,
+} from "sonner";
 
 const toastClassNames = {
   toast:
@@ -44,10 +49,35 @@ const Toaster = ({ ...props }: ToasterProps) => {
       expand
       gap={20}
       duration={5000}
-      toastOptions={{ unstyled: true, classNames: toastClassNames }}
+      toastOptions={{ unstyled: true }}
       {...props}
     />
   );
 };
 
-export { Toaster, toastClassNames, toastIcons };
+type ToastMessage = Parameters<typeof sonnerToast>[0];
+
+const styled = (data?: ExternalToast): ExternalToast => ({
+  ...data,
+  classNames: { ...toastClassNames, ...data?.classNames },
+});
+
+const variant =
+  (show: typeof sonnerToast.success) => (message: ToastMessage, data?: ExternalToast) =>
+    show(message, styled(data));
+
+const toast = Object.assign(
+  (message: ToastMessage, data?: ExternalToast) => sonnerToast(message, styled(data)),
+  {
+    success: variant(sonnerToast.success),
+    error: variant(sonnerToast.error),
+    info: variant(sonnerToast.info),
+    warning: variant(sonnerToast.warning),
+    loading: variant(sonnerToast.loading),
+    message: variant(sonnerToast.message),
+    custom: sonnerToast.custom,
+    dismiss: sonnerToast.dismiss,
+  },
+);
+
+export { Toaster, toast, toastClassNames, toastIcons };
