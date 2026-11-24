@@ -328,6 +328,7 @@ function CalendarEventDetails({
               <Button
                 variant="ghost"
                 size="icon-xs"
+                className="-mr-1"
                 aria-label={CALENDAR_EVENT_COPY.OPEN_IN_GOOGLE}
                 nativeButton={false}
                 render={<a href={event.htmlLink} target="_blank" rel="noreferrer" />}
@@ -372,7 +373,7 @@ export function CalendarEventCard({ event }: { event: CalendarEvent }) {
     );
   }
   return (
-    <div className="w-90 p-5">
+    <div className="w-90 p-4">
       <CalendarEventDetails event={event} mode={mode} onModeChange={setMode} onClose={close} />
     </div>
   );
