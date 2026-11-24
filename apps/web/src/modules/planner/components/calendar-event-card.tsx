@@ -39,7 +39,7 @@ import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
 import { formatClock } from "../lib/dates";
 import { eventTitle } from "../lib/events";
-import { plannerPopover } from "../lib/planner-popover";
+import { eventPopover } from "../lib/event-popover";
 import { isAllDayEvent, isTimedEvent, type CalendarEvent } from "../types";
 import {
   allDayComposerTimes,
@@ -362,7 +362,7 @@ function CalendarEventDetails({
 
 export function CalendarEventCard({ event }: { event: CalendarEvent }) {
   const [mode, setMode] = useState(CardMode.VIEW);
-  const close = () => plannerPopover.close();
+  const close = () => eventPopover.close();
 
   if (mode === CardMode.EDIT) {
     return (
