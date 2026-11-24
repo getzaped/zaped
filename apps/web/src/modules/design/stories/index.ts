@@ -20,6 +20,7 @@ import { itemStory } from "./item.story";
 import { kbdStory } from "./kbd.story";
 import { mobileCalendarStory, mobileNavStory, swipeRowStory } from "./mobile.story";
 import { monthGridStory } from "./month-grid.story";
+import { noticeCardStory } from "./notice-card.story";
 import { chipStory, dateNavStory, searchFieldStory, sectionHeaderStory } from "./molecules.story";
 import { popoverStory } from "./popover.story";
 import { progressStepsStory } from "./progress-steps.story";
@@ -58,6 +59,7 @@ export const stories = [
   popoverStory,
   dropdownMenuStory,
   sonnerStory,
+  noticeCardStory,
   spinnerStory,
   skeletonStory,
   toggleGroupStory,

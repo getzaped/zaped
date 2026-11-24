@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { orpc } from "@/shared/lib/orpc";
 

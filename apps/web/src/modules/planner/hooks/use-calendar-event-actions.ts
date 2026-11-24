@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { orpc } from "@/shared/lib/orpc";
 
