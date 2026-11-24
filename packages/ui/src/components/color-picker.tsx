@@ -254,7 +254,7 @@ function ColorPicker({
     >
       <div
         data-slot="color-picker-area"
-        className="relative h-36 cursor-crosshair touch-none rounded-lg bg-[image:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,var(--picker-hue))] inset-ring inset-ring-black/5"
+        className="relative h-36 cursor-crosshair touch-none rounded-md bg-[image:linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,var(--picker-hue))] inset-ring inset-ring-black/5"
         {...areaPad}
       >
         <div

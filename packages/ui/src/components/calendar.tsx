@@ -8,7 +8,7 @@ import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from "re
 const sizes = {
   default: {
     root: "p-5 text-sm [--cell:--spacing(10)] [--gap:--spacing(2)]",
-    caption: "h-9 justify-center rounded-lg bg-muted text-muted-foreground",
+    caption: "h-9 justify-center rounded-md bg-muted text-muted-foreground",
     nav: "inset-x-1 top-1 justify-between",
     navButton: buttonVariants({ variant: "outline", size: "icon-xs" }),
   },
@@ -62,7 +62,7 @@ function Calendar({
         ...modifiers,
       }}
       modifiersClassNames={{
-        band: "bg-muted first:rounded-l-lg last:rounded-r-lg",
+        band: "bg-muted first:rounded-l-md last:rounded-r-md",
         ...modifiersClassNames,
       }}
       classNames={{
@@ -108,7 +108,7 @@ function Calendar({
           defaults.range_start,
         ),
         range_middle: cn(
-          "bg-brand-lighter first:rounded-l-lg last:rounded-r-lg",
+          "bg-brand-lighter first:rounded-l-md last:rounded-r-md",
           defaults.range_middle,
         ),
         range_end: cn(
@@ -180,7 +180,7 @@ function CalendarDayButton({
       data-today={(modifiers.today && !modifiers.selected) || undefined}
       data-outside={modifiers.outside || undefined}
       className={cn(
-        "flex size-(--cell) cursor-pointer items-center justify-center rounded-lg font-medium text-muted-foreground tabular-nums outline-none transition duration-200 ease-out",
+        "flex size-(--cell) cursor-pointer items-center justify-center rounded-md font-medium text-muted-foreground tabular-nums outline-none transition duration-200 ease-out",
         "hover:bg-accent hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground",
         "data-outside:text-disabled-foreground data-today:text-brand",
         "group-data-[size=sm]/calendar:data-today:bg-brand group-data-[size=sm]/calendar:data-today:text-white",

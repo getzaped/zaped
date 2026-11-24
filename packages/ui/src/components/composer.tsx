@@ -14,7 +14,7 @@ function Composer({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="composer"
       className={cn(
-        "flex flex-col gap-3 rounded-xl bg-background p-3.5 text-sm shadow-xs inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus focus-within:inset-ring-foreground",
+        "flex flex-col gap-3 rounded-md bg-background p-3.5 text-sm shadow-xs inset-ring inset-ring-border transition duration-200 ease-out focus-within:shadow-focus focus-within:inset-ring-foreground",
         className,
       )}
       {...props}

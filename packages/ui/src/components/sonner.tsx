@@ -11,7 +11,7 @@ import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const toastClassNames = {
   toast:
-    "flex w-full min-w-72 items-start gap-2 rounded-lg bg-primary px-2.5 py-2 text-sm text-primary-foreground shadow-md",
+    "flex w-full min-w-72 items-start gap-2 rounded-md bg-primary px-2.5 py-2 text-sm text-primary-foreground shadow-md",
   content: "flex min-w-0 flex-1 flex-col gap-0.5",
   title: "font-medium",
   description: "text-sm opacity-72",

@@ -10,7 +10,7 @@ function Textarea({
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex field-sizing-content min-h-28 w-full rounded-xl bg-background px-3 py-2.5 text-sm text-foreground shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
+        "flex field-sizing-content min-h-28 w-full rounded-md bg-background px-3 py-2.5 text-sm text-foreground shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
         "placeholder:text-subtle-foreground placeholder:transition placeholder:duration-200 placeholder:ease-out hover:placeholder:text-muted-foreground focus:placeholder:text-muted-foreground",
         "hover:not-focus:bg-muted not-aria-invalid:hover:not-focus:inset-ring-transparent",
         "not-aria-invalid:focus:shadow-focus not-aria-invalid:focus:inset-ring-foreground",

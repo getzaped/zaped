@@ -122,7 +122,7 @@ function ListRow({
         size="icon-xs"
         aria-label={`${LISTS_COPY.EDIT} ${list.name}`}
         onClick={onEdit}
-        className="mr-0.5 opacity-0 group-hover/list-row:opacity-100 focus-visible:opacity-100"
+        className="mr-0.5 rounded-full opacity-0 group-hover/list-row:opacity-100 focus-visible:opacity-100"
       >
         <RiPencilLine />
       </Button>
@@ -187,9 +187,10 @@ export function ListMenu({
               <Button
                 variant="ghost"
                 size="xs"
+                className="rounded-md"
                 onClick={() => setState({ mode: ListMenuMode.CREATE })}
               >
-                <RiAddLine />
+                <RiAddLine data-icon="inline-start" />
                 {LISTS_COPY.NEW_LIST}
               </Button>
             </PopoverFooter>

@@ -27,7 +27,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-2 font-medium text-foreground data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "mb-2 font-medium text-foreground has-[+[data-slot=field-description]]:mb-0.5 data-[variant=label]:text-sm data-[variant=legend]:text-base",
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
       data-slot="field-label"
       className={cn(
         "group/field-label peer/field-label flex w-fit gap-px group-data-[disabled=true]/field:text-disabled-foreground",
-        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-xl has-[>[data-slot=field]]:bg-background has-[>[data-slot=field]]:inset-ring has-[>[data-slot=field]]:inset-ring-border has-[>[data-slot=field]]:transition has-[>[data-slot=field]]:duration-200 *:data-[slot=field]:p-3",
+        "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:bg-background has-[>[data-slot=field]]:inset-ring has-[>[data-slot=field]]:inset-ring-border has-[>[data-slot=field]]:transition has-[>[data-slot=field]]:duration-200 *:data-[slot=field]:p-3",
         "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled],[data-checked]]:hover:bg-accent has-[>[data-slot=field]]:has-[:focus-visible]:shadow-focus",
         "has-[>[data-slot=field]]:has-data-checked:bg-brand-lighter has-[>[data-slot=field]]:has-data-checked:inset-ring-brand",
         className,
@@ -123,7 +123,7 @@ function FieldDescription({ className, ...props }: ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "flex items-center gap-1 text-left text-xs font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-subtle-foreground group-data-[disabled=true]/field:text-disabled-foreground group-data-[disabled=true]/field:[&>svg]:text-disabled-foreground [[data-variant=legend]+&]:-mt-1.5",
+        "flex items-center gap-1 text-left text-xs font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-subtle-foreground group-data-[disabled=true]/field:text-disabled-foreground group-data-[disabled=true]/field:[&>svg]:text-disabled-foreground",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground",
         className,
       )}
@@ -143,16 +143,13 @@ function FieldSeparator({
     <div
       data-slot="field-separator"
       data-content={!!children}
-      className={cn(
-        "relative -my-2 h-5 text-xs group-data-[variant=outline]/field-group:-mb-2",
-        className,
-      )}
+      className={cn("relative flex h-1 items-center text-xs", className)}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
+      <Separator className="absolute inset-x-0" />
       {children && (
         <span
-          className="relative mx-auto block w-fit bg-background px-2 text-subtle-foreground"
+          className="relative mx-auto w-fit bg-background px-2 text-subtle-foreground"
           data-slot="field-separator-content"
         >
           {children}

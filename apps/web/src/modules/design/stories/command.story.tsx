@@ -152,7 +152,7 @@ export const commandStory = defineStory({
     a.display === "dialog" ? (
       <DialogDemo key={String(a.open)} a={a} theme={theme} />
     ) : (
-      <Command className="h-auto w-150 rounded-2xl shadow-md inset-ring inset-ring-border">
+      <Command className="h-auto w-150 rounded-md shadow-md inset-ring inset-ring-border">
         <Palette a={a} />
       </Command>
     ),
