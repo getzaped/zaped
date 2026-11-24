@@ -22,7 +22,7 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@zaped/ui/components/t
 import { Tooltip, TooltipContent, TooltipTrigger } from "@zaped/ui/components/tooltip";
 import { useState, type ReactElement } from "react";
 
-import { authClient } from "@/modules/auth";
+import { SIGN_IN_PATH, authClient } from "@/modules/auth";
 import { clearPreferences } from "@/shared/stores/preferences";
 
 import {
@@ -35,8 +35,6 @@ import {
 } from "../constants";
 
 const MENU_SIDE_OFFSET_PX = 10;
-
-const ROOT_PATH = "/";
 
 const initialsOf = (name: string) =>
   name
@@ -116,7 +114,7 @@ function AccountMenu({ onToggleTheme }: { onToggleTheme: () => void }) {
   const signOut = async () => {
     await clearPreferences();
     await authClient.signOut({
-      fetchOptions: { onSuccess: () => navigate({ to: ROOT_PATH }) },
+      fetchOptions: { onSuccess: () => navigate({ to: SIGN_IN_PATH }) },
     });
   };
 

@@ -32,7 +32,7 @@ import { openingDefaults } from "../lib/opening";
 import { ListsProvider } from "../lists-context";
 import { isScheduled, type List, type TaskView, type Todo } from "../types";
 
-const route = getRouteApi("/_auth/planner");
+const route = getRouteApi("/_protected/");
 
 const OVERLAY_MODIFIERS = [chipAtPointer];
 
