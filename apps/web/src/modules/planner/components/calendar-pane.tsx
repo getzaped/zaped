@@ -65,12 +65,13 @@ import {
   type AllDayChip,
   type EventSegment,
 } from "../lib/events";
-import { PlannerPopoverType, plannerPopover } from "../lib/planner-popover";
+import { eventPopover } from "../lib/event-popover";
 import { findClash, lanesOf } from "../lib/schedule";
 import { isScheduled, type ScheduledTodo, type Todo, type TodoActions } from "../types";
 import { CalendarEventBlock } from "./calendar-event-block";
 import { EventDraftBlock } from "./event-draft-block";
-import { PlannerPopover } from "./planner-popover";
+import { DraftComposer } from "./draft-composer";
+import { EventPopover } from "./event-popover";
 import { MonthPane } from "./month-pane";
 import { TaskBlock } from "./task-block";
 
@@ -119,8 +120,8 @@ function AllDayRow({ chips }: { chips: AllDayChip[] }) {
       {chips.map(({ event, day, span }) => (
         <PopoverTrigger
           key={event.id}
-          handle={plannerPopover}
-          payload={{ type: PlannerPopoverType.EVENT, event }}
+          handle={eventPopover}
+          payload={event}
           nativeButton={false}
           render={
             <TimeGridAllDayChip
@@ -275,8 +276,8 @@ export function CalendarPane({
 }) {
   const grid = useRef<HTMLDivElement>(null);
   const { preferences } = usePreferences();
-  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour, blockMinutes } = preferences;
-  const eventDraft = useEventDraft(blockMinutes);
+  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour } = preferences;
+  const eventDraft = useEventDraft();
   const draft = useDraft((state) => state.draft);
   const timedDraft = draft?.kind === DraftKind.TIMED ? draft : null;
   const days = visibleDays(date, view, weekStartsOn);
@@ -365,7 +366,6 @@ export function CalendarPane({
                     day={timedDraft.day}
                     start={timedDraft.start}
                     end={timedDraft.end}
-                    selecting={timedDraft.selecting}
                   />
                 )}
               </DroppableColumn>
@@ -374,7 +374,8 @@ export function CalendarPane({
           </TimeGridBody>
         </TimeGrid>
       )}
-      <PlannerPopover />
+      <EventPopover />
+      <DraftComposer />
     </main>
   );
 }
