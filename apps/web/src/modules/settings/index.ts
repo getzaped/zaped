@@ -8,3 +8,4 @@ export { IntegrationsPage } from "./pages/integrations-page";
 export { PreferencesPage } from "./pages/preferences-page";
 export { SettingsLayout } from "./pages/settings-layout";
 export { integrationsSearchSchema } from "./search";
+export { SETTINGS_PATHS } from "./constants";

@@ -1,6 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { CalendarConnectResult } from "@/constants/calendar";
 
