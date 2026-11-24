@@ -11,6 +11,11 @@ export type Emails = {
   [Email.PASSWORD_RESET]: { name: string; url: string };
 };
 
+export const EMAIL_LOG = {
+  SENT: "email_sent",
+  FAILED: "email_failed",
+} as const;
+
 export const EMAIL_SUBJECTS: Record<Email, string> = {
   [Email.PASSWORD_RESET]: "Reset your zaped password",
 };
