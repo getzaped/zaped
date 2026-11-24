@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
-import { authClient } from "@/modules/auth";
+import { SIGN_IN_PATH, authClient } from "@/modules/auth";
 import { ONBOARDING_PATH } from "@/modules/onboarding";
 import { PreferenceTheme } from "@/shared/components/preference-theme";
 import { ProgressTrack } from "@/shared/progress/constants";
@@ -16,13 +16,14 @@ function AuthLayout() {
   );
 }
 
-export const Route = createFileRoute("/_auth")({
+export const Route = createFileRoute("/_protected")({
   component: AuthLayout,
   beforeLoad: async ({ context, location }) => {
     const session = await authClient.getSession();
     if (!session.data) {
       throw redirect({
-        to: "/login",
+        to: SIGN_IN_PATH,
+        search: { redirect: location.href },
       });
     }
     if (location.pathname !== ONBOARDING_PATH) {

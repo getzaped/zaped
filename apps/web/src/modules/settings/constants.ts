@@ -18,7 +18,7 @@ export enum SettingsSection {
   INTEGRATIONS = "INTEGRATIONS",
 }
 
-export const PLANNER_PATH = "/planner";
+export const PLANNER_PATH = "/";
 
 export const SETTINGS_PATHS = {
   PREFERENCES: "/settings",

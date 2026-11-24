@@ -7,7 +7,7 @@ export enum OnboardingStep {
 
 export const ONBOARDING_PATH = "/onboarding";
 
-export const PLANNER_PATH = "/planner";
+export const PLANNER_PATH = "/";
 
 export const ONBOARDING_LIMITS = {
   LISTS: 6,
