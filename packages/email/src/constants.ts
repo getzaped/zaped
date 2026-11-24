@@ -3,19 +3,20 @@ export enum EmailProvider {
   SES = "ses",
 }
 
-export enum EmailTemplate {
-  PASSWORD_RESET = "password-reset",
+export enum TemplateFormat {
+  HTML = "html",
+  TEXT = "txt",
 }
 
-export const EMAIL_SUBJECTS: Record<EmailTemplate, string> = {
-  [EmailTemplate.PASSWORD_RESET]: "Reset your zaped password",
-};
-
-export const EMAIL_LAYOUT = "layout";
 export const EMAIL_CHARSET = "UTF-8";
-export const TEMPLATE_PACKAGE_PATH = "@zaped/email/templates";
+
+export const LAYOUT_SLOTS = {
+  SUBJECT: "subject",
+  CONTENT: "content",
+} as const;
 
 export const EMAIL_ERRORS = {
-  MISSING_VARIABLE: (template: string, key: string) =>
-    `Email template "${template}" uses {{${key}}} but no value was given`,
+  MISSING_TEMPLATE: (file: string) => `Email template file "${file}" was not found`,
+  MISSING_VARIABLE: (file: string, key: string) =>
+    `Email template "${file}" uses {{${key}}} but no value was given`,
 } as const;

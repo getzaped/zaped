@@ -9,3 +9,5 @@ export const API_SPEC = {
   BEARER_SCHEME: "bearerAuth",
   BEARER_CHALLENGE: "Bearer",
 } as const;
+
+export const EMAIL_TEMPLATES_DIR = "src/emails/templates";
