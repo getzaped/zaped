@@ -275,7 +275,8 @@
   --notice-sky-overcast-to: rgb(214 219 227 / 0);
   --notice-cloud: #ffffff;
   --notice-cloud-fade: rgb(238 238 238 / 0);
-  --notice-ray: rgb(51 92 255 / 0.2);
+  --notice-ray-day: rgb(51 92 255 / 0.2);
+  --notice-ray-overcast: rgb(250 115 25 / 0.18);
   --notice-panel: #ffffff;
   --notice-panel-ink: #2b2b2b;
   --notice-seam: #d8d8d8;
@@ -359,7 +360,8 @@
   --notice-sky-overcast-to: rgb(58 63 74 / 0);
   --notice-cloud: rgb(255 255 255 / 0.16);
   --notice-cloud-fade: rgb(255 255 255 / 0);
-  --notice-ray: rgb(128 168 255 / 0.16);
+  --notice-ray-day: rgb(128 168 255 / 0.16);
+  --notice-ray-overcast: rgb(250 115 25 / 0.16);
   --notice-panel: #f5f5f5;
   --notice-panel-ink: #1c1c1c;
   --notice-seam: #cfcfcf;
