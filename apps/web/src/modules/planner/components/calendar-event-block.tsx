@@ -16,7 +16,7 @@ import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES } from "../constants";
 import { formatClock } from "../lib/dates";
 import { dndEventId, draggedEventOf, type DragData } from "../lib/dnd";
 import { eventTitle, isDeclined, type EventSegment } from "../lib/events";
-import { PlannerPopoverType, plannerPopover } from "../lib/planner-popover";
+import { eventPopover } from "../lib/event-popover";
 
 export function CalendarEventBlock({
   segment,
@@ -47,8 +47,8 @@ export function CalendarEventBlock({
 
   return (
     <PopoverTrigger
-      handle={plannerPopover}
-      payload={{ type: PlannerPopoverType.EVENT, event }}
+      handle={eventPopover}
+      payload={event}
       render={
         <EventBlock
           ref={move.setNodeRef}
