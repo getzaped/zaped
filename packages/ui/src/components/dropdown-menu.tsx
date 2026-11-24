@@ -4,7 +4,7 @@ import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 const item =
-  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-float-inset-8 p-2 text-sm text-foreground outline-hidden select-none transition duration-200 ease-out focus:bg-accent data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-disabled:[&>svg]:text-disabled-foreground";
+  "group/dropdown-menu-item relative flex cursor-pointer items-center gap-2 rounded-md p-2 text-sm text-foreground outline-hidden select-none transition duration-200 ease-out focus:bg-accent data-inset:pl-9 data-disabled:pointer-events-none data-disabled:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground data-disabled:[&>svg]:text-disabled-foreground";
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -39,7 +39,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 flex max-h-(--available-height) w-75 origin-(--transform-origin) flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-float bg-popover p-2 text-popover-foreground shadow-md inset-ring inset-ring-border duration-150 outline-none",
+            "z-50 flex max-h-(--available-height) w-75 origin-(--transform-origin) flex-col gap-1 overflow-x-hidden overflow-y-auto rounded-md bg-popover p-2 text-popover-foreground shadow-md inset-ring inset-ring-border duration-150 outline-none",
             "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
             "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
             className,

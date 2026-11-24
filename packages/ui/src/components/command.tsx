@@ -128,7 +128,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex cursor-pointer items-center gap-3 rounded-float-inset-8 px-3 py-2.5 text-sm text-foreground outline-none select-none transition duration-200 ease-out data-[selected=true]:bg-muted data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+        "group/command-item relative flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-sm text-foreground outline-none select-none transition duration-200 ease-out data-[selected=true]:bg-muted data-[disabled=true]:pointer-events-none data-[disabled=true]:text-disabled-foreground [&>svg]:pointer-events-none [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
         className,
       )}
       {...props}

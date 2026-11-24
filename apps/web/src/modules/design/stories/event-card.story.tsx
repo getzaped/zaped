@@ -54,7 +54,7 @@ import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 
 import { defineStory } from "../lib/story";
 
-const surface = "rounded-[20px] bg-popover shadow-md inset-ring inset-ring-border";
+const surface = "rounded-md bg-popover shadow-md inset-ring inset-ring-border";
 
 const guests = [
   { initials: "SL", name: "Sam Lee", color: "orange", rsvp: "yes" },
@@ -208,7 +208,7 @@ export const eventComposerStory = defineStory({
     title: { control: "text", default: "Pricing review" },
   },
   render: (a) => (
-    <div className={`overflow-hidden rounded-[18px] ${surface}`}>
+    <div className={`overflow-hidden rounded-md ${surface}`}>
       <EventComposer onSubmit={(e) => e.preventDefault()}>
         <EventComposerHeader>
           <EventComposerTitle defaultValue={String(a.title)} />

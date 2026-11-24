@@ -59,7 +59,7 @@ export const popoverStory = defineStory({
             {calendars.map((c) => (
               <label
                 key={c.name}
-                className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-muted"
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted"
               >
                 <Checkbox defaultChecked={c.on} />
                 <span className={`size-2 rounded-full ${c.color}`} />

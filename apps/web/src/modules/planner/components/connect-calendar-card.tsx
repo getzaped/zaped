@@ -19,7 +19,7 @@ export function ConnectCalendarCard({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <RiCalendar2Line className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">

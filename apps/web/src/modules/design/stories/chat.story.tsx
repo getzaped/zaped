@@ -79,7 +79,7 @@ export const chatStory = defineStory({
   render: (a) => {
     const state = a.attachment as keyof typeof states;
     return (
-      <div className="flex h-120 w-110 flex-col overflow-hidden rounded-[20px] bg-background shadow-md inset-ring inset-ring-border">
+      <div className="flex h-120 w-110 flex-col overflow-hidden rounded-md bg-background shadow-md inset-ring inset-ring-border">
         <MessageScrollerProvider>
           <MessageScroller>
             <MessageScrollerViewport>

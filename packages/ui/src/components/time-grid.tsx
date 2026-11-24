@@ -140,7 +140,7 @@ function TimeGridDay({
       <span className="text-2xs font-medium text-muted-foreground group-data-today/day:text-brand group-data-weekend/day:text-subtle-foreground">
         {weekday}
       </span>
-      <span className="grid size-7 place-items-center rounded-lg font-medium group-data-[size=lg]/time-grid:size-7.5 group-data-[size=lg]/time-grid:rounded-full text-foreground tabular-nums group-data-today/day:bg-brand group-data-today/day:text-white group-data-weekend/day:text-subtle-foreground">
+      <span className="grid size-7 place-items-center rounded-md font-medium group-data-[size=lg]/time-grid:size-7.5 group-data-[size=lg]/time-grid:rounded-full text-foreground tabular-nums group-data-today/day:bg-brand group-data-today/day:text-white group-data-weekend/day:text-subtle-foreground">
         {date}
       </span>
     </div>
