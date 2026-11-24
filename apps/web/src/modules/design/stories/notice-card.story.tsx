@@ -17,7 +17,7 @@ const variants = {
     tone: "day",
     art: <NoticeArtAppTile mark={<img src="/logo.png" alt="" />} badge={<RiRefreshLine />} />,
     title: "A new version is ready",
-    body: "Reload to get the latest zaped. It only takes a second.",
+    body: "Update to get the latest zaped. It only takes a second.",
     icon: <RiRefreshLine data-icon="inline-start" />,
     action: "Update now",
   },

@@ -13,7 +13,7 @@ export const NOTICE_LOGO_SRC = "/logo.png";
 
 export const NOTICE_COPY = {
   UPDATE_TITLE: "A new version is ready",
-  UPDATE_BODY: "Reload to get the latest zaped. It only takes a second.",
+  UPDATE_BODY: "Update to get the latest zaped. It only takes a second.",
   UPDATE_ACTION: "Update now",
   NO_CALENDAR_TITLE: "No calendar connected",
   NO_CALENDAR_BODY: "Connect your calendar to sync your schedule automatically.",
