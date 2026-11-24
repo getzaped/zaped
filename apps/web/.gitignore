@@ -61,4 +61,4 @@ dev-dist
 
 !.env.schema
 /src/config/env.ts
-/notes
+/notes/explorations/button-audit/
