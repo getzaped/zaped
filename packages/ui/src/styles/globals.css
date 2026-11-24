@@ -425,10 +425,6 @@
   --radius-10: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-  --radius-float: calc(var(--radius) + 12px);
-  --radius-float-inset-4: calc(var(--radius-float) - 4px);
-  --radius-float-inset-8: calc(var(--radius-float) - 8px);
-  --radius-float-inset-12: calc(var(--radius-float) - 12px);
 }
 
 @utility resize-handle {

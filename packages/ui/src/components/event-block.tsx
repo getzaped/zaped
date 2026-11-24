@@ -15,7 +15,7 @@ const eventTint =
 
 const eventBlockVariants = cva(
   [
-    "group/event absolute right-1 left-0.75 flex flex-col justify-start overflow-hidden rounded-md py-1 pr-1.5 pl-2.75 text-left outline-none transition-shadow duration-200 ease-out group-data-[size=lg]/time-grid:right-0.75 group-data-[size=lg]/time-grid:rounded-10 group-data-[size=lg]/time-grid:py-1.5",
+    "group/event absolute right-1 left-0.75 flex flex-col justify-start overflow-hidden rounded-md py-1 pr-1.5 pl-2.75 text-left outline-none transition-shadow duration-200 ease-out group-data-[size=lg]/time-grid:right-0.75 group-data-[size=lg]/time-grid:rounded-md group-data-[size=lg]/time-grid:py-1.5",
     "before:absolute before:inset-y-0.75 group-data-[size=lg]/time-grid:before:inset-y-1 before:left-0.75 before:w-0.75 before:rounded-xs before:bg-(--event-color)",
     "focus-visible:shadow-focus",
   ],

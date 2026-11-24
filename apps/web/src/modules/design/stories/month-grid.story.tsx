@@ -58,7 +58,7 @@ function Month({ a }: { a: Args }) {
   const weekdays = days.slice(0, 7);
 
   return (
-    <div className="h-150 w-215 overflow-hidden rounded-2xl shadow-md inset-ring inset-ring-border">
+    <div className="h-150 w-215 overflow-hidden rounded-md shadow-md inset-ring inset-ring-border">
       <MonthGrid className="h-full">
         <MonthGridWeekdays>
           {weekdays.map((day) => (

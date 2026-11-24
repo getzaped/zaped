@@ -20,7 +20,7 @@ export const progressStepsStory = defineStory({
   render: (a) => {
     const current = Number(a.current) - 1;
     return (
-      <div className="flex w-90 flex-col gap-2.5 rounded-2xl bg-background p-5 shadow-md inset-ring inset-ring-border">
+      <div className="flex w-90 flex-col gap-2.5 rounded-md bg-background p-5 shadow-md inset-ring inset-ring-border">
         <ProgressStepsLabel>
           Step {current + 1} of {STEPS.length}
         </ProgressStepsLabel>

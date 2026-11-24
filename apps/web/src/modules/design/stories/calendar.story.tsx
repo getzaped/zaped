@@ -20,7 +20,7 @@ function Demo({ a }: { a: Args }) {
     weekStartsOn: 1 as const,
     weekBand: a.weekBand ? today : undefined,
     disabled: a.weekends ? { dayOfWeek: [0, 6] } : undefined,
-    className: "rounded-2xl bg-background shadow-md inset-ring inset-ring-border",
+    className: "rounded-md bg-background shadow-md inset-ring inset-ring-border",
   };
   if (a.mode === "range")
     return <Calendar {...common} mode="range" selected={range} onSelect={setRange} />;

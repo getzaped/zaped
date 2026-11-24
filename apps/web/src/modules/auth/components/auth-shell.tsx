@@ -9,7 +9,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <span className="text-base font-medium">{AUTH_COPY.BRAND}</span>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pt-[8vh] pb-16">
-        <div className="flex w-full max-w-100 flex-col gap-6 rounded-[20px] bg-background p-8 shadow-md inset-ring inset-ring-border">
+        <div className="flex w-full max-w-100 flex-col gap-6 rounded-md bg-background p-8 shadow-md inset-ring inset-ring-border">
           {children}
         </div>
       </main>

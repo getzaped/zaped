@@ -26,7 +26,7 @@ export function SettingsLayout() {
               key={value}
               to={to}
               activeOptions={{ exact: to === SETTINGS_PATHS.PREFERENCES }}
-              className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:bg-muted data-[status=active]:text-foreground [&>svg]:size-4.5"
+              className="flex h-9 items-center gap-2.5 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:bg-muted data-[status=active]:text-foreground [&>svg]:size-4.5"
             >
               <Icon />
               {label}

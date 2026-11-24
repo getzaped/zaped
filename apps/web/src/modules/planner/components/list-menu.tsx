@@ -107,11 +107,11 @@ function ListRow({
   onEdit: () => void;
 }) {
   return (
-    <div className="group/list-row flex items-center rounded-float-inset-4 hover:bg-accent">
+    <div className="group/list-row flex items-center rounded-md hover:bg-accent">
       <button
         type="button"
         onClick={onSelect}
-        className="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-float-inset-4 px-2.5 text-left text-[13px] font-medium text-foreground outline-none focus-visible:shadow-focus"
+        className="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] font-medium text-foreground outline-none focus-visible:shadow-focus"
       >
         <ChipSwatch style={{ background: list.color }} />
         <span className="min-w-0 flex-1 truncate">{list.name}</span>
@@ -187,7 +187,7 @@ export function ListMenu({
               <Button
                 variant="ghost"
                 size="xs"
-                className="rounded-float-inset-4"
+                className="rounded-md"
                 onClick={() => setState({ mode: ListMenuMode.CREATE })}
               >
                 <RiAddLine data-icon="inline-start" />

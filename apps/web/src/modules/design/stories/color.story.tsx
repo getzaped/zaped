@@ -30,7 +30,7 @@ function SwatchesDemo({ start }: { start: string }) {
 function PickerDemo({ start }: { start: string }) {
   const [color, setColor] = useState(start);
   return (
-    <div className="rounded-2xl bg-popover p-3 shadow-md inset-ring inset-ring-border">
+    <div className="rounded-md bg-popover p-3 shadow-md inset-ring inset-ring-border">
       <ColorPicker value={color} onValueChange={setColor} />
     </div>
   );

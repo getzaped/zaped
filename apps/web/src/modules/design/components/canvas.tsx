@@ -14,7 +14,7 @@ export function Canvas({
     <div className={theme}>
       <div
         className={cn(
-          "rounded-xl bg-background text-foreground inset-ring inset-ring-border",
+          "rounded-md bg-background text-foreground inset-ring inset-ring-border",
           className,
         )}
       >

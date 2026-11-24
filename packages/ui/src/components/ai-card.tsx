@@ -6,7 +6,7 @@ function AiCard({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="ai-card"
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-background p-4 text-sm shadow-xs inset-ring inset-ring-border *:relative",
+        "relative overflow-hidden rounded-md bg-background p-4 text-sm shadow-xs inset-ring inset-ring-border *:relative",
         "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-16 before:bg-linear-to-b before:from-purple-lighter before:to-transparent",
         className,
       )}

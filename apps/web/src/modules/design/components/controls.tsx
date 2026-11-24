@@ -1,7 +1,7 @@
 import type { Args, Story } from "../lib/story";
 
 const field =
-  "h-8 w-full rounded-lg bg-background px-2.5 text-sm shadow-xs inset-ring inset-ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "h-8 w-full rounded-md bg-background px-2.5 text-sm shadow-xs inset-ring inset-ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function Controls({
   story,

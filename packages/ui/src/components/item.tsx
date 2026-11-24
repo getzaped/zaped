@@ -37,11 +37,11 @@ const itemVariants = cva(
         muted: "bg-muted",
       },
       size: {
-        default: "gap-2.5 rounded-10 px-2 py-2.5",
-        sm: "gap-2 rounded-lg p-2",
+        default: "gap-2.5 rounded-md px-2 py-2.5",
+        sm: "gap-2 rounded-md p-2",
       },
     },
-    compoundVariants: [{ variant: "outline", className: "rounded-xl" }],
+    compoundVariants: [{ variant: "outline", className: "rounded-md" }],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -75,7 +75,7 @@ const itemMediaVariants = cva(
       variant: {
         default: "",
         icon: "text-muted-foreground [&_svg:not([class*='size-'])]:size-5",
-        image: "size-10 overflow-hidden rounded-lg [&_img]:size-full [&_img]:object-cover",
+        image: "size-10 overflow-hidden rounded-md [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {

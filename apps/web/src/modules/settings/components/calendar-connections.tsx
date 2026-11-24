@@ -92,9 +92,9 @@ function ConnectionCard({
   const calendars = listedCalendars(connection);
 
   return (
-    <li className="rounded-xl inset-ring inset-ring-border">
+    <li className="rounded-md inset-ring inset-ring-border">
       <div className="flex items-center gap-3 p-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
           <RiGoogleFill className="size-4.5 text-muted-foreground" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

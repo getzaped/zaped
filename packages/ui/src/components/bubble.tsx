@@ -56,7 +56,7 @@ function BubbleContent({ className, render, ...props }: useRender.ComponentProps
     props: mergeProps<"div">(
       {
         className: cn(
-          "w-fit max-w-full min-w-0 rounded-xl px-3 py-2 text-sm wrap-break-word outline-none transition duration-200 ease-out group-data-[align=end]/bubble:self-end group-data-[align=end]/bubble:rounded-br-sm group-data-[align=start]/bubble:rounded-bl-sm [button]:cursor-pointer [button]:text-left focus-visible:shadow-focus",
+          "w-fit max-w-full min-w-0 rounded-md px-3 py-2 text-sm wrap-break-word outline-none transition duration-200 ease-out group-data-[align=end]/bubble:self-end group-data-[align=end]/bubble:rounded-br-sm group-data-[align=start]/bubble:rounded-bl-sm [button]:cursor-pointer [button]:text-left focus-visible:shadow-focus",
           "group-data-[variant=default]/bubble:bg-primary group-data-[variant=default]/bubble:text-primary-foreground group-data-[variant=default]/bubble:[a,button]:hover:bg-surface",
           "group-data-[variant=secondary]/bubble:bg-muted group-data-[variant=secondary]/bubble:text-foreground group-data-[variant=secondary]/bubble:[a,button]:hover:bg-input",
           "group-data-[variant=tinted]/bubble:bg-brand-lighter group-data-[variant=tinted]/bubble:text-foreground",
