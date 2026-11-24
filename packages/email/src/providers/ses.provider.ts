@@ -1,18 +1,18 @@
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 
-import { EMAIL_CHARSET } from "../../constants/email";
-import type { EmailMessage, EmailTransport } from "./email.transport";
+import { EMAIL_CHARSET } from "../constants";
+import type { EmailMessage, EmailSender } from "../types";
 
-export type SesEmailTransportConfig = {
+export type SesEmailConfig = {
   from: string;
   region?: string;
 };
 
-export class SesEmailTransport implements EmailTransport {
+export class SesEmailSender implements EmailSender {
   private readonly client: SESv2Client;
 
   constructor(
-    private readonly config: SesEmailTransportConfig,
+    private readonly config: SesEmailConfig,
     client?: SESv2Client,
   ) {
     this.client = client ?? new SESv2Client({ region: config.region });

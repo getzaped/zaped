@@ -1,6 +1,5 @@
 import { JobClient, type JobClientConfig } from "@zaped/jobs";
 
-import { EmailTransportKind } from "../constants/email";
 import { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleOAuth, type GoogleOAuthConfig } from "../integrations/google/oauth.client";
 import { TokenCipher } from "../integrations/token.cipher";
@@ -11,7 +10,6 @@ import { CalendarCredentialService } from "./calendar-credential.service";
 import { CalendarEventService } from "./calendar-event.service";
 import { CalendarSyncService } from "./calendar-sync.service";
 import { CalendarService } from "./calendar.service";
-import { EmailService, createEmailTransport, type EmailConfig } from "./email.service";
 import { ListService } from "./list.service";
 import { PreferenceService } from "./preference.service";
 import { ProgressService } from "./progress.service";
@@ -24,7 +22,6 @@ export type ServiceConfig = {
   calendarAppReturnUrl?: string;
   jobs: JobClientConfig;
   calendarWebhookUrl?: string;
-  email?: EmailConfig;
 };
 
 /** Holds every service; build dependencies first and pass them in. */
@@ -35,7 +32,6 @@ export class Service {
   readonly calendarCredentials: CalendarCredentialService;
   readonly calendarEvent: CalendarEventService;
   readonly calendarSync: CalendarSyncService;
-  readonly email: EmailService;
   readonly jobs: JobClient;
   readonly list: ListService;
   readonly preference: PreferenceService;
@@ -44,9 +40,6 @@ export class Service {
 
   constructor(repository: Repository, config: ServiceConfig) {
     this.jobs = new JobClient(config.jobs);
-    this.email = new EmailService(
-      createEmailTransport(config.email ?? { transport: EmailTransportKind.LOG }),
-    );
     const googleOAuth = new GoogleOAuth(config.google);
     const googleCalendar = new GoogleCalendarClient();
     this.calendarCredentials = new CalendarCredentialService(
