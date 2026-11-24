@@ -1,6 +1,6 @@
 import { Button } from "@zaped/ui/components/button";
 import { toastClassNames, toastIcons } from "@zaped/ui/components/sonner";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { defineStory, type Args } from "../lib/story";
 

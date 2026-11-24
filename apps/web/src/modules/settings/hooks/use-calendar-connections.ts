@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "@zaped/ui/components/sonner";
 
 import { CalendarConnectionStatus } from "@/constants/calendar";
 import { orpc, type client } from "@/shared/lib/orpc";
