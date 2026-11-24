@@ -5,7 +5,7 @@ import { eventPopover } from "../lib/event-popover";
 import { clamp, minutesAt, snap, snapDown } from "../lib/grid";
 import { DraftKind, useDraft } from "./use-draft";
 
-export function useEventDraft(blockMinutes: number) {
+export function useEventDraft() {
   const stop = useRef<(() => void) | null>(null);
 
   useEffect(() => () => stop.current?.(), []);
@@ -20,20 +20,18 @@ export function useEventDraft(blockMinutes: number) {
       0,
       MINUTES_PER_DAY - SNAP_MINUTES,
     );
-    let moved = false;
-    let range = { start: anchor, end: anchor + SNAP_MINUTES };
-    set({ kind: DraftKind.TIMED, day, ...range, selecting: true });
+    let range: { start: number; end: number } | null = null;
 
     const onMove = (move: globalThis.PointerEvent) => {
       const at = clamp(snap(minutesAt(column, move.clientY)), 0, MINUTES_PER_DAY);
-      if (at !== anchor && at !== anchor + SNAP_MINUTES) moved = true;
+      if (!range && (at === anchor || at === anchor + SNAP_MINUTES)) return;
       range = { start: Math.min(anchor, at), end: Math.max(anchor + SNAP_MINUTES, at) };
       set({ kind: DraftKind.TIMED, day, ...range, selecting: true });
     };
     const onUp = () => {
       stop.current?.();
-      const end = moved ? range.end : Math.min(range.start + blockMinutes, MINUTES_PER_DAY);
-      set({ kind: DraftKind.TIMED, day, start: range.start, end, selecting: false });
+      if (range) set({ kind: DraftKind.TIMED, day, ...range, selecting: false });
+      else clear();
     };
     const onCancel = () => {
       stop.current?.();

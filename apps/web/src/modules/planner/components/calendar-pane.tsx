@@ -276,8 +276,8 @@ export function CalendarPane({
 }) {
   const grid = useRef<HTMLDivElement>(null);
   const { preferences } = usePreferences();
-  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour, blockMinutes } = preferences;
-  const eventDraft = useEventDraft(blockMinutes);
+  const { clockFormat, weekStartsOn, shadeWeekends, dayStartHour } = preferences;
+  const eventDraft = useEventDraft();
   const draft = useDraft((state) => state.draft);
   const timedDraft = draft?.kind === DraftKind.TIMED ? draft : null;
   const days = visibleDays(date, view, weekStartsOn);
