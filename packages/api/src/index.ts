@@ -1,5 +1,7 @@
 export { Repository } from "./repositories/repository";
 export { Service, type ServiceConfig } from "./services/service";
+export { type EmailConfig } from "./services/email.service";
+export { EmailTransportKind } from "./constants/email";
 export {
   CALENDAR_CHANNELS,
   GOOGLE_OAUTH,

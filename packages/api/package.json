@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.1175.0",
     "@googleapis/calendar": "^20.2.0",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
