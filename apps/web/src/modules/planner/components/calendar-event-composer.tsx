@@ -200,7 +200,7 @@ export function CalendarEventComposer({
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="-mt-0.5 -mr-1.5"
+          className="-mt-1 -mr-1"
           aria-label={CALENDAR_EVENT_COPY.CLOSE}
           onClick={onClose}
         >

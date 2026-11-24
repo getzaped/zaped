@@ -59,7 +59,7 @@ export function TaskCardPopup({
       side="right"
       align="start"
       showArrow={false}
-      className="w-90 rounded-[20px] p-5"
+      className="w-90 rounded-[20px] p-4"
     >
       <EventCard>
         <EventCardHeader>

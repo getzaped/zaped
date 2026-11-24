@@ -7,7 +7,7 @@ function EventCard({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-card"
-      className={cn("flex flex-col gap-3 text-sm", className)}
+      className={cn("flex flex-col gap-4 text-sm", className)}
       {...props}
     />
   );
@@ -17,7 +17,7 @@ function EventCardHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-card-header"
-      className={cn("flex items-start gap-2.5 pb-2", className)}
+      className={cn("flex items-start gap-2.5", className)}
       {...props}
     />
   );
@@ -70,7 +70,7 @@ function EventCardActions({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-card-actions"
-      className={cn("-mt-0.5 -mr-1.5 flex shrink-0", className)}
+      className={cn("-mt-1 -mr-1 flex shrink-0", className)}
       {...props}
     />
   );
@@ -158,7 +158,7 @@ function EventCardFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="event-card-footer"
       className={cn(
-        "mt-1 flex items-center justify-between gap-2 border-t border-border pt-4",
+        "flex items-center justify-between gap-2 border-t border-border pt-4",
         className,
       )}
       {...props}
