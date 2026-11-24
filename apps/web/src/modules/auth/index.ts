@@ -1,3 +1,5 @@
 export { authClient } from "./lib/auth-client";
-export { LoginPage } from "./pages/login-page";
-export { UserMenu } from "./components/user-menu";
+export { AuthShell } from "./components/auth-shell";
+export { SignInPage } from "./pages/sign-in-page";
+export { SignUpPage } from "./pages/sign-up-page";
+export { HOME_PATH, SIGN_IN_PATH, authSearchSchema } from "./constants";

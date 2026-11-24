@@ -6,7 +6,7 @@ import { CalendarConnectResult } from "@/constants/calendar";
 
 import { CALENDAR_CONNECT_TOASTS, CALENDAR_COPY } from "../constants";
 
-const route = getRouteApi("/_auth/settings/integrations");
+const route = getRouteApi("/_protected/settings/integrations");
 
 export function useCalendarConnectReturn() {
   const { calendar } = route.useSearch();
