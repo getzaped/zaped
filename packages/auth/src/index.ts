@@ -4,6 +4,8 @@ import * as schema from "@zaped/db/schema/auth";
 import { betterAuth } from "better-auth";
 import { bearer, openAPI } from "better-auth/plugins";
 
+const PASSWORD_RESET_TOKEN_TTL_SECONDS = 60 * 60;
+
 export type AuthConfig = {
   NODE_ENV: "development" | "production" | "test";
   BETTER_AUTH_URL: string;
@@ -13,8 +15,14 @@ export type AuthConfig = {
   GOOGLE_CLIENT_SECRET: string;
 };
 
+export type PasswordResetRequest = {
+  user: { id: string; email: string; name: string };
+  url: string;
+};
+
 export type AuthHooks = {
   onUserCreated?: (user: { id: string }) => Promise<unknown>;
+  sendResetPassword?: (request: PasswordResetRequest) => Promise<void>;
 };
 
 export function createAuth(
@@ -38,7 +46,12 @@ export function createAuth(
       schema,
     }),
     trustedOrigins: [env.CORS_ORIGIN, ...desktopOrigins],
-    emailAndPassword: { enabled: true },
+    emailAndPassword: {
+      enabled: true,
+      resetPasswordTokenExpiresIn: PASSWORD_RESET_TOKEN_TTL_SECONDS,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: hooks.sendResetPassword,
+    },
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import z from "zod";
 
 import { GoogleSignInButton } from "./google-sign-in-button";
-import { AUTH_COPY, HOME_PATH, SIGN_UP_PATH } from "../constants";
+import { AUTH_COPY, FORGOT_PASSWORD_PATH, HOME_PATH, SIGN_UP_PATH } from "../constants";
 import { authClient } from "../lib/auth-client";
 
 export function SignInForm({ redirect }: { redirect?: string }) {
@@ -79,7 +79,15 @@ export function SignInForm({ redirect }: { redirect?: string }) {
           <form.Field name="password">
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor={field.name}>Password</Label>
+                  <Link
+                    to={FORGOT_PASSWORD_PATH}
+                    className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {AUTH_COPY.FORGOT_PASSWORD}
+                  </Link>
+                </div>
                 <Input
                   id={field.name}
                   name={field.name}
