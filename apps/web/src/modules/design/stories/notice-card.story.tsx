@@ -19,7 +19,7 @@ const variants = {
     title: "A new version is ready",
     body: "Reload to get the latest zaped. It only takes a second.",
     icon: <RiRefreshLine data-icon="inline-start" />,
-    action: "Reload now",
+    action: "Update now",
   },
   "no-calendar": {
     tone: "day",
