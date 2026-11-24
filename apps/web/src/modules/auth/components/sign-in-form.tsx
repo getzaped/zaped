@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@zaped/ui/components/button";
 import { Input } from "@zaped/ui/components/input";
 import { Label } from "@zaped/ui/components/label";
@@ -7,15 +7,11 @@ import { toast } from "sonner";
 import z from "zod";
 
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { AUTH_COPY, HOME_PATH, SIGN_UP_PATH } from "../constants";
 import { authClient } from "../lib/auth-client";
 
-import { Loader } from "@/shared/components/loader";
-
-export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) {
-  const navigate = useNavigate({
-    from: "/",
-  });
-  const { isPending } = authClient.useSession();
+export function SignInForm({ redirect }: { redirect?: string }) {
+  const navigate = useNavigate();
 
   const form = useForm({
     defaultValues: {
@@ -30,10 +26,7 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
         },
         {
           onSuccess: () => {
-            navigate({
-              to: "/dashboard",
-            });
-            toast.success("Sign in successful");
+            void navigate({ href: redirect ?? HOME_PATH });
           },
           onError: (error) => {
             toast.error(error.error.message || error.error.statusText);
@@ -49,14 +42,8 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
     },
   });
 
-  if (isPending) {
-    return <Loader />;
-  }
-
   return (
-    <div className="mx-auto w-full mt-10 max-w-md p-6">
-      <h1 className="mb-6 text-center text-3xl font-bold">Welcome Back</h1>
-
+    <div className="flex flex-col gap-4">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -79,7 +66,7 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
                 {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
+                  <p key={error?.message} className="text-sm text-destructive">
                     {error?.message}
                   </p>
                 ))}
@@ -102,7 +89,7 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
                 {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
+                  <p key={error?.message} className="text-sm text-destructive">
                     {error?.message}
                   </p>
                 ))}
@@ -116,25 +103,24 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
         >
           {({ canSubmit, isSubmitting }) => (
             <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Sign In"}
+              {isSubmitting ? AUTH_COPY.SUBMITTING : AUTH_COPY.SIGN_IN}
             </Button>
           )}
         </form.Subscribe>
       </form>
 
-      <div className="mt-4">
-        <GoogleSignInButton />
-      </div>
+      <GoogleSignInButton redirect={redirect} />
 
-      <div className="mt-4 text-center">
-        <Button
-          variant="link"
-          onClick={onSwitchToSignUp}
-          className="text-indigo-600 hover:text-indigo-800"
+      <p className="text-center text-sm text-muted-foreground">
+        {AUTH_COPY.NO_ACCOUNT}{" "}
+        <Link
+          to={SIGN_UP_PATH}
+          search={{ redirect }}
+          className="font-medium text-foreground underline-offset-4 hover:underline"
         >
-          Need an account? Sign Up
-        </Button>
-      </div>
+          {AUTH_COPY.SIGN_UP}
+        </Link>
+      </p>
     </div>
   );
 }
