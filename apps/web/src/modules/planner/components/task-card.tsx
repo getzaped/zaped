@@ -55,12 +55,7 @@ export function TaskCardPopup({
     });
 
   return (
-    <PopoverContent
-      side="right"
-      align="start"
-      showArrow={false}
-      className="w-90 rounded-[20px] p-5"
-    >
+    <PopoverContent side="right" align="start" showArrow={false} className="w-90 p-3">
       <EventCard>
         <EventCardHeader>
           <EventCardBar color={color} />
@@ -123,7 +118,7 @@ export function TaskCardPopup({
             {TASK_CARD_COPY.UNSCHEDULE}
           </Button>
           <Button size="xs" onClick={() => actions.toggle(todo)}>
-            <RiCheckLine />
+            <RiCheckLine data-icon="inline-start" />
             {todo.completed ? TASK_CARD_COPY.MARK_NOT_DONE : TASK_CARD_COPY.MARK_DONE}
           </Button>
         </EventCardFooter>

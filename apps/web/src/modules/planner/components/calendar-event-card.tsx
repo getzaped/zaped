@@ -255,7 +255,7 @@ function CalendarEventDetails({
           nativeButton={false}
           render={<a href={event.conferenceUrl} target="_blank" rel="noreferrer" />}
         >
-          <RiVidiconFill />
+          <RiVidiconFill data-icon="inline-start" />
           {CALENDAR_EVENT_COPY.JOIN}
         </Button>
       )}
@@ -283,7 +283,7 @@ function CalendarEventDetails({
       </EventCardRow>
       {mode === CardMode.CONFIRM_DELETE ? (
         <EventCardFooter>
-          <span className="text-xs text-muted-foreground">
+          <span className="pl-1 text-xs text-muted-foreground">
             {CALENDAR_EVENT_COPY.DELETE_CONFIRM}
             {event.attendees.length > 0 && ` ${CALENDAR_EVENT_COPY.DELETE_NOTIFIES}`}
           </span>
@@ -305,7 +305,7 @@ function CalendarEventDetails({
         </EventCardFooter>
       ) : event.canRespond ? (
         <EventCardFooter>
-          <span className="text-xs text-muted-foreground">{CALENDAR_EVENT_COPY.GOING}</span>
+          <span className="pl-1 text-xs text-muted-foreground">{CALENDAR_EVENT_COPY.GOING}</span>
           <div className="flex items-center gap-1.5">
             <Tabs
               value={event.responseStatus ?? null}
@@ -327,7 +327,7 @@ function CalendarEventDetails({
             {event.htmlLink && (
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon"
                 aria-label={CALENDAR_EVENT_COPY.OPEN_IN_GOOGLE}
                 nativeButton={false}
                 render={<a href={event.htmlLink} target="_blank" rel="noreferrer" />}
@@ -339,7 +339,7 @@ function CalendarEventDetails({
         </EventCardFooter>
       ) : (
         <EventCardFooter>
-          <span className="text-xs text-muted-foreground">
+          <span className="pl-1 text-xs text-muted-foreground">
             {event.responseStatus &&
               `${CALENDAR_EVENT_COPY.YOUR_RESPONSE}: ${RESPONSE_LABEL[event.responseStatus] ?? ""}`}
           </span>
@@ -350,7 +350,7 @@ function CalendarEventDetails({
               nativeButton={false}
               render={<a href={event.htmlLink} target="_blank" rel="noreferrer" />}
             >
-              <RiExternalLinkLine />
+              <RiExternalLinkLine data-icon="inline-start" />
               {CALENDAR_EVENT_COPY.OPEN_IN_GOOGLE}
             </Button>
           )}
@@ -372,7 +372,7 @@ export function CalendarEventCard({ event }: { event: CalendarEvent }) {
     );
   }
   return (
-    <div className="w-90 p-5">
+    <div className="w-90 p-3">
       <CalendarEventDetails event={event} mode={mode} onModeChange={setMode} onClose={close} />
     </div>
   );

@@ -37,7 +37,7 @@ export const emptyStory = defineStory({
       {a.action === "button" && (
         <EmptyContent>
           <Button size="sm">
-            <RiAddLine />
+            <RiAddLine data-icon="inline-start" />
             New task
           </Button>
         </EmptyContent>
@@ -54,7 +54,7 @@ export const emptyStory = defineStory({
       `    <EmptyDescription>${a.description}</EmptyDescription>`,
       "  </EmptyHeader>",
       a.action === "button" &&
-        '  <EmptyContent>\n    <Button size="sm"><RiAddLine />New task</Button>\n  </EmptyContent>',
+        '  <EmptyContent>\n    <Button size="sm"><RiAddLine data-icon="inline-start" />New task</Button>\n  </EmptyContent>',
       "</Empty>",
     ]
       .filter(Boolean)

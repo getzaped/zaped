@@ -32,8 +32,8 @@ function TaskRow({
         className: cn(
           "group/task-row relative flex transition duration-200 ease-out data-dragging:opacity-35",
           size === "lg"
-            ? "gap-3 bg-background px-5 py-3 text-base"
-            : "gap-2.5 rounded-10 px-2 py-2.5 text-sm hover:bg-accent",
+            ? "gap-3 bg-background px-5 pt-3 text-base has-data-[slot=task-row-actions]:pr-4"
+            : "gap-2.5 rounded-md px-2 py-2.5 text-sm hover:bg-accent has-data-[slot=task-row-actions]:pr-1",
           layout === "inline" ? "items-center" : "items-start",
           className,
         ),
@@ -94,7 +94,7 @@ function TaskRowContent({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-content"
       className={cn(
-        "min-w-0 flex-1 group-data-[size=lg]/task-row:-mb-3 group-data-[size=lg]/task-row:border-b group-data-[size=lg]/task-row:border-border group-data-[size=lg]/task-row:pb-3 group-data-[layout=inline]/task-row:flex group-data-[layout=inline]/task-row:items-center group-data-[layout=inline]/task-row:gap-2",
+        "min-w-0 flex-1 group-data-[size=lg]/task-row:border-b group-data-[size=lg]/task-row:border-border group-data-[size=lg]/task-row:pb-3 group-data-[layout=inline]/task-row:flex group-data-[layout=inline]/task-row:items-center group-data-[layout=inline]/task-row:gap-2",
         className,
       )}
       {...props}
@@ -157,7 +157,7 @@ function TaskRowActions({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="task-row-actions"
       className={cn(
-        "-my-1 -mr-1 flex shrink-0 gap-0.5 opacity-0 transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100",
+        "flex h-5 shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-200 ease-out group-hover/task-row:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100",
         className,
       )}
       {...props}

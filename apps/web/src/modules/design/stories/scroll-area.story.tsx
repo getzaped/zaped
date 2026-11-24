@@ -59,8 +59,8 @@ export const scrollAreaStory = defineStory({
               key={d}
               className={
                 i === 2
-                  ? "rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-                  : "rounded-lg px-3 py-1.5 text-sm text-muted-foreground"
+                  ? "rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                  : "rounded-md px-3 py-1.5 text-sm text-muted-foreground"
               }
             >
               {d}

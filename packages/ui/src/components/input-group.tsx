@@ -15,12 +15,12 @@ function InputGroup({
       data-size={size}
       role="group"
       className={cn(
-        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-lg bg-background data-[size=sm]:h-8 data-[size=sm]:rounded-md text-sm shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
+        "group/input-group relative flex h-9 w-full min-w-0 items-center rounded-md bg-background data-[size=sm]:h-8 data-[size=sm]:rounded-md text-sm shadow-xs inset-ring inset-ring-border outline-none transition duration-200 ease-out",
         "hover:not-control-focus:bg-muted hover:not-control-focus:shadow-none not-control-invalid:hover:not-control-focus:inset-ring-transparent",
         "not-control-invalid:control-focus:shadow-focus not-control-invalid:control-focus:inset-ring-foreground",
         "control-invalid:inset-ring-destructive control-invalid:control-focus:shadow-focus-destructive",
         "control-disabled:pointer-events-none control-disabled:bg-muted control-disabled:shadow-none control-disabled:inset-ring-transparent",
-        "has-[>textarea]:h-auto has-[>textarea]:rounded-xl has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
+        "has-[>textarea]:h-auto has-[>textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:[&>input]:pt-2.5 has-[>[data-align=block-start]]:[&>input]:pb-2.5 has-[>[data-align=inline-end]]:[&>input]:pr-2 has-[>[data-align=inline-start]]:[&>input]:pl-2",
         className,
       )}
@@ -34,8 +34,8 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        "inline-start": "order-first pl-2.5 has-[>button]:-ml-1 has-[>kbd]:-ml-0.5",
-        "inline-end": "order-last pr-2.5 has-[>button]:-mr-1 has-[>kbd]:-mr-0.5",
+        "inline-start": "order-first pl-2.5 has-[>button]:pl-1.5 has-[>kbd]:pl-2",
+        "inline-end": "order-last pr-2.5 has-[>button]:pr-1.5 has-[>kbd]:pr-2",
         "block-start": "order-first w-full justify-start px-3 pt-2.5 [.border-b]:pb-2.5",
         "block-end": "order-last w-full justify-start px-3 pb-2.5 [.border-t]:pt-2.5",
       },

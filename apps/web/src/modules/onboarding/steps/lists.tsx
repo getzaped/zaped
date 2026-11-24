@@ -84,7 +84,7 @@ function ListsFields({ values, setValue }: StepFieldsProps<ListsValues, Onboardi
           }}
         />
         <Button variant="outline" onClick={add} disabled={full || !draft.trim()}>
-          <RiAddLine />
+          <RiAddLine data-icon="inline-start" />
           {ONBOARDING_COPY.ADD_LIST}
         </Button>
       </div>
