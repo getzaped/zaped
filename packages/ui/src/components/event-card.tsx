@@ -70,7 +70,7 @@ function EventCardActions({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="event-card-actions"
-      className={cn("-mt-1 -mr-1.5 flex shrink-0", className)}
+      className={cn("-mt-0.5 -mr-1.5 flex shrink-0", className)}
       {...props}
     />
   );

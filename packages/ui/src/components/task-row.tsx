@@ -33,7 +33,7 @@ function TaskRow({
           "group/task-row relative flex transition duration-200 ease-out data-dragging:opacity-35",
           size === "lg"
             ? "gap-3 bg-background px-5 py-3 text-base"
-            : "gap-2.5 rounded-10 px-2 py-2.5 text-sm hover:bg-muted",
+            : "gap-2.5 rounded-10 px-2 py-2.5 text-sm hover:bg-accent",
           layout === "inline" ? "items-center" : "items-start",
           className,
         ),

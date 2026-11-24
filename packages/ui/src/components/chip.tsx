@@ -21,7 +21,7 @@ function Chip({ className, ...props }: TogglePrimitive.Props) {
       data-slot="chip"
       className={cn(
         "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-background px-3 text-[13px] font-medium whitespace-nowrap text-muted-foreground inset-ring inset-ring-border outline-none transition duration-200 ease-out select-none",
-        "hover:bg-muted hover:text-foreground focus-visible:shadow-focus",
+        "hover:bg-accent hover:text-foreground focus-visible:shadow-focus",
         "data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:inset-ring-transparent",
         "disabled:pointer-events-none disabled:bg-muted disabled:text-disabled-foreground disabled:inset-ring-transparent",
         "[&>svg]:size-4 [&>svg]:shrink-0",
