@@ -64,7 +64,8 @@ function CalendarPicker({
         render={
           <Button
             variant="ghost"
-            size="sm"
+            size="xs"
+            className="pl-1"
             aria-label={CALENDAR_EVENT_COPY.CALENDAR_LABEL}
             disabled={choices.length === 0}
           />
@@ -235,9 +236,9 @@ export function CalendarEventComposer({
             onChange={(calendarId) => set({ calendarId })}
           />
         )}
-        <Button size="xs" type="submit" className="ml-auto" disabled={!valid}>
+        <Button size="xs" type="submit" className="ml-auto pr-[5px]" disabled={!valid}>
           {submitLabel}
-          <Kbd>⏎</Kbd>
+          <Kbd className="rounded-[3px]">⏎</Kbd>
         </Button>
       </EventComposerFooter>
     </EventComposer>
