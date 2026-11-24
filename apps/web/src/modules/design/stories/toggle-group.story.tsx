@@ -37,7 +37,7 @@ export const toggleGroupStory = defineStory({
           aria-label={label}
           disabled={Boolean(a.disabled) && i === layouts.length - 1}
         >
-          <Icon />
+          <Icon data-icon="inline-start" />
           {!a.iconsOnly && label}
         </ToggleGroupItem>
       ))}

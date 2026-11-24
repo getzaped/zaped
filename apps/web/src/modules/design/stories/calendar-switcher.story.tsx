@@ -83,7 +83,7 @@ function Switcher({ a, theme }: { a: Args; theme: string }) {
             </CheckList>
             <PopoverFooter>
               <Button variant="ghost" size="xs">
-                <RiAddLine />
+                <RiAddLine data-icon="inline-start" />
                 Connect a calendar
               </Button>
             </PopoverFooter>

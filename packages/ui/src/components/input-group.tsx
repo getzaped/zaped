@@ -34,8 +34,8 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        "inline-start": "order-first pl-2.5 has-[>button]:-ml-1 has-[>kbd]:-ml-0.5",
-        "inline-end": "order-last pr-2.5 has-[>button]:-mr-1 has-[>kbd]:-mr-0.5",
+        "inline-start": "order-first pl-2.5 has-[>button]:pl-1.5 has-[>kbd]:pl-2",
+        "inline-end": "order-last pr-2.5 has-[>button]:pr-1.5 has-[>kbd]:pr-2",
         "block-start": "order-first w-full justify-start px-3 pt-2.5 [.border-b]:pb-2.5",
         "block-end": "order-last w-full justify-start px-3 pb-2.5 [.border-t]:pt-2.5",
       },
