@@ -1,6 +1,7 @@
 import { GOOGLE_OAUTH, type ServiceConfig } from "@zaped/api";
 import type { AuthConfig } from "@zaped/auth";
 import type { DatabaseConfig } from "@zaped/db/config";
+import type { MailerConfig } from "@zaped/email";
 
 import { API_ROUTES, WEB_ROUTES } from "../constants/routes";
 import type { CoercedEnvSchema } from "./env";
@@ -9,6 +10,7 @@ export type AppConfig = {
   db: DatabaseConfig;
   auth: AuthConfig;
   service: ServiceConfig;
+  email: MailerConfig;
 };
 
 export function createAppConfig(env: Readonly<CoercedEnvSchema>): AppConfig {
@@ -36,5 +38,6 @@ export function createAppConfig(env: Readonly<CoercedEnvSchema>): AppConfig {
       calendarAppReturnUrl: env.CALENDAR_APP_RETURN_URL,
       jobs: { systemDatabaseUrl: env.DBOS_SYSTEM_DATABASE_URL },
     },
+    email: { from: env.EMAIL_FROM, region: env.AWS_REGION },
   };
 }
