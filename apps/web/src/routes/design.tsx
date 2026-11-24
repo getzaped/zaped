@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { DesignPage } from "@/modules/design";
@@ -12,5 +12,8 @@ export const Route = createFileRoute("/design")({
       .optional()
       .catch(undefined),
   }),
+  beforeLoad: () => {
+    if (!import.meta.env.DEV) throw notFound();
+  },
   component: DesignPage,
 });
