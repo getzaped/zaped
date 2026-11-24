@@ -639,9 +639,6 @@ importers:
         specifier: ^3.1175.0
         version: 3.1175.0
     devDependencies:
-      '@types/node':
-        specifier: ^26.6.5
-        version: 26.6.6
       '@zaped/config':
         specifier: workspace:*
         version: link:../config
