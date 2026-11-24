@@ -3,8 +3,8 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc -b ../../packages/api && tsdown",
-    "check-types": "tsc -b ../../packages/api && tsc --noEmit",
+    "build": "tsc -b ../../packages/api ../../packages/email && tsdown",
+    "check-types": "tsc -b ../../packages/api ../../packages/email && tsc --noEmit",
     "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.mjs",
@@ -19,6 +19,7 @@
     "@zaped/api": "workspace:*",
     "@zaped/auth": "workspace:*",
     "@zaped/db": "workspace:*",
+    "@zaped/email": "workspace:*",
     "better-auth": "catalog:",
     "evlog": "^2.33.1",
     "hono": "^4.13.7",
