@@ -5,8 +5,9 @@ import { cn } from "@zaped/ui/lib/utils";
 import type { ComponentProps } from "react";
 
 const sceneTones = {
-  day: "from-(--notice-sky-day-from) to-(--notice-sky-day-to)",
-  overcast: "from-(--notice-sky-overcast-from) to-(--notice-sky-overcast-to)",
+  day: "from-(--notice-sky-day-from) to-(--notice-sky-day-to) [--notice-ray:var(--notice-ray-day)]",
+  overcast:
+    "from-(--notice-sky-overcast-from) to-(--notice-sky-overcast-to) [--notice-ray:var(--notice-ray-overcast)]",
 } as const;
 
 function NoticeCard({ className, ...props }: ComponentProps<"div">) {
