@@ -5,6 +5,7 @@ import {
   EventBlockTime,
   EventBlockTitle,
 } from "@zaped/ui/components/event-block";
+import { PopoverTrigger } from "@zaped/ui/components/popover";
 import { timeGridSlot, type TimeGridLane } from "@zaped/ui/components/time-grid";
 
 import { usePreferences } from "@/shared/hooks/use-preferences";
@@ -15,7 +16,7 @@ import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES } from "../constants";
 import { formatClock } from "../lib/dates";
 import { dndEventId, draggedEventOf, type DragData } from "../lib/dnd";
 import { eventTitle, isDeclined, type EventSegment } from "../lib/events";
-import { CalendarEventPopover } from "./calendar-event-card";
+import { PlannerPopoverType, plannerPopover } from "../lib/planner-popover";
 
 export function CalendarEventBlock({
   segment,
@@ -45,9 +46,10 @@ export function CalendarEventBlock({
   const isBeingDragged = draggedEventOf(useDndContext().active)?.id === event.id;
 
   return (
-    <CalendarEventPopover
-      event={event}
-      trigger={
+    <PopoverTrigger
+      handle={plannerPopover}
+      payload={{ type: PlannerPopoverType.EVENT, event }}
+      render={
         <EventBlock
           ref={move.setNodeRef}
           {...(draggable ? move.attributes : {})}
