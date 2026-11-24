@@ -1,3 +1,4 @@
+import { useForm } from "@tanstack/react-form";
 import { RiArrowDownSLine, RiCloseLine, RiMapPinLine, RiTimeLine } from "@remixicon/react";
 import { Button } from "@zaped/ui/components/button";
 import { Checkbox } from "@zaped/ui/components/checkbox";
@@ -22,7 +23,8 @@ import {
   EventComposerTitle,
 } from "@zaped/ui/components/event-composer";
 import { Kbd } from "@zaped/ui/components/kbd";
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
+import { z } from "zod";
 
 import { CALENDAR_EVENT_COPY } from "../constants";
 import { useWritableCalendars, type WritableGroup } from "../hooks/use-writable-calendars";
@@ -151,6 +153,16 @@ function TimeFields({
   );
 }
 
+const composerSchema = z.object({
+  title: z.string().trim().min(1),
+  description: z.string(),
+  location: z.string(),
+  times: z.custom<ComposerTimes>(
+    (times) => eventTimesOf(times as ComposerTimes, localTimeZone()) !== null,
+  ),
+  calendarId: z.string().optional(),
+});
+
 export function CalendarEventComposer({
   initial,
   submitLabel,
@@ -164,37 +176,46 @@ export function CalendarEventComposer({
   onSubmit: (fields: ComposerFields) => void;
   onClose: () => void;
 }) {
-  const [fields, setFields] = useState(initial);
-  const set = (patch: Partial<ComposerFields>) =>
-    setFields((current) => ({ ...current, ...patch }));
   const writable = useWritableCalendars();
-
-  const valid =
-    Boolean(fields.title.trim()) && eventTimesOf(fields.times, localTimeZone()) !== null;
+  const form = useForm({
+    defaultValues: initial,
+    validators: { onMount: composerSchema, onChange: composerSchema },
+    onSubmit: ({ value }) => onSubmit({ ...value, title: value.title.trim() }),
+  });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!valid) return;
-    onSubmit({ ...fields, title: fields.title.trim() });
+    event.stopPropagation();
+    void form.handleSubmit();
   };
 
   return (
     <EventComposer onSubmit={submit} className="w-full">
       <EventComposerHeader className="flex items-start gap-2">
         <div className="min-w-0 flex-1 pt-1">
-          <EventComposerTitle
-            autoFocus
-            value={fields.title}
-            placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-            aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
-            onChange={(event) => set({ title: event.target.value })}
-          />
-          <EventComposerDescription
-            value={fields.description}
-            placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-            aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
-            onChange={(event) => set({ description: event.target.value })}
-          />
+          <form.Field name="title">
+            {(field) => (
+              <EventComposerTitle
+                autoFocus
+                value={field.state.value}
+                placeholder={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+                aria-label={CALENDAR_EVENT_COPY.TITLE_PLACEHOLDER}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+              />
+            )}
+          </form.Field>
+          <form.Field name="description">
+            {(field) => (
+              <EventComposerDescription
+                value={field.state.value}
+                placeholder={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+                aria-label={CALENDAR_EVENT_COPY.DESCRIPTION_PLACEHOLDER}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+              />
+            )}
+          </form.Field>
         </div>
         <Button
           type="button"
@@ -208,36 +229,55 @@ export function CalendarEventComposer({
       </EventComposerHeader>
       <EventComposerRow>
         <RiMapPinLine />
-        <EventComposerInput
-          value={fields.location}
-          placeholder={CALENDAR_EVENT_COPY.LOCATION_PLACEHOLDER}
-          aria-label={CALENDAR_EVENT_COPY.LOCATION_PLACEHOLDER}
-          onChange={(event) => set({ location: event.target.value })}
-        />
+        <form.Field name="location">
+          {(field) => (
+            <EventComposerInput
+              value={field.state.value}
+              placeholder={CALENDAR_EVENT_COPY.LOCATION_PLACEHOLDER}
+              aria-label={CALENDAR_EVENT_COPY.LOCATION_PLACEHOLDER}
+              onBlur={field.handleBlur}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+          )}
+        </form.Field>
       </EventComposerRow>
-      <EventComposerRow>
-        <RiTimeLine />
-        <TimeFields times={fields.times} onChange={(times) => set({ times })} />
-        <EventComposerOption>
-          <Checkbox
-            checked={fields.times.isAllDay}
-            onCheckedChange={(isAllDay: boolean) => set({ times: { ...fields.times, isAllDay } })}
-          />
-          {CALENDAR_EVENT_COPY.ALL_DAY_OPTION}
-        </EventComposerOption>
-      </EventComposerRow>
+      <form.Field name="times">
+        {(field) => (
+          <EventComposerRow>
+            <RiTimeLine />
+            <TimeFields times={field.state.value} onChange={field.handleChange} />
+            <EventComposerOption>
+              <Checkbox
+                checked={field.state.value.isAllDay}
+                onCheckedChange={(isAllDay: boolean) =>
+                  field.handleChange({ ...field.state.value, isAllDay })
+                }
+              />
+              {CALENDAR_EVENT_COPY.ALL_DAY_OPTION}
+            </EventComposerOption>
+          </EventComposerRow>
+        )}
+      </form.Field>
       <EventComposerFooter>
         {pickCalendar && (
-          <CalendarPicker
-            groups={writable.groups}
-            value={fields.calendarId}
-            onChange={(calendarId) => set({ calendarId })}
-          />
+          <form.Field name="calendarId">
+            {(field) => (
+              <CalendarPicker
+                groups={writable.groups}
+                value={field.state.value}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
         )}
-        <Button size="xs" type="submit" className="ml-auto pr-[5px]" disabled={!valid}>
-          {submitLabel}
-          <Kbd className="rounded-[3px]">⏎</Kbd>
-        </Button>
+        <form.Subscribe selector={(state) => state.canSubmit}>
+          {(canSubmit) => (
+            <Button size="xs" type="submit" className="ml-auto pr-[5px]" disabled={!canSubmit}>
+              {submitLabel}
+              <Kbd className="rounded-[3px]">⏎</Kbd>
+            </Button>
+          )}
+        </form.Subscribe>
       </EventComposerFooter>
     </EventComposer>
   );
