@@ -118,11 +118,12 @@ export function TaskCardPopup({
           <Button
             variant="outline"
             size="xs"
+            className="-ml-1"
             onClick={() => actions.update(todo, { scheduledAt: null })}
           >
             {TASK_CARD_COPY.UNSCHEDULE}
           </Button>
-          <Button size="xs" onClick={() => actions.toggle(todo)}>
+          <Button size="xs" className="-mr-1" onClick={() => actions.toggle(todo)}>
             <RiCheckLine />
             {todo.completed ? TASK_CARD_COPY.MARK_NOT_DONE : TASK_CARD_COPY.MARK_DONE}
           </Button>

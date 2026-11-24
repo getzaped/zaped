@@ -287,7 +287,7 @@ function CalendarEventDetails({
             {CALENDAR_EVENT_COPY.DELETE_CONFIRM}
             {event.attendees.length > 0 && ` ${CALENDAR_EVENT_COPY.DELETE_NOTIFIES}`}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="-mr-1 flex items-center gap-1.5">
             <Button variant="outline" size="xs" onClick={() => onModeChange(CardMode.VIEW)}>
               {CALENDAR_EVENT_COPY.CANCEL}
             </Button>
@@ -327,7 +327,7 @@ function CalendarEventDetails({
             {event.htmlLink && (
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon"
                 className="-mr-1"
                 aria-label={CALENDAR_EVENT_COPY.OPEN_IN_GOOGLE}
                 nativeButton={false}
@@ -348,6 +348,7 @@ function CalendarEventDetails({
             <Button
               variant="outline"
               size="xs"
+              className="-mr-1"
               nativeButton={false}
               render={<a href={event.htmlLink} target="_blank" rel="noreferrer" />}
             >
