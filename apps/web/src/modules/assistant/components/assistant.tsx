@@ -22,7 +22,7 @@ export function Assistant({
   inputRef: RefObject<HTMLInputElement | null>;
   shortcutLabel: string;
 }) {
-  const { messages, isThinking, send, stop, reset } = useAssistant();
+  const { messages, isThinking, send, stop, reset, prepare } = useAssistant();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -92,7 +92,10 @@ export function Assistant({
           ref={inputRef}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            prepare();
+          }}
           onKeyDown={(event) => {
             if (event.key !== ESCAPE_KEY) return;
             setOpen(false);
