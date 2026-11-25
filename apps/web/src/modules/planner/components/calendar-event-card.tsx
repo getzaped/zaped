@@ -318,7 +318,7 @@ function CalendarEventDetails({
             >
               <TabsList>
                 {RSVP_OPTIONS.map((option) => (
-                  <TabsTrigger key={option.value} value={option.value}>
+                  <TabsTrigger key={option.value} value={option.value} className="w-16">
                     {option.label}
                   </TabsTrigger>
                 ))}
