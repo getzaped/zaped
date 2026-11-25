@@ -1,62 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { AssistantData, CalendarEvent, List, Todo } from "../types";
 import { agendaArgs, describeEvent, freeTime, openTasks, tasksBetween } from "./agenda";
+import { at, event, fakeData, todo } from "./test-fixtures";
 import { runTool } from "./tools";
-
-const at = (day: number, hour: number, minute = 0) => new Date(2026, 10, day, hour, minute);
-
-const LIST: List = {
-  id: "list-work",
-  name: "Work",
-  color: "#000000",
-  isInbox: false,
-  createdAt: at(1, 9),
-};
-
-function todo(overrides: Partial<Todo>): Todo {
-  return {
-    id: crypto.randomUUID(),
-    text: "Task",
-    completed: false,
-    dueOn: null,
-    scheduledAt: null,
-    duration: null,
-    priority: null,
-    createdAt: at(1, 9),
-    listId: LIST.id,
-    ...overrides,
-  };
-}
-
-function event(overrides: Partial<CalendarEvent>): CalendarEvent {
-  return {
-    id: crypto.randomUUID(),
-    calendarId: crypto.randomUUID(),
-    calendarName: "Personal",
-    calendarColor: "#000000",
-    calendarAccessRole: "OWNER",
-    recurringEventId: null,
-    status: "CONFIRMED",
-    title: "Event",
-    description: null,
-    location: null,
-    conferenceUrl: null,
-    htmlLink: null,
-    isAllDay: false,
-    startsAt: null,
-    endsAt: null,
-    startDate: null,
-    endDate: null,
-    timeZone: null,
-    attendees: [],
-    responseStatus: null,
-    isBusy: true,
-    isEditable: true,
-    canRespond: false,
-    ...overrides,
-  };
-}
 
 const day = at(26, 0);
 
@@ -158,13 +104,9 @@ describe("describeEvent", () => {
 });
 
 describe("runTool", () => {
-  const data: AssistantData = {
-    now: () => at(25, 12),
-    dayStartHour: () => 9,
+  const data = fakeData({
     todos: async () => [todo({ text: "Write report", dueOn: "2026-11-26", priority: 1 })],
-    lists: async () => [LIST],
-    events: async () => [],
-  };
+  });
 
   it("answers bad arguments with an error instead of throwing", async () => {
     const { result } = await runTool("get_agenda", { fromDay: "tomorrow" }, data);
