@@ -27,7 +27,8 @@ import { Spinner } from "@zaped/ui/components/spinner";
 import type { ReactNode } from "react";
 
 import { ASSISTANT_COPY, ChatRole, STARTER_PROMPTS, TOOL_STEP_LABELS } from "../constants";
-import type { ChatMessage } from "../types";
+import type { ChatMessage, Proposal } from "../types";
+import { ProposalCard, type ProposalActions } from "./proposal-card";
 
 function Reply({ children }: { children: ReactNode }) {
   return (
@@ -56,7 +57,30 @@ function Steps({ message }: { message: ChatMessage }) {
   );
 }
 
-function Entry({ message }: { message: ChatMessage }) {
+function Cards({
+  message,
+  proposals,
+  actions,
+}: {
+  message: ChatMessage;
+  proposals: Record<string, Proposal>;
+  actions: ProposalActions;
+}) {
+  return message.proposalIds.map((id) => {
+    const proposal = proposals[id];
+    return proposal ? <ProposalCard key={id} proposal={proposal} actions={actions} /> : null;
+  });
+}
+
+function Entry({
+  message,
+  proposals,
+  actions,
+}: {
+  message: ChatMessage;
+  proposals: Record<string, Proposal>;
+  actions: ProposalActions;
+}) {
   if (message.role === ChatRole.USER) {
     return (
       <Message align="end">
@@ -77,6 +101,7 @@ function Entry({ message }: { message: ChatMessage }) {
           </MarkerIcon>
           <MarkerContent>{message.text}</MarkerContent>
         </Marker>
+        <Cards message={message} proposals={proposals} actions={actions} />
       </Reply>
     );
   }
@@ -86,16 +111,21 @@ function Entry({ message }: { message: ChatMessage }) {
       <Bubble variant="ghost">
         <BubbleContent className="whitespace-pre-wrap">{message.text}</BubbleContent>
       </Bubble>
+      <Cards message={message} proposals={proposals} actions={actions} />
     </Reply>
   );
 }
 
 export function AssistantMessages({
   messages,
+  proposals,
+  actions,
   isThinking,
   onAsk,
 }: {
   messages: ChatMessage[];
+  proposals: Record<string, Proposal>;
+  actions: ProposalActions;
   isThinking: boolean;
   onAsk: (text: string) => void;
 }) {
@@ -124,7 +154,7 @@ export function AssistantMessages({
           <MessageScrollerContent>
             {messages.map((message) => (
               <MessageScrollerItem key={message.id}>
-                <Entry message={message} />
+                <Entry message={message} proposals={proposals} actions={actions} />
               </MessageScrollerItem>
             ))}
             {isThinking && (

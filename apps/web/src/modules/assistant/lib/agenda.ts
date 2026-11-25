@@ -10,7 +10,7 @@ import {
 import { z } from "zod";
 
 import { AGENDA_FORMAT, AGENDA_LIMITS, PRIORITY_NAMES } from "../constants";
-import type { CalendarEvent, List, Todo } from "../types";
+import type { CalendarEvent, List, TimedEvent, Todo } from "../types";
 
 const MINUTES_PER_HOUR = 60;
 
@@ -25,7 +25,7 @@ export function parseDay(value: string) {
   return isValid(date) && toDay(date) === value ? startOfDay(date) : null;
 }
 
-const dayField = z.string().transform((value, context) => {
+export const dayField = z.string().transform((value, context) => {
   const day = parseDay(value);
   if (!day) {
     context.addIssue({ code: "custom", message: `${value} is not a YYYY-MM-DD date` });
@@ -53,7 +53,7 @@ export const freeTimeArgs = z.object({
     .catch(AGENDA_LIMITS.MIN_FREE_MINUTES),
 });
 
-const durationOf = (todo: Todo) => todo.duration ?? AGENDA_LIMITS.DEFAULT_TASK_MINUTES;
+export const durationOf = (todo: Todo) => todo.duration ?? AGENDA_LIMITS.DEFAULT_TASK_MINUTES;
 
 const lastDayOf = (endDate: string) => {
   const end = parseDay(endDate);
@@ -70,9 +70,13 @@ export function describeEvent(event: CalendarEvent) {
         }
       : { start: toTime(event.startsAt), end: toTime(event.endsAt) };
   return {
+    id: event.id,
     title: event.title,
     calendar: event.calendarName,
     ...when,
+    ...(event.isEditable ? { editable: true } : {}),
+    ...(event.canRespond ? { canReply: true } : {}),
+    ...(event.attendees.length ? { guests: event.attendees.length } : {}),
     ...(event.location ? { location: event.location } : {}),
     ...(event.isBusy ? {} : { free: true }),
     ...(event.responseStatus ? { response: event.responseStatus.toLowerCase() } : {}),
@@ -110,8 +114,6 @@ export const openTasks = (todos: Todo[], listId?: string) =>
 
 type Span = { start: number; end: number };
 
-type TimedEvent = CalendarEvent & { startsAt: Date; endsAt: Date };
-
 type ScheduledTodo = Todo & { scheduledAt: Date };
 
 const minutesFrom = (day: Date, date: Date) =>
@@ -120,10 +122,10 @@ const minutesFrom = (day: Date, date: Date) =>
 const roundUp = (minutes: number) =>
   Math.ceil(minutes / AGENDA_LIMITS.ROUND_MINUTES) * AGENDA_LIMITS.ROUND_MINUTES;
 
-const isTimed = (event: CalendarEvent): event is TimedEvent =>
+export const isTimed = (event: CalendarEvent): event is TimedEvent =>
   !event.isAllDay && event.startsAt !== null && event.endsAt !== null;
 
-const isScheduled = (todo: Todo): todo is ScheduledTodo => todo.scheduledAt !== null;
+export const isScheduled = (todo: Todo): todo is ScheduledTodo => todo.scheduledAt !== null;
 
 function busySpans(day: Date, events: CalendarEvent[], todos: Todo[]): Span[] {
   const eventSpans = events
