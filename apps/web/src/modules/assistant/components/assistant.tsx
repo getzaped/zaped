@@ -22,7 +22,19 @@ export function Assistant({
   inputRef: RefObject<HTMLInputElement | null>;
   shortcutLabel: string;
 }) {
-  const { messages, isThinking, send, stop, reset, prepare } = useAssistant();
+  const {
+    messages,
+    proposals,
+    isThinking,
+    send,
+    stop,
+    reset,
+    prepare,
+    toggleRow,
+    apply,
+    undo,
+    dismiss,
+  } = useAssistant();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -78,7 +90,13 @@ export function Assistant({
             </Button>
           </header>
           <div className="flex min-h-0 flex-1 flex-col p-3">
-            <AssistantMessages messages={messages} isThinking={isThinking} onAsk={ask} />
+            <AssistantMessages
+              messages={messages}
+              proposals={proposals}
+              actions={{ toggleRow, apply, undo, dismiss }}
+              isThinking={isThinking}
+              onAsk={ask}
+            />
           </div>
         </section>
       )}

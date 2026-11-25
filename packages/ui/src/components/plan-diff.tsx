@@ -5,6 +5,7 @@ const kinds = {
   add: { op: "+", label: "Added", className: "bg-green-lighter text-green-base" },
   move: { op: "→", label: "Moved", className: "bg-orange-lighter text-orange-base" },
   remove: { op: "−", label: "Removed", className: "bg-red-lighter text-red-base" },
+  change: { op: "~", label: "Changed", className: "bg-blue-lighter text-blue-base" },
 } as const;
 
 function PlanDiff({ className, ...props }: ComponentProps<"div">) {
