@@ -7,7 +7,7 @@ import { orpc } from "@/shared/lib/orpc";
 
 import { ASSISTANT_ERRORS, ChatRole } from "../constants";
 import { toDay } from "../lib/agenda";
-import { ask, errorKind, startChat } from "../lib/chat";
+import { describeError, loadChat } from "../lib/load-chat";
 import type { AssistantData, ChatMessage } from "../types";
 
 const message = (role: ChatRole, text: string, steps: ChatMessage["steps"] = []): ChatMessage => ({
@@ -47,18 +47,19 @@ export function useAssistant() {
     if (!question || running.current) return;
     const controller = new AbortController();
     running.current = controller;
-    const session = chat.current ?? startChat(new Date(), latest.current.clockFormat);
-    chat.current = session;
     append(message(ChatRole.USER, question));
     setThinking(true);
 
     try {
+      const { ask, startChat } = await loadChat();
+      const session = chat.current ?? startChat(new Date(), latest.current.clockFormat);
+      chat.current = session;
       const reply = await ask(session, question, data, controller.signal);
       append(message(ChatRole.ASSISTANT, reply.text || ASSISTANT_ERRORS.FAILED, reply.steps));
     } catch (error) {
       chat.current = null;
       if (!controller.signal.aborted) {
-        append(message(ChatRole.ERROR, ASSISTANT_ERRORS[errorKind(error)]));
+        append(message(ChatRole.ERROR, ASSISTANT_ERRORS[await describeError(error)]));
       }
     } finally {
       if (running.current === controller) {
@@ -80,5 +81,7 @@ export function useAssistant() {
     setMessages([]);
   };
 
-  return { messages, isThinking, send, stop, reset };
+  const prepare = () => void loadChat().catch(() => undefined);
+
+  return { messages, isThinking, send, stop, reset, prepare };
 }
