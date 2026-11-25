@@ -74,6 +74,12 @@ export async function ask(
   return { text: result.response.text().trim(), steps };
 }
 
+const BUSY_STATUSES = new Set<number>([
+  HTTP_STATUS.TOO_MANY_REQUESTS,
+  HTTP_STATUS.SERVER_ERROR,
+  HTTP_STATUS.UNAVAILABLE,
+]);
+
 const statusOf = (error: AIError) => error.customErrorData?.status;
 
 export function errorKind(error: unknown) {
@@ -84,6 +90,6 @@ export function errorKind(error: unknown) {
   if (status === HTTP_STATUS.UNAUTHORIZED || status === HTTP_STATUS.FORBIDDEN) {
     return AssistantErrorKind.UNAVAILABLE;
   }
-  if (status === HTTP_STATUS.TOO_MANY_REQUESTS) return AssistantErrorKind.BUSY;
+  if (BUSY_STATUSES.has(status ?? 0)) return AssistantErrorKind.BUSY;
   return AssistantErrorKind.FAILED;
 }

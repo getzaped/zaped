@@ -10,16 +10,13 @@ export const firebaseApp = initializeApp({
   appId: ENV.VITE_FIREBASE_APP_ID,
 });
 
-const siteKey = ENV.VITE_FIREBASE_APPCHECK_SITE_KEY;
-
-if (siteKey) {
-  if (import.meta.env.DEV) {
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = ENV.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN ?? true;
-  }
-  initializeAppCheck(firebaseApp, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey),
-    isTokenAutoRefreshEnabled: true,
-  });
+if (import.meta.env.DEV) {
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = ENV.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN ?? true;
 }
+
+initializeAppCheck(firebaseApp, {
+  provider: new ReCaptchaEnterpriseProvider(ENV.VITE_FIREBASE_APPCHECK_SITE_KEY),
+  isTokenAutoRefreshEnabled: true,
+});
 
 export const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
