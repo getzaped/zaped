@@ -54,11 +54,12 @@ async function answerCall(
 export async function ask(
   chat: ChatSession,
   text: string,
+  notes: string[],
   data: AssistantData,
   signal: AbortSignal,
 ) {
   const steps: AssistantTool[] = [];
-  let result = await chat.sendMessage(text, { signal });
+  let result = await chat.sendMessage([...notes, text], { signal });
 
   for (let step = 0; step < AGENDA_LIMITS.MAX_STEPS; step++) {
     const calls = result.response.functionCalls();
