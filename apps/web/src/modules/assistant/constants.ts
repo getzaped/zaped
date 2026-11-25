@@ -1,5 +1,5 @@
 export const AI_MODEL = {
-  CHAT: "gemini-3.8-flash",
+  CHAT: "gemini-3.5-flash-lite",
   TEMPERATURE: 0.3,
 } as const;
 
@@ -81,4 +81,6 @@ export const HTTP_STATUS = {
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   TOO_MANY_REQUESTS: 429,
+  SERVER_ERROR: 500,
+  UNAVAILABLE: 503,
 } as const;
