@@ -239,7 +239,9 @@ function CalendarBar({
           <TabsList>
             {PLANNER_VIEW_OPTIONS.map(({ value, label }) => (
               <Tooltip key={value}>
-                <TooltipTrigger render={<TabsTrigger value={value} />}>{label}</TooltipTrigger>
+                <TooltipTrigger render={<TabsTrigger value={value} className="w-16" />}>
+                  {label}
+                </TooltipTrigger>
                 <TooltipContent side="bottom">
                   {label}
                   <Kbd>{SHORTCUTS[VIEW_SHORTCUTS[value]].LABEL}</Kbd>
