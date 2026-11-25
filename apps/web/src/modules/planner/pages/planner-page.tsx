@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 import { ThemeName } from "@/constants/theme";
+import { Assistant } from "@/modules/assistant";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
 import { CalendarPane } from "../components/calendar-pane";
@@ -18,6 +19,7 @@ import {
   PlannerLayout,
   PlannerView,
   SETTINGS_PATH,
+  SHORTCUTS,
   Shortcut,
   TaskTab,
 } from "../constants";
@@ -58,6 +60,7 @@ export function PlannerPage() {
   const eventActions = useCalendarEventActions();
   const dnd = useTimeblockDnd(actions, preferences, eventActions.move);
   const quickAddRef = useRef<HTMLInputElement>(null);
+  const askRef = useRef<HTMLInputElement>(null);
   const [wantsQuickAdd, setWantsQuickAdd] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [pendingReveal, setPendingReveal] = useState<string | null>(null);
@@ -151,6 +154,7 @@ export function PlannerPage() {
   const shortcuts: Record<Shortcut, () => void> = {
     [Shortcut.SEARCH]: () => setSearchOpen((isOpen) => !isOpen),
     [Shortcut.NEW_TASK]: focusQuickAdd,
+    [Shortcut.ASK]: () => askRef.current?.focus(),
     [Shortcut.LAYOUT_TASKS]: () => setLayout(PlannerLayout.TASKS),
     [Shortcut.LAYOUT_SPLIT]: () => setLayout(PlannerLayout.SPLIT),
     [Shortcut.LAYOUT_CALENDAR]: () => setLayout(PlannerLayout.CALENDAR),
@@ -217,6 +221,7 @@ export function PlannerPage() {
           onSearch={() => setSearchOpen(true)}
           onToggleTheme={toggleTheme}
         />
+        <Assistant inputRef={askRef} shortcutLabel={SHORTCUTS[Shortcut.ASK].LABEL} />
         <SearchPalette
           open={searchOpen}
           onOpenChange={setSearchOpen}
