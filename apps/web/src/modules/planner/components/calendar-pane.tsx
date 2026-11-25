@@ -30,6 +30,7 @@ import {
   CALENDAR_EVENT_COPY,
   DAYS_PER_WEEK,
   DropZone,
+  GUTTER_BY_CLOCK,
   HOUR_HEIGHT_PX,
   PLANNER_VIEW_OPTIONS,
   SHORTCUTS,
@@ -322,7 +323,11 @@ export function CalendarPane({
         <TimeGrid
           ref={grid}
           days={GRID_DAYS_BY_VIEW[view]}
-          className={cn("flex-1", timedDraft?.selecting && "select-none")}
+          className={cn(
+            "flex-1",
+            GUTTER_BY_CLOCK[clockFormat],
+            timedDraft?.selecting && "select-none",
+          )}
         >
           <TimeGridHeader>
             <TimeGridDays>
