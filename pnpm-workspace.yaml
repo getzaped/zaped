@@ -5,6 +5,8 @@ allowBuilds:
   esbuild: true
   sharp: true
   lefthook: true
+  "@firebase/util": false
+  protobufjs: false
 catalog:
   zod: ^4.5.4
   varlock: 1.23.0
