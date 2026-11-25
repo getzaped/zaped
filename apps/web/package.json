@@ -13,7 +13,8 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "env:generate": "varlock codegen"
+    "env:generate": "varlock codegen",
+    "test": "vitest run"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -31,6 +32,7 @@
     "better-auth": "catalog:",
     "chrono-node": "2.10.3",
     "date-fns": "^4.4.0",
+    "firebase": "^13.4.0",
     "lucide-react": "^1.56.0",
     "next-themes": "catalog:",
     "react": "^19.3.0",
@@ -56,6 +58,7 @@
     "postcss": "^8.5.30",
     "tailwindcss": "catalog:",
     "typescript": "^6.0.3",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "vitest": "^5.1.1"
   }
 }

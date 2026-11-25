@@ -7,6 +7,7 @@ import {
   RiLayoutLeft2Line,
   RiListCheck3,
   RiSettings3Line,
+  RiSparkling2Line,
   RiSunLine,
   type RemixiconComponentType,
 } from "@remixicon/react";
@@ -69,6 +70,7 @@ export enum Shortcut {
   VIEW_DAY = "VIEW_DAY",
   VIEW_WEEK = "VIEW_WEEK",
   VIEW_MONTH = "VIEW_MONTH",
+  ASK = "ASK",
 }
 
 export const SETTINGS_PATH = "/settings";
@@ -286,6 +288,7 @@ export const SHORTCUTS: Record<
   [Shortcut.VIEW_DAY]: { CODE: "KeyD", ALT: false, MOD: false, LABEL: "D" },
   [Shortcut.VIEW_WEEK]: { CODE: "KeyW", ALT: false, MOD: false, LABEL: "W" },
   [Shortcut.VIEW_MONTH]: { CODE: "KeyM", ALT: false, MOD: false, LABEL: "M" },
+  [Shortcut.ASK]: { CODE: "KeyJ", ALT: false, MOD: true, LABEL: "⌘J" },
 };
 
 export const VIEW_SHORTCUTS: Record<PlannerView, Shortcut> = {
@@ -296,6 +299,7 @@ export const VIEW_SHORTCUTS: Record<PlannerView, Shortcut> = {
 
 export const ACTION_OPTIONS: IconOption<Shortcut>[] = [
   { value: Shortcut.NEW_TASK, label: "New task", icon: RiAddLine },
+  { value: Shortcut.ASK, label: "Ask zaped", icon: RiSparkling2Line },
   { value: Shortcut.GO_TODAY, label: "Go to today", icon: RiSunLine },
   { value: Shortcut.VIEW_DAY, label: "Day view", icon: RiCalendarLine },
   { value: Shortcut.VIEW_WEEK, label: "Week view", icon: RiCalendar2Line },
