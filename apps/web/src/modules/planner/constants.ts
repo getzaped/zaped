@@ -10,7 +10,7 @@ import {
   RiSunLine,
   type RemixiconComponentType,
 } from "@remixicon/react";
-import { WeekStart } from "@/constants/preference";
+import { ClockFormat, WeekStart } from "@/constants/preference";
 import { TodoPriority } from "@/constants/todo";
 
 export enum PlannerView {
@@ -91,6 +91,11 @@ export const DAYS_PER_WEEK = 7;
 export const NOW_TICK_MS = 30_000;
 
 export const HOUR_HEIGHT_PX = 48;
+
+export const GUTTER_BY_CLOCK: Record<ClockFormat, string> = {
+  [ClockFormat.H12]: "[--gutter:72px]",
+  [ClockFormat.H24]: "[--gutter:56px]",
+};
 
 export const SCROLL_TOP_OFFSET_PX = 16;
 
