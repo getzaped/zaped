@@ -20,7 +20,7 @@ export function AuthHeading({ title, description }: { title: string; description
   return (
     <div className="flex flex-col gap-3">
       <img src="/logo.png" alt={AUTH_COPY.BRAND} className="size-11.25 rounded-md shadow-md" />
-      <h1 className="text-4xl/11 font-semibold tracking-tight text-foreground">{title}</h1>
+      <h1 className="text-[30px]/9.5 font-semibold text-foreground">{title}</h1>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
     </div>
   );
