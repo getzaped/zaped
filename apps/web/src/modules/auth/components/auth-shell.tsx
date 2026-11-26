@@ -5,11 +5,11 @@ import { AUTH_COPY } from "../constants";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-svh gap-10 bg-background py-10 text-foreground">
-      <main className="flex flex-1 items-center justify-center px-4 lg:w-160 lg:flex-none lg:px-8">
+    <div className="flex min-h-svh gap-10 bg-background py-10 text-foreground lg:h-svh">
+      <main className="flex flex-1 items-center justify-center px-4 lg:px-8">
         <div className="flex w-full max-w-90 flex-col gap-8">{children}</div>
       </main>
-      <div className="relative hidden flex-1 overflow-hidden lg:block">
+      <div className="relative hidden aspect-[760/944] h-full shrink-0 overflow-hidden lg:block">
         <img src={heroSrc} alt="" className="absolute inset-y-0 left-0 h-full w-auto max-w-none" />
       </div>
     </div>
