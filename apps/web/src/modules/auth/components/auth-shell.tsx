@@ -1,27 +1,27 @@
 import type { ReactNode } from "react";
 
+import heroSrc from "../assets/auth-hero.webp";
 import { AUTH_COPY } from "../constants";
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col bg-muted text-foreground">
-      <header className="flex h-16 shrink-0 items-center px-6">
-        <span className="text-base font-medium">{AUTH_COPY.BRAND}</span>
-      </header>
-      <main className="flex flex-1 items-start justify-center px-4 pt-[8vh] pb-16">
-        <div className="flex w-full max-w-100 flex-col gap-6 rounded-md bg-background p-8 shadow-md inset-ring inset-ring-border">
-          {children}
-        </div>
+    <div className="flex min-h-svh gap-10 bg-background py-10 text-foreground">
+      <main className="flex flex-1 items-center justify-center px-4 lg:w-160 lg:flex-none lg:px-8">
+        <div className="flex w-full max-w-90 flex-col gap-8">{children}</div>
       </main>
+      <div className="relative hidden flex-1 overflow-hidden lg:block">
+        <img src={heroSrc} alt="" className="absolute inset-y-0 left-0 h-full w-auto max-w-none" />
+      </div>
     </div>
   );
 }
 
-export function AuthHeading({ title, description }: { title: string; description: string }) {
+export function AuthHeading({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <h1 className="text-xl font-medium tracking-tight text-foreground">{title}</h1>
-      <p className="text-sm text-muted-foreground">{description}</p>
+    <div className="flex flex-col gap-3">
+      <img src="/logo.png" alt={AUTH_COPY.BRAND} className="size-11.25 rounded-md shadow-md" />
+      <h1 className="text-4xl/11 font-semibold tracking-tight text-foreground">{title}</h1>
+      {description && <p className="text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }
