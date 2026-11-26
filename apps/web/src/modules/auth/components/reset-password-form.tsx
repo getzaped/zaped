@@ -20,8 +20,16 @@ const schema = z
   });
 
 const FIELDS = [
-  { name: "password", label: AUTH_COPY.NEW_PASSWORD },
-  { name: "confirm", label: AUTH_COPY.CONFIRM_PASSWORD },
+  {
+    name: "password",
+    label: AUTH_COPY.NEW_PASSWORD,
+    placeholder: AUTH_COPY.NEW_PASSWORD_PLACEHOLDER,
+  },
+  {
+    name: "confirm",
+    label: AUTH_COPY.CONFIRM_PASSWORD,
+    placeholder: AUTH_COPY.CONFIRM_PASSWORD_PLACEHOLDER,
+  },
 ] as const;
 
 export function ResetPasswordForm({ token, onInvalid }: { token: string; onInvalid: () => void }) {
@@ -52,38 +60,48 @@ export function ResetPasswordForm({ token, onInvalid }: { token: string; onInval
         e.stopPropagation();
         form.handleSubmit();
       }}
-      className="space-y-4"
+      className="flex flex-col gap-6"
     >
-      {FIELDS.map(({ name, label }, index) => (
-        <form.Field key={name} name={name}>
-          {(field) => (
-            <div className="space-y-2">
-              <Label htmlFor={field.name}>{label}</Label>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="password"
-                autoComplete="new-password"
-                autoFocus={index === 0}
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
-              />
-              {field.state.meta.errors.map((error) => (
-                <p key={error?.message} className="text-sm text-destructive">
-                  {error?.message}
-                </p>
-              ))}
-            </div>
-          )}
-        </form.Field>
-      ))}
+      <div className="flex flex-col gap-4">
+        {FIELDS.map(({ name, label, placeholder }, index) => (
+          <form.Field key={name} name={name}>
+            {(field) => (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={field.name}>{label}</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  autoComplete="new-password"
+                  autoFocus={index === 0}
+                  placeholder={placeholder}
+                  className="h-11 px-3.5 text-base"
+                  aria-invalid={field.state.meta.errors.length > 0 || undefined}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+                {field.state.meta.errors.map((error) => (
+                  <p key={error?.message} className="text-sm text-destructive">
+                    {error?.message}
+                  </p>
+                ))}
+              </div>
+            )}
+          </form.Field>
+        ))}
+      </div>
 
       <form.Subscribe
         selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
       >
         {({ canSubmit, isSubmitting }) => (
-          <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full"
+            disabled={!canSubmit || isSubmitting}
+          >
             {isSubmitting ? AUTH_COPY.SUBMITTING : AUTH_COPY.RESET_ACTION}
           </Button>
         )}

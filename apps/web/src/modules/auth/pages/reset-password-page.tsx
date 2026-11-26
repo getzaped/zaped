@@ -13,7 +13,12 @@ export function ResetPasswordPage({ token, error }: { token?: string; error?: st
     return (
       <>
         <AuthHeading title={AUTH_COPY.INVALID_TITLE} description={AUTH_COPY.INVALID_DESCRIPTION} />
-        <Button className="w-full" nativeButton={false} render={<Link to={FORGOT_PASSWORD_PATH} />}>
+        <Button
+          size="lg"
+          className="h-11 w-full"
+          nativeButton={false}
+          render={<Link to={FORGOT_PASSWORD_PATH} />}
+        >
           {AUTH_COPY.REQUEST_NEW_LINK}
         </Button>
       </>

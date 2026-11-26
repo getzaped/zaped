@@ -29,18 +29,18 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="space-y-4"
+        className="flex flex-col gap-6"
       >
         <form.Field name="email">
           {(field) => (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor={field.name}>{AUTH_COPY.EMAIL}</Label>
               <Input
                 id={field.name}
@@ -48,6 +48,9 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
                 type="email"
                 autoComplete="email"
                 autoFocus
+                placeholder={AUTH_COPY.EMAIL_PLACEHOLDER}
+                className="h-11 px-3.5 text-base"
+                aria-invalid={field.state.meta.errors.length > 0 || undefined}
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
@@ -65,21 +68,30 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
           selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
         >
           {({ canSubmit, isSubmitting }) => (
-            <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
+            <Button
+              type="submit"
+              size="lg"
+              className="h-11 w-full"
+              disabled={!canSubmit || isSubmitting}
+            >
               {isSubmitting ? AUTH_COPY.SUBMITTING : AUTH_COPY.SEND_LINK}
             </Button>
           )}
         </form.Subscribe>
       </form>
 
-      <p className="text-center text-sm">
-        <Link
-          to={SIGN_IN_PATH}
-          className="font-medium text-foreground underline-offset-4 hover:underline"
+      <p className="flex justify-center gap-1 text-sm text-muted-foreground">
+        {AUTH_COPY.REMEMBERED_PASSWORD}
+        <Button
+          variant="link"
+          color="brand"
+          className="font-semibold"
+          nativeButton={false}
+          render={<Link to={SIGN_IN_PATH} />}
         >
-          {AUTH_COPY.BACK_TO_SIGN_IN}
-        </Link>
+          {AUTH_COPY.SIGN_IN}
+        </Button>
       </p>
-    </div>
+    </>
   );
 }
