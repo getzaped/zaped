@@ -18,7 +18,8 @@ export function ForgotPasswordPage() {
         />
         <Button
           variant="outline"
-          className="w-full"
+          size="lg"
+          className="h-11 w-full"
           nativeButton={false}
           render={<Link to={SIGN_IN_PATH} />}
         >
