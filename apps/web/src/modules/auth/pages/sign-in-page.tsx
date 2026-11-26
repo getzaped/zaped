@@ -5,7 +5,7 @@ import { AUTH_COPY } from "../constants";
 export function SignInPage({ redirect }: { redirect?: string }) {
   return (
     <>
-      <AuthHeading title={AUTH_COPY.SIGN_IN_TITLE} description={AUTH_COPY.SIGN_IN_DESCRIPTION} />
+      <AuthHeading title={AUTH_COPY.SIGN_IN_TITLE} />
       <SignInForm redirect={redirect} />
     </>
   );
