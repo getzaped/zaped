@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { call } from "@orpc/server";
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { Repository } from "../repositories/repository";
@@ -13,11 +13,12 @@ const service = new Service(new Repository(db), {
   google: { clientId: "client-id", clientSecret: "secret", redirectUrl: "" },
   tokenKey: randomBytes(32).toString("base64"),
   calendarReturnUrl: "http://localhost:3001/settings",
+  jobs: { systemDatabaseUrl: "postgres://localhost:1/never-connected" },
 });
 const routes = calendarConnectionRoutes(service.calendarConnection);
 
 afterAll(async () => {
-  await db.$client.end();
+  await closeDb(db);
 });
 
 describe("calendarConnection.callback", () => {

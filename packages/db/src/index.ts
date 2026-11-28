@@ -8,3 +8,7 @@ export function createDb(env: DatabaseConfig) {
 }
 
 export type Database = ReturnType<typeof createDb>;
+
+export async function closeDb(db: Database) {
+  await db.$client.end();
+}

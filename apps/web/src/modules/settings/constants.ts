@@ -118,9 +118,13 @@ export const CALENDAR_CONNECT_TOASTS: Record<
   [CalendarConnectResult.FAILED]: "Connecting didn't work. Try again.",
 };
 
+export const CALENDAR_POLLING = {
+  FIRST_SYNC_MS: 3_000,
+} as const;
+
 export const CALENDAR_SYNC_TOASTS: Record<
   CalendarSyncOutcome,
-  { tone: "success" | "error"; message: string }
+  { tone: "success" | "error" | "info"; message: string }
 > = {
   [CalendarSyncOutcome.SYNCED]: { tone: "success", message: "Calendars synced" },
   [CalendarSyncOutcome.NEEDS_RECONNECT]: {
@@ -128,4 +132,8 @@ export const CALENDAR_SYNC_TOASTS: Record<
     message: "Google stopped accepting this connection. Reconnect to keep syncing.",
   },
   [CalendarSyncOutcome.NOT_FOUND]: { tone: "error", message: "This connection no longer exists." },
+  [CalendarSyncOutcome.QUEUED]: {
+    tone: "info",
+    message: "Still syncing in the background. Your calendars will update shortly.",
+  },
 };

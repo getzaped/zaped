@@ -18,6 +18,7 @@
     "@types/pg": "catalog:",
     "@zaped/auth": "workspace:*",
     "@zaped/db": "workspace:*",
+    "@zaped/jobs": "workspace:*",
     "drizzle-orm": "catalog:",
     "google-auth-library": "^11.3.4",
     "zod": "catalog:"

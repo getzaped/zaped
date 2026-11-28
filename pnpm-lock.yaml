@@ -488,9 +488,15 @@ importers:
       '@dbos-inc/dbos-sdk':
         specifier: 5.4.0
         version: 5.4.0
+      '@zaped/api':
+        specifier: workspace:*
+        version: link:../../packages/api
       '@zaped/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@zaped/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
       evlog:
         specifier: ^2.33.1
         version: 2.35.1(@orpc/server@1.16.2(ws@8.22.2))(hono@4.13.17)(next@16.4.5(@babel/core@7.29.13(supports-color@8.1.1))(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
@@ -540,6 +546,9 @@ importers:
       '@zaped/db':
         specifier: workspace:*
         version: link:../db
+      '@zaped/jobs':
+        specifier: workspace:*
+        version: link:../jobs
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
@@ -617,6 +626,22 @@ importers:
       varlock:
         specifier: 'catalog:'
         version: 1.23.0
+
+  packages/jobs:
+    dependencies:
+      '@dbos-inc/dbos-sdk':
+        specifier: 5.4.0
+        version: 5.4.0
+    devDependencies:
+      '@zaped/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/ui:
     dependencies:

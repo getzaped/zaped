@@ -1,13 +1,17 @@
 import { ORPCError } from "@orpc/server";
+import { JOBS, type JobClient } from "@zaped/jobs";
 
 import {
   CALENDAR_CONNECT_RETURN,
   CALENDAR_ERRORS,
+  CALENDAR_SYNC,
   CalendarConnectResult,
   CalendarSyncMode,
+  CalendarSyncOutcome,
   GOOGLE_OAUTH,
 } from "../constants/calendar";
 import {
+  calendarSyncOutcome,
   oauthStateId,
   type CalendarConnectOutcome,
   type CalendarConnectionIdInput,
@@ -18,9 +22,14 @@ import type { GoogleOAuth, GoogleTokens } from "../integrations/google/oauth.cli
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarOAuthStateRepository } from "../repositories/calendar-oauth-state.repository";
 import type { CalendarCredentialService } from "./calendar-credential.service";
-import type { CalendarSyncService } from "./calendar-sync.service";
 
 const failed: CalendarConnectOutcome = { result: CalendarConnectResult.FAILED };
+
+const syncJob = (connectionId: string) => ({
+  workflow: JOBS.WORKFLOWS.CALENDAR_SYNC_CONNECTION,
+  queue: JOBS.QUEUES.CALENDAR_SYNC.NAME,
+  key: connectionId,
+});
 
 const ignoreGoogleError = (error: unknown) => {
   if (!(error instanceof GoogleCalendarError)) throw error;
@@ -32,7 +41,7 @@ export class CalendarConnectionService {
     private readonly oauthStates: CalendarOAuthStateRepository,
     private readonly oauth: GoogleOAuth,
     private readonly credentials: CalendarCredentialService,
-    private readonly calendarSync: CalendarSyncService,
+    private readonly jobs: JobClient,
     private readonly returnUrl: string,
   ) {}
 
@@ -71,6 +80,7 @@ export class CalendarConnectionService {
       ...this.credentials.seal(tokens),
     });
     if (!connection) throw new ORPCError("INTERNAL_SERVER_ERROR");
+    await this.jobs.enqueue(syncJob(connection.id), connection.id, CalendarSyncMode.INCREMENTAL);
     return { result: CalendarConnectResult.CONNECTED, connectionId: connection.id };
   }
 
@@ -103,7 +113,14 @@ export class CalendarConnectionService {
 
   async sync(userId: string, { id }: CalendarConnectionIdInput) {
     await this.findOwned(userId, id);
-    return this.calendarSync.syncConnection(id, CalendarSyncMode.INCREMENTAL);
+    const run = await this.jobs.run(
+      syncJob(id),
+      CALENDAR_SYNC.WAIT_MS,
+      id,
+      CalendarSyncMode.INCREMENTAL,
+    );
+    if (!run.finished) return { outcome: CalendarSyncOutcome.QUEUED };
+    return { outcome: calendarSyncOutcome.parse(run.result) };
   }
 
   private async findOwned(userId: string, id: string) {

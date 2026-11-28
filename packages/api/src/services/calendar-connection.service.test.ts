@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
 
 import { ORPCError } from "@orpc/server";
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
+import { JOBS, JobClient } from "@zaped/jobs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  CALENDAR_SYNC,
   CalendarConnectResult,
   CalendarConnectionStatus,
   CalendarSyncMode,
@@ -12,14 +14,12 @@ import {
   GOOGLE_OAUTH,
   GoogleCalendarErrorReason,
 } from "../constants/calendar";
-import { GoogleCalendarClient } from "../integrations/google/calendar.client";
 import { GoogleCalendarError } from "../integrations/google/calendar.error";
 import { GoogleOAuth } from "../integrations/google/oauth.client";
 import { TokenCipher } from "../integrations/token.cipher";
 import { Repository } from "../repositories/repository";
 import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
-import { CalendarSyncService } from "./calendar-sync.service";
 
 const RETURN_URL = "http://localhost:3001/settings";
 
@@ -28,19 +28,13 @@ const repository = new Repository(db);
 const oauth = new GoogleOAuth({ clientId: "client-id", clientSecret: "secret", redirectUrl: "" });
 const cipher = new TokenCipher(randomBytes(32).toString("base64"));
 const credentials = new CalendarCredentialService(repository.calendarConnection, oauth, cipher);
-const calendarSync = new CalendarSyncService(
-  repository.calendarConnection,
-  repository.calendar,
-  repository.calendarEvent,
-  new GoogleCalendarClient(),
-  credentials,
-);
+const jobs = new JobClient({ systemDatabaseUrl: "postgres://localhost:1/never-connected" });
 const service = new CalendarConnectionService(
   repository.calendarConnection,
   repository.calendarOAuthState,
   oauth,
   credentials,
-  calendarSync,
+  jobs,
   RETURN_URL,
 );
 
@@ -80,6 +74,18 @@ const connection = {
   userId: USER_ID,
 };
 
+const syncJob = {
+  workflow: JOBS.WORKFLOWS.CALENDAR_SYNC_CONNECTION,
+  queue: JOBS.QUEUES.CALENDAR_SYNC.NAME,
+  key: "connection-1",
+};
+
+const handle = {
+  workflowID: "workflow-1",
+  getStatus: async () => null,
+  getResult: async (): Promise<unknown> => null,
+};
+
 const googleError = (reason: GoogleCalendarErrorReason, status: number) =>
   new GoogleCalendarError(reason, status, {});
 
@@ -95,6 +101,10 @@ const spies = () => ({
     .mockResolvedValue({ id: "connection-1" }),
   findOwned: vi.spyOn(repository.calendarConnection, "findOwned").mockResolvedValue(connection),
   deleteOwned: vi.spyOn(repository.calendarConnection, "deleteOwned").mockResolvedValue(connection),
+  enqueue: vi.spyOn(jobs, "enqueue").mockResolvedValue(handle),
+  run: vi
+    .spyOn(jobs, "run")
+    .mockResolvedValue({ finished: true, result: CalendarSyncOutcome.SYNCED }),
 });
 
 let mocks: ReturnType<typeof spies>;
@@ -107,7 +117,7 @@ beforeEach(() => {
 
 afterAll(async () => {
   vi.useRealTimers();
-  await db.$client.end();
+  await closeDb(db);
 });
 
 describe("CalendarConnectionService.connect", () => {
@@ -149,6 +159,11 @@ describe("CalendarConnectionService.completeConnect", () => {
     });
     expect(saved && cipher.open(saved.refreshToken)).toBe(tokens.refreshToken);
     expect(saved && cipher.open(saved.accessToken)).toBe(tokens.accessToken);
+    expect(mocks.enqueue).toHaveBeenCalledWith(
+      syncJob,
+      "connection-1",
+      CalendarSyncMode.INCREMENTAL,
+    );
     expect(outcome).toEqual({
       result: CalendarConnectResult.CONNECTED,
       connectionId: "connection-1",
@@ -175,6 +190,7 @@ describe("CalendarConnectionService.completeConnect", () => {
     });
     expect(outcome).toEqual({ result: CalendarConnectResult.DENIED });
     expect(mocks.exchange).not.toHaveBeenCalled();
+    expect(mocks.enqueue).not.toHaveBeenCalled();
   });
 
   it("revokes and denies a grant missing a calendar scope", async () => {
@@ -190,6 +206,7 @@ describe("CalendarConnectionService.completeConnect", () => {
     const outcome = await service.completeConnect(USER_ID, { state: STATE_ID, code: "code-1" });
     expect(outcome).toEqual({ result: CalendarConnectResult.FAILED });
     expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(mocks.enqueue).not.toHaveBeenCalled();
   });
 });
 
@@ -260,17 +277,33 @@ describe("CalendarConnectionService.disconnect", () => {
 });
 
 describe("CalendarConnectionService.sync", () => {
-  it("syncs an owned connection", async () => {
-    const result = { outcome: CalendarSyncOutcome.SYNCED, calendars: [] };
-    const syncConnection = vi.spyOn(calendarSync, "syncConnection").mockResolvedValue(result);
-    await expect(service.sync(USER_ID, { id: connection.id })).resolves.toBe(result);
-    expect(syncConnection).toHaveBeenCalledWith(connection.id, CalendarSyncMode.INCREMENTAL);
+  it("queues an incremental sync and returns its outcome", async () => {
+    await expect(service.sync(USER_ID, { id: connection.id })).resolves.toEqual({
+      outcome: CalendarSyncOutcome.SYNCED,
+    });
+    expect(mocks.run).toHaveBeenCalledWith(
+      syncJob,
+      CALENDAR_SYNC.WAIT_MS,
+      connection.id,
+      CalendarSyncMode.INCREMENTAL,
+    );
+  });
+
+  it("reports a sync still running as queued", async () => {
+    mocks.run.mockResolvedValue({ finished: false });
+    await expect(service.sync(USER_ID, { id: connection.id })).resolves.toEqual({
+      outcome: CalendarSyncOutcome.QUEUED,
+    });
+  });
+
+  it("rejects a result that is not a sync outcome", async () => {
+    mocks.run.mockResolvedValue({ finished: true, result: "DONE" });
+    await expect(service.sync(USER_ID, { id: connection.id })).rejects.toThrow();
   });
 
   it("rejects a connection the user does not own", async () => {
     mocks.findOwned.mockResolvedValue(undefined);
-    const syncConnection = vi.spyOn(calendarSync, "syncConnection");
     await expect(service.sync(USER_ID, { id: connection.id })).rejects.toBeInstanceOf(ORPCError);
-    expect(syncConnection).not.toHaveBeenCalled();
+    expect(mocks.run).not.toHaveBeenCalled();
   });
 });
