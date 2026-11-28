@@ -1,5 +1,8 @@
 import type { Database } from "@zaped/db";
 
+import { CalendarConnectionRepository } from "./calendar-connection.repository";
+import { CalendarEventRepository } from "./calendar-event.repository";
+import { CalendarRepository } from "./calendar.repository";
 import { ListRepository } from "./list.repository";
 import { PreferenceRepository } from "./preference.repository";
 import { ProgressRepository } from "./progress.repository";
@@ -7,12 +10,18 @@ import { TodoRepository } from "./todo.repository";
 
 /** Holds every repository. Each one receives only the database. */
 export class Repository {
+  readonly calendar: CalendarRepository;
+  readonly calendarConnection: CalendarConnectionRepository;
+  readonly calendarEvent: CalendarEventRepository;
   readonly list: ListRepository;
   readonly preference: PreferenceRepository;
   readonly progress: ProgressRepository;
   readonly todo: TodoRepository;
 
   constructor(db: Database) {
+    this.calendar = new CalendarRepository(db);
+    this.calendarConnection = new CalendarConnectionRepository(db);
+    this.calendarEvent = new CalendarEventRepository(db);
     this.list = new ListRepository(db);
     this.preference = new PreferenceRepository(db);
     this.progress = new ProgressRepository(db);

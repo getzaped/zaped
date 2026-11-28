@@ -1,6 +1,7 @@
-import { boolean, pgTable, smallint, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
+import { calendar } from "./calendar";
 
 export const preference = pgTable("preference", {
   userId: text("user_id")
@@ -15,6 +16,9 @@ export const preference = pgTable("preference", {
   defaultTab: text("default_tab").default("today").notNull(),
   blockMinutes: smallint("block_minutes").default(30).notNull(),
   dayStartHour: smallint("day_start_hour").default(8).notNull(),
+  defaultCalendarId: uuid("default_calendar_id").references(() => calendar.id, {
+    onDelete: "set null",
+  }),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())
