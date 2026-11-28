@@ -1,208 +1,325 @@
+<div align="center">
+
+<img src="apps/web/public/logo.png" alt="zaped" width="96" height="96" />
+
 # zaped
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Hono, ORPC, and more.
+**Plan your days, tasks and calendar in one place.**
+
+A day planner with tasks, lists and two-way Google Calendar sync, plus an AI assistant that turns plain language into plan changes.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![Hono](https://img.shields.io/badge/Hono-API-e36002?logo=hono&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169e1?logo=postgresql&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-workspace-f69220?logo=pnpm&logoColor=white)
+
+[Features](#features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Scripts](#scripts) · [Deployment](#deployment) · [Contributing](#contributing)
+
+</div>
+
+---
 
 ## Features
 
-- **TypeScript** - For type safety and improved developer experience
-- **TanStack Router** - File-based routing with full type safety
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **Node.js** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **Authentication** - Better-Auth
-- **Oxlint** - Oxlint + Oxfmt (linting & formatting)
-- **PWA** - Progressive Web App support
-- **Tauri** - Build native desktop applications
-- **Turborepo** - Optimized monorepo build system
+|                              |                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 🗓️ **Planner**               | Three-column day planner with tasks, lists and a time grid. Drag tasks onto the calendar to schedule them. |
+| 🔄 **Google Calendar sync**  | Two-way sync for events and RSVPs, driven by durable background workflows.                                 |
+| ✨ **AI assistant**          | Describe a change in plain language and review the proposed plan before applying it.                       |
+| 🔐 **Accounts**              | Email + password and Google sign-in, password reset by email, bearer tokens for mobile clients.            |
+| ⚙️ **Settings & onboarding** | Per-account preferences and a guided first-run flow.                                                       |
+| 📱 **Everywhere**            | Installable PWA, a Tauri desktop build and a versioned REST API (`/v1`) for native apps.                   |
 
-## Getting Started
+## Architecture
 
-First, install the dependencies:
+```mermaid
+flowchart LR
+    subgraph Clients
+        WEB["Web app<br/>React · TanStack Router · Vite"]
+        DESK["Desktop<br/>Tauri"]
+        NATIVE["Native apps<br/>OpenAPI client"]
+    end
+
+    subgraph Backend
+        SERVER["API server<br/>Hono · oRPC · Better-Auth"]
+        WORKER["Worker<br/>DBOS workflows"]
+    end
+
+    PG[("PostgreSQL<br/>app data + DBOS state")]
+    GOOGLE["Google<br/>OAuth · Calendar API"]
+    SES["AWS SES<br/>email"]
+    FB["Firebase AI Logic"]
+
+    WEB -- "/rpc" --> SERVER
+    DESK -- "/rpc" --> SERVER
+    NATIVE -- "/v1 + bearer" --> SERVER
+    WEB --> FB
+    SERVER --> PG
+    WORKER --> PG
+    SERVER -- "enqueue sync" --> WORKER
+    WORKER <--> GOOGLE
+    GOOGLE -- "push notifications" --> SERVER
+    SERVER --> SES
+```
+
+| Layer   | Stack                                                                            |
+| ------- | -------------------------------------------------------------------------------- |
+| Web     | React, TanStack Router / Query / Form, Tailwind CSS v4, Base UI, Zustand, PWA    |
+| Desktop | Tauri                                                                            |
+| API     | Hono, oRPC (RPC + OpenAPI), Better-Auth, Zod                                     |
+| Jobs    | DBOS durable workflows                                                           |
+| Data    | PostgreSQL 18, Drizzle ORM                                                       |
+| Email   | AWS SES v2                                                                       |
+| AI      | Firebase AI Logic with App Check                                                 |
+| Tooling | pnpm workspaces, Turborepo, Varlock, Oxlint, Oxfmt, Lefthook, commitlint, Vitest |
+| Infra   | Docker, AWS (EC2, ECR, S3, CloudFront), Caddy, Terraform, GitHub Actions         |
+
+### Repository layout
+
+```text
+zaped/
+├── apps/
+│   ├── web/        React web app, PWA and Tauri desktop shell   → :3001
+│   ├── server/     Hono API: auth, /rpc, /v1 OpenAPI             → :3000
+│   ├── worker/     DBOS worker for calendar sync workflows
+│   └── docs/       Next.js documentation site                    → :4000
+├── packages/
+│   ├── api/        Routes, services, repositories, Google integration
+│   ├── auth/       Better-Auth configuration
+│   ├── db/         Drizzle schema and migrations
+│   ├── email/      SES mailer
+│   ├── jobs/       DBOS client used by the server
+│   ├── ui/         Shared components and design tokens
+│   └── config/     Shared TypeScript config
+├── infra/
+│   ├── terraform/  AWS resources (EC2, ECR, secrets, GitHub OIDC)
+│   └── ec2/        Production compose, Caddy, deploy and backup scripts
+└── docker-compose.yml   Local Postgres and full-stack containers
+```
+
+## Getting started
+
+```mermaid
+flowchart LR
+    A["1 · Prerequisites"] --> B["2 · Install"] --> C["3 · Google OAuth"] --> D["4 · Env files"] --> E["5 · Database"] --> F["6 · Run"]
+```
+
+### 1. Prerequisites
+
+| Tool                                                     | Version           | Needed for                               |
+| -------------------------------------------------------- | ----------------- | ---------------------------------------- |
+| [Node.js](https://nodejs.org)                            | 24+               | everything                               |
+| [pnpm](https://pnpm.io)                                  | 12 (via Corepack) | package management                       |
+| [Docker](https://www.docker.com)                         | recent            | local PostgreSQL                         |
+| [Google Cloud project](https://console.cloud.google.com) | —                 | Google sign-in and Calendar sync         |
+| AWS credentials with SES access                          | —                 | password reset emails (optional locally) |
+| [Rust](https://www.rust-lang.org/tools/install)          | stable            | desktop build only                       |
 
 ```bash
+corepack enable
+```
+
+### 2. Clone and install
+
+```bash
+git clone https://github.com/getzaped/zaped.git
+cd zaped
 pnpm install
 ```
 
-## Database Setup
+`pnpm install` also installs the Git hooks and generates typed env modules from each app's `.env.schema`.
 
-This project uses PostgreSQL with Drizzle ORM.
+### 3. Create a Google OAuth client
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
+1. In Google Cloud Console, enable the **Google Calendar API**.
+2. Configure the OAuth consent screen and add yourself as a test user.
+3. Create an **OAuth client ID** of type **Web application** with these authorized redirect URIs:
 
-3. Apply the schema to your database:
+   ```text
+   http://localhost:3000/api/auth/callback/google
+   http://localhost:3000/v1/integrations/google/callback
+   ```
 
-```bash
-pnpm run db:push
-```
+   The first is for Google sign-in, the second for connecting a calendar.
 
-Then, run the development server:
+4. Keep the client ID and secret for the next step.
 
-```bash
-pnpm run dev
-```
+### 4. Create the env files
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
+Each app declares its variables in a committed `.env.schema`. Real values live in git-ignored `.env` files next to them.
 
-## UI Customization
-
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
+Generate the two secrets first:
 
 ```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
+openssl rand -base64 32   # BETTER_AUTH_SECRET
+openssl rand -base64 32   # CALENDAR_TOKEN_KEY (must be exactly 32 bytes, base64)
 ```
 
-Import shared components like this:
+<details open>
+<summary><b><code>apps/server/.env</code></b></summary>
 
-```tsx
-import { Button } from "@zaped/ui/components/button";
+```dotenv
+BETTER_AUTH_SECRET=<generated secret>
+BETTER_AUTH_URL=http://localhost:3000
+CORS_ORIGIN=http://localhost:3001
+DATABASE_URL=postgresql://postgres:password@localhost:5432/zaped
+DBOS_SYSTEM_DATABASE_URL=postgresql://postgres:password@localhost:5432/zaped_dbos
+GOOGLE_CLIENT_ID=<client id>
+GOOGLE_CLIENT_SECRET=<client secret>
+CALENDAR_TOKEN_KEY=<generated key>
 ```
 
-### Add app-specific blocks
+</details>
 
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
+<details open>
+<summary><b><code>apps/worker/.env</code></b></summary>
 
-## Environment Configuration
+```dotenv
+DATABASE_URL=postgresql://postgres:password@localhost:5432/zaped
+DBOS_SYSTEM_DATABASE_URL=postgresql://postgres:password@localhost:5432/zaped_dbos
+BETTER_AUTH_URL=http://localhost:3000
+CORS_ORIGIN=http://localhost:3001
+GOOGLE_CLIENT_ID=<client id>
+GOOGLE_CLIENT_SECRET=<client secret>
+CALENDAR_TOKEN_KEY=<same key as the server>
+```
 
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation; run `pnpm run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
+</details>
 
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
+<details open>
+<summary><b><code>apps/web/.env</code></b></summary>
 
-Bun's automatic env loading is disabled in `bunfig.toml`; the framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
+```dotenv
+VITE_SERVER_URL=http://localhost:3000
+```
 
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
+</details>
+
+> [!IMPORTANT]
+> The server and worker must share the same `CALENDAR_TOKEN_KEY`. It encrypts stored Google tokens, so changing it later disconnects every linked calendar.
+
+<details>
+<summary><b>All variables</b></summary>
+
+| Variable                                    | App            | Required | Description                                                                                         |
+| ------------------------------------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                        | server         | ✅       | Session signing secret, at least 32 characters                                                      |
+| `BETTER_AUTH_URL`                           | server, worker | ✅       | Public URL of the API server                                                                        |
+| `CORS_ORIGIN`                               | server, worker | ✅       | Public URL of the web app                                                                           |
+| `DATABASE_URL`                              | server, worker | ✅       | App database                                                                                        |
+| `DBOS_SYSTEM_DATABASE_URL`                  | server, worker | ✅       | DBOS workflow state, created on first launch                                                        |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | server, worker | ✅       | Google OAuth client                                                                                 |
+| `CALENDAR_TOKEN_KEY`                        | server, worker | ✅       | 32-byte base64 key for encrypting calendar tokens                                                   |
+| `CALENDAR_WEBHOOK_BASE_URL`                 | worker         | —        | Public HTTPS URL Google can reach for push notifications                                            |
+| `CALENDAR_APP_RETURN_URL`                   | server         | —        | Deep link native apps return to after connecting a calendar (default `zaped://integrations/google`) |
+| `TRUST_PROXY`                               | server         | —        | Trust `X-Forwarded-*` headers behind a proxy (default `false`)                                      |
+| `EMAIL_FROM`                                | server         | —        | Sender address for outgoing email                                                                   |
+| `AWS_REGION`                                | server         | —        | SES region (default `ap-south-1`)                                                                   |
+| `VITE_SERVER_URL`                           | web            | ✅       | API server URL used by the web app                                                                  |
+| `VITE_FIREBASE_*`                           | web            | —        | Firebase project for the assistant; defaults are committed                                          |
+| `VITE_FIREBASE_APPCHECK_DEBUG_TOKEN`        | web            | —        | App Check debug token for running the assistant on localhost                                        |
+
+After editing a schema, regenerate the typed env modules with `pnpm env:generate`.
+
+</details>
+
+### 5. Start the database
+
+```bash
+pnpm db:start   # PostgreSQL 18 in Docker on :5432
+pnpm db:push    # apply the Drizzle schema
+```
+
+### 6. Run everything
+
+```bash
+pnpm dev
+```
+
+| Service                 | URL                                  |
+| ----------------------- | ------------------------------------ |
+| Web app                 | <http://localhost:3001>              |
+| API server              | <http://localhost:3000>              |
+| API reference (OpenAPI) | <http://localhost:3000/v1>           |
+| OpenAPI spec            | <http://localhost:3000/v1/spec.json> |
+| Docs site               | <http://localhost:4000>              |
+| Drizzle Studio          | `pnpm db:studio`                     |
+
+Sign up at <http://localhost:3001/sign-up>, then connect Google Calendar from **Settings → Integrations**.
+
+> [!NOTE]
+> Password reset emails are sent through AWS SES. Locally they only go out when your shell has AWS credentials with SES access and `EMAIL_FROM` is a verified sender. Everything else works without AWS.
+
+<details>
+<summary><b>Run the whole stack in Docker instead</b></summary>
+
+With the `.env` files from step 4 in place:
+
+```bash
+pnpm docker:up     # build and start postgres, server, worker and web
+pnpm docker:logs   # follow logs
+pnpm docker:down   # stop
+```
+
+The web app is served on <http://localhost:3001> and the API on <http://localhost:3000>.
+
+</details>
+
+<details>
+<summary><b>Desktop app (Tauri)</b></summary>
+
+Install Rust, then from `apps/web`:
+
+```bash
+pnpm desktop:dev     # run the desktop shell against the dev server
+pnpm desktop:build   # produce a native bundle
+```
+
+</details>
+
+## Scripts
+
+Run from the repo root.
+
+| Command                                          | What it does                                          |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| `pnpm dev`                                       | Start every app in watch mode                         |
+| `pnpm dev:web` · `dev:server` · `dev:worker`     | Start a single app                                    |
+| `pnpm build`                                     | Build all apps and packages                           |
+| `pnpm check-types`                               | Type-check the workspace                              |
+| `pnpm test`                                      | Run the Vitest suites                                 |
+| `pnpm check`                                     | Lint with Oxlint and format with Oxfmt                |
+| `pnpm db:start` · `db:stop` · `db:down`          | Manage the local Postgres container                   |
+| `pnpm db:push`                                   | Push the schema to the database                       |
+| `pnpm db:generate` · `db:migrate`                | Generate and apply SQL migrations                     |
+| `pnpm db:studio`                                 | Open Drizzle Studio                                   |
+| `pnpm auth:generate`                             | Regenerate the Better-Auth schema into `packages/db`  |
+| `pnpm env:generate`                              | Regenerate typed env modules from `.env.schema` files |
+| `pnpm docker:up` · `docker:down` · `docker:logs` | Run the full stack in Docker                          |
 
 ## Deployment
 
-### Docker Compose
-
-- Target: web + server
-- Config: `docker-compose.yml` (app Dockerfiles live in `apps/*/Dockerfile`)
-- Build images: pnpm run docker:build
-- Start: pnpm run docker:up
-- Logs: pnpm run docker:logs
-- Stop: pnpm run docker:down
-
-Environment variables are read from each app's `.env` file (baked into web builds for public variables) and overridden in `docker-compose.yml` for container networking.
-
-For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
-
-### AWS EC2
-
-The web app is static files in S3 served by CloudFront; the API runs on one EC2 instance where Caddy (HTTPS), server, worker and Postgres run with Docker Compose. Staging lives in the `zaped-staging` account in `ap-south-1`: the web at `https://staging.getzaped.com` and the API at `https://api.staging.getzaped.com`. Images live in ECR, config and secrets in SSM Parameter Store under `/zaped/`, and GitHub Actions deploys over SSM, so the instance has no SSH port open.
-
-- Infrastructure: `infra/terraform` (staging was built by hand; Terraform is for production)
-- Files on the instance: `infra/ec2` (copied to `/opt/zaped` on every deploy)
-- Workflows: `.github/workflows/server.yml` builds the server and worker images and deploys them to the instance; `.github/workflows/web.yml` builds the web app, syncs it to the `WEB_BUCKET` bucket and invalidates the `WEB_DISTRIBUTION_ID` distribution. Both run on pushes to `main` or `staging` that touch their paths, or manually.
-
-First-time setup:
-
-1. Create a Google OAuth client with two redirect URIs: `https://<domain>/api/auth/callback/google` (sign-in) and `https://<domain>/v1/integrations/google/callback` (connecting a calendar).
-2. In `infra/terraform`, copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in.
-3. `terraform init && terraform apply`
-4. Point an `A` record for the domain at `terraform output public_ip`.
-5. Copy the outputs into GitHub repository variables:
-   `terraform output -json github_variables | jq -r 'to_entries[] | "\(.key)=\(.value)"' > vars.env && gh variable set -f vars.env && rm vars.env`
-6. Run the `server` workflow, then the `web` workflow, from the Actions tab.
-
-Terraform state is local and holds the generated secrets; keep `terraform.tfstate` safe and out of git.
-
-Database changes ship as migrations: after changing the schema, run `pnpm run db:generate` and commit the new folder in `packages/db/src/migrations`. The server deploy applies pending migrations before restarting.
-
-Values Terraform creates are changed in Terraform. Add other runtime config with `aws ssm put-parameter --name /zaped/app/<NAME> --value <value> --overwrite` (use `--type SecureString` for secrets), then rerun the `server` workflow.
-
-Open a shell on the instance with `aws ssm start-session --target <instance-id>`.
-
-## Mobile Clients
-
-Native apps use two OpenAPI specs on the API's domain:
-
-- Product API: `/v1/spec.json` (browsable at `/v1`). Every route except `health` and the Google callbacks requires `Authorization: Bearer <token>`.
-- Auth API (Better-Auth): `/api/auth/open-api/generate-schema` (browsable at `/api/auth/reference`).
-
-Signing in:
-
-1. Get a session from one of:
-   - Google: sign in natively and send the ID token to `POST /api/auth/sign-in/social` with `{ "provider": "google", "idToken": { "token": "<id token>" } }`. On Android, request the ID token with Credential Manager's `GetGoogleIdOption`, passing the server's web client ID as `serverClientId`.
-   - Email: `POST /api/auth/sign-up/email` with `{ name, email, password }`, or `POST /api/auth/sign-in/email` with `{ email, password }`.
-2. Store the `set-auth-token` response header in secure storage. It is the signed session token; the `token` field in the response body is not accepted as a bearer token.
-3. Send `Authorization: Bearer <token>` on every request. `GET /api/auth/get-session` returns the current user.
-4. There is no refresh token: a session lasts 7 days and extends itself while the app is used. A `401` with `WWW-Authenticate: Bearer` means the session has ended, so clear the token and sign in again.
-5. Sign out with `POST /api/auth/sign-out` and the bearer header.
-
-Send requests without `Origin` or `Sec-Fetch-*` headers, as native HTTP clients do. With those headers, Better-Auth treats the request as coming from a browser and checks its origin.
-
-Connecting Google Calendar:
-
-1. `POST /v1/calendar/connections` with `{ "client": "APP" }` returns `{ url }`.
-2. Open the URL in Custom Tabs (Android) or `ASWebAuthenticationSession` (iOS, callback scheme `zaped`).
-3. After the consent screen, the server redirects to `zaped://integrations/google` with Google's `state` and either `code` or `error`. The server's `CALENDAR_APP_RETURN_URL` sets this link.
-4. Send those values to `POST /v1/calendar/connections/complete` as `{ state, code, error }` with the bearer header. The response is `{ result: "CONNECTED" | "DENIED" | "FAILED", connectionId? }`. A new connection syncs in the background, so poll `GET /v1/calendar/connections` until it has calendars.
-
-On Android, register the link on the activity that handles the result:
-
-```xml
-<intent-filter>
-  <action android:name="android.intent.action.VIEW" />
-  <category android:name="android.intent.category.DEFAULT" />
-  <category android:name="android.intent.category.BROWSABLE" />
-  <data android:scheme="zaped" android:host="integrations" android:path="/google" />
-</intent-filter>
+```mermaid
+flowchart LR
+    PUSH["push to staging / main"] --> GHA{"GitHub Actions"}
+    GHA -- "apps/web changed" --> S3["Build → S3"] --> CF["CloudFront invalidation"]
+    GHA -- "server / worker / packages changed" --> ECR["Docker images → ECR"] --> EC2["EC2: compose pull + restart<br/>behind Caddy"]
 ```
 
-The link carries nothing usable on its own: only the server holds the code verifier, and completing needs the bearer token of the user who started the connect.
+- **Web** builds static assets, syncs them to S3 and invalidates CloudFront.
+- **Server and worker** are built as images, pushed to ECR and rolled out on EC2 with `infra/ec2/deploy.sh`, behind Caddy for TLS.
+- **Infrastructure** is defined in `infra/terraform`. Copy `terraform.tfvars.example` to `terraform.tfvars` and fill it in before `terraform apply`.
+- Daily Postgres backups run on the instance through the `zaped-backup` systemd timer.
 
-## Git Hooks and Formatting
+## Contributing
 
-- Run checks: `pnpm run check`
+1. Branch from `staging`, the default branch.
+2. Keep commits to one line in [Conventional Commits](https://www.conventionalcommits.org) style, e.g. `fix(planner): widen the time gutter`.
+3. Lefthook runs Oxlint, Oxfmt and commitlint on every commit.
+4. Open a pull request against `staging`.
 
-## Project Structure
+## License
 
-```
-zaped/
-├── apps/
-│   ├── web/         # Frontend application (React + TanStack Router)
-│   └── server/      # Backend API (Hono, ORPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   ├── auth/        # Authentication configuration & logic
-│   └── db/          # Database schema & queries
-```
-
-## Available Scripts
-
-- `pnpm run dev`: Start all applications in development mode
-- `pnpm run build`: Build all applications
-- `pnpm run dev:web`: Start only the web application
-- `pnpm run dev:server`: Start only the server
-- `pnpm run check-types`: Check TypeScript types across all apps
-- `pnpm run db:push`: Push schema changes to database
-- `pnpm run db:generate`: Generate database client/types
-- `pnpm run db:migrate`: Run database migrations
-- `pnpm run db:studio`: Open database studio UI
-- `pnpm run check`: Run Oxlint and Oxfmt
-- `cd apps/web && pnpm run generate-pwa-assets`: Generate PWA assets
-- `cd apps/web && pnpm run desktop:dev`: Start Tauri desktop app in development
-- `cd apps/web && pnpm run desktop:build`: Build Tauri desktop app
-- `pnpm run docker:build`: Build the Docker Compose images
-- `pnpm run docker:up`: Build and start the Docker Compose stack
-- `pnpm run docker:logs`: Tail logs from the Docker Compose stack
-- `pnpm run docker:down`: Stop the Docker Compose stack
-
-## Better Auth Schema Generation
-
-After changing auth plugins or schema options, run `pnpm run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
+[MIT](LICENSE) © getzaped
