@@ -41,6 +41,7 @@ import { usePlannerLists } from "../lists-context";
 import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
 import type { AllDayCalendarEvent, CalendarEvent, ScheduledTodo, TodoActions } from "../types";
 import { CalendarEventPopover } from "./calendar-event-card";
+import { MonthDraftChip } from "./event-draft-block";
 import { TaskCardPopup } from "./task-card";
 
 const DAY_LABEL_FORMAT = "EEEE d MMMM";
@@ -221,6 +222,7 @@ export function MonthPane({
   const days = monthDays(date, weekStartsOn);
   const shaded = (day: Date) => shadeWeekends && isWeekend(day);
   const { body, rowHeight } = useRowHeight(days.length / DAYS_PER_WEEK);
+  const [draftDay, setDraftDay] = useState<Date | null>(null);
   const fitsAll = chipsThatFit(rowHeight, 0);
   const fitsWithMore = chipsThatFit(rowHeight, MONTH_LAYOUT_PX.MORE);
   const byDay = new Map<string, ScheduledTodo[]>();
@@ -253,6 +255,9 @@ export function MonthPane({
               today={isSameDay(day, now)}
               weekend={shaded(day)}
               target={Boolean(dnd.drag?.target && isSameDay(dnd.drag.target.day, day))}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setDraftDay(day);
+              }}
             >
               <MonthGridDate aria-label={label} onClick={() => onOpenDay(day)}>
                 {formatDayOfMonth(day)}
@@ -260,6 +265,9 @@ export function MonthPane({
               {entries.slice(0, shown).map((entry) => (
                 <MonthEntryChip key={entry.id} entry={entry} day={day} actions={actions} />
               ))}
+              {draftDay && isSameDay(draftDay, day) && (
+                <MonthDraftChip day={day} onDone={() => setDraftDay(null)} />
+              )}
               {hidden > 0 && (
                 <MonthGridMore onClick={() => onOpenDay(day)}>
                   {MONTH_COPY.MORE(hidden)}

@@ -1,64 +1,60 @@
 import { EventBlock, EventBlockTime, EventBlockTitle } from "@zaped/ui/components/event-block";
+import { MonthGridEvent, MonthGridEventTitle } from "@zaped/ui/components/month-grid";
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
 import { timeGridSlot } from "@zaped/ui/components/time-grid";
-import { addDays, format } from "date-fns";
-import { useState } from "react";
+import { addMinutes } from "date-fns";
+import { useState, type ReactElement } from "react";
 
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
-import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
-import { atMinutes, formatClock, toDayKey } from "../lib/dates";
+import { CALENDAR_EVENT_COPY, DRAFT_EVENT_COLOR, MINUTES_PER_HOUR } from "../constants";
 import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
 import type { EventDraft } from "../hooks/use-event-draft";
+import {
+  eventTimesOf,
+  localTimeZone,
+  timedComposerTimes,
+  type ComposerTimes,
+} from "../lib/composer-times";
+import { atMinutes, formatClock } from "../lib/dates";
 import { CalendarEventComposer, type ComposerFields } from "./calendar-event-composer";
 
-const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-export function EventDraftBlock({ draft, onDone }: { draft: EventDraft; onDone: () => void }) {
-  const { clockFormat } = usePreferences().preferences;
+function NewEventPopover({
+  times,
+  waiting = false,
+  trigger,
+  onDone,
+}: {
+  times: ComposerTimes;
+  waiting?: boolean;
+  trigger: (pendingTitle: string | null) => ReactElement;
+  onDone: () => void;
+}) {
   const { create } = useCalendarEventActions();
   const [pendingTitle, setPendingTitle] = useState<string | null>(null);
-  const startsAt = atMinutes(draft.day, draft.start);
-  const endsAt = atMinutes(draft.day, draft.end);
-  const range = `${formatClock(startsAt, clockFormat)} – ${formatClock(endsAt, clockFormat)}`;
-  const day = format(draft.day, EVENT_CARD_FORMAT.DAY);
 
   const submit = async (fields: ComposerFields) => {
+    const eventTimes = eventTimesOf(fields.times, localTimeZone());
+    if (!eventTimes) return;
     setPendingTitle(fields.title);
-    const times = fields.isAllDay
-      ? { startDate: toDayKey(draft.day), endDate: toDayKey(addDays(draft.day, 1)) }
-      : { startsAt, endsAt, timeZone: localTimeZone() };
     await create({
       calendarId: fields.calendarId,
       title: fields.title,
       description: fields.description || undefined,
       location: fields.location || undefined,
-      times,
+      times: eventTimes,
     }).catch(() => undefined);
     onDone();
   };
 
-  const open = !draft.selecting && pendingTitle === null;
-
   return (
     <Popover
-      open={open}
+      open={!waiting && pendingTitle === null}
       onOpenChange={(next) => {
         if (!next && pendingTitle === null) onDone();
       }}
     >
-      <PopoverTrigger
-        render={
-          <EventBlock
-            variant="draft"
-            pending={pendingTitle !== null}
-            style={timeGridSlot(draft.start, draft.end)}
-          />
-        }
-      >
-        <EventBlockTitle>{pendingTitle ?? CALENDAR_EVENT_COPY.NO_TITLE}</EventBlockTitle>
-        <EventBlockTime>{range}</EventBlockTime>
-      </PopoverTrigger>
+      <PopoverTrigger render={trigger(pendingTitle)} />
       <PopoverContent
         side="right"
         align="start"
@@ -66,13 +62,57 @@ export function EventDraftBlock({ draft, onDone }: { draft: EventDraft; onDone: 
         className="w-120 rounded-[20px] p-0"
       >
         <CalendarEventComposer
-          initial={{ title: "", description: "", location: "", isAllDay: false }}
-          when={{ timed: `${day} · ${range}`, allDay: day }}
+          initial={{ title: "", description: "", location: "", times }}
           submitLabel={CALENDAR_EVENT_COPY.CREATE}
           pickCalendar
           onSubmit={submit}
         />
       </PopoverContent>
     </Popover>
+  );
+}
+
+export function EventDraftBlock({ draft, onDone }: { draft: EventDraft; onDone: () => void }) {
+  const { clockFormat } = usePreferences().preferences;
+  const startsAt = atMinutes(draft.day, draft.start);
+  const endsAt = atMinutes(draft.day, draft.end);
+  const range = `${formatClock(startsAt, clockFormat)} – ${formatClock(endsAt, clockFormat)}`;
+
+  return (
+    <NewEventPopover
+      times={timedComposerTimes(startsAt, endsAt)}
+      waiting={draft.selecting}
+      onDone={onDone}
+      trigger={(pendingTitle) => (
+        <EventBlock
+          variant="draft"
+          pending={pendingTitle !== null}
+          style={timeGridSlot(draft.start, draft.end)}
+        >
+          <EventBlockTitle>{pendingTitle ?? CALENDAR_EVENT_COPY.NO_TITLE}</EventBlockTitle>
+          <EventBlockTime>{range}</EventBlockTime>
+        </EventBlock>
+      )}
+    />
+  );
+}
+
+export function MonthDraftChip({ day, onDone }: { day: Date; onDone: () => void }) {
+  const { dayStartHour, blockMinutes } = usePreferences().preferences;
+  const startsAt = atMinutes(day, dayStartHour * MINUTES_PER_HOUR);
+
+  return (
+    <NewEventPopover
+      times={timedComposerTimes(startsAt, addMinutes(startsAt, blockMinutes))}
+      onDone={onDone}
+      trigger={(pendingTitle) => (
+        <MonthGridEvent
+          color={DRAFT_EVENT_COLOR}
+          className="outline-[1.5px] -outline-offset-[1.5px] outline-purple-500 outline-dashed"
+        >
+          <MonthGridEventTitle>{pendingTitle ?? CALENDAR_EVENT_COPY.NO_TITLE}</MonthGridEventTitle>
+        </MonthGridEvent>
+      )}
+    />
   );
 }

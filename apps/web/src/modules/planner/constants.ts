@@ -143,6 +143,8 @@ export const PLANNER_VIEW_OPTIONS: Option<PlannerView>[] = [
 
 export const MONTH_LAYOUT_PX = { DAY_CHROME: 34, CHIP: 24, MORE: 22 } as const;
 
+export const DRAFT_EVENT_COLOR = "var(--color-purple-500)";
+
 export const CALENDAR_EVENT_COPY = {
   NO_TITLE: "(No title)",
   ALL_DAY: "all-day",
@@ -155,6 +157,10 @@ export const CALENDAR_EVENT_COPY = {
   DESCRIPTION_PLACEHOLDER: "Add description",
   LOCATION_PLACEHOLDER: "Add location or call",
   ALL_DAY_OPTION: "All day",
+  START_DATE: "Start date",
+  END_DATE: "End date",
+  START_TIME: "Start time",
+  END_TIME: "End time",
   CREATE: "Create event",
   CALENDAR_LABEL: "Calendar",
   NO_CALENDAR: "No calendar to write to",
