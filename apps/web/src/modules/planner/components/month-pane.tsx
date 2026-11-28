@@ -27,10 +27,20 @@ import {
 } from "../constants";
 import { colorOf } from "../lib/colors";
 import { dndId, dragDataOf, type DragData, type DropData } from "../lib/dnd";
-import { formatClock, formatDayOfMonth, formatWeekday, monthDays, toDayKey } from "../lib/dates";
+import {
+  atMinutes,
+  formatClock,
+  formatDayOfMonth,
+  formatWeekday,
+  minutesOf,
+  monthDays,
+  toDayKey,
+} from "../lib/dates";
+import { allDayOn, eventTitle, isDeclined, segmentsOn, type EventSegment } from "../lib/events";
 import { usePlannerLists } from "../lists-context";
 import type { TimeblockDnd } from "../hooks/use-timeblock-dnd";
-import type { ScheduledTodo, TodoActions } from "../types";
+import type { AllDayCalendarEvent, CalendarEvent, ScheduledTodo, TodoActions } from "../types";
+import { CalendarEventPopover } from "./calendar-event-card";
 import { TaskCardPopup } from "./task-card";
 
 const DAY_LABEL_FORMAT = "EEEE d MMMM";
@@ -56,6 +66,80 @@ function useRowHeight(weeks: number) {
   }, [weeks]);
 
   return { body, rowHeight };
+}
+
+enum MonthEntryKind {
+  ALL_DAY = "ALL_DAY",
+  TIMED = "TIMED",
+  TASK = "TASK",
+}
+
+type MonthEntry =
+  | { kind: MonthEntryKind.ALL_DAY; id: string; start: number; event: AllDayCalendarEvent }
+  | { kind: MonthEntryKind.TIMED; id: string; start: number; segment: EventSegment }
+  | { kind: MonthEntryKind.TASK; id: string; start: number; todo: ScheduledTodo };
+
+const ALL_DAY_FIRST = -1;
+
+function entriesOn(day: Date, todos: ScheduledTodo[], events: CalendarEvent[]): MonthEntry[] {
+  return [
+    ...allDayOn(events, day).map((event): MonthEntry => ({
+      kind: MonthEntryKind.ALL_DAY,
+      id: `event:${event.id}`,
+      start: ALL_DAY_FIRST,
+      event,
+    })),
+    ...segmentsOn(events, day).map((segment): MonthEntry => ({
+      kind: MonthEntryKind.TIMED,
+      id: `event:${segment.event.id}`,
+      start: segment.start,
+      segment,
+    })),
+    ...todos.map((todo): MonthEntry => ({
+      kind: MonthEntryKind.TASK,
+      id: todo.id,
+      start: minutesOf(todo.scheduledAt),
+      todo,
+    })),
+  ].sort((a, b) => a.start - b.start);
+}
+
+function MonthEventChip({ event, time }: { event: CalendarEvent; time?: string }) {
+  return (
+    <CalendarEventPopover
+      event={event}
+      trigger={
+        <MonthGridEvent
+          color={event.calendarColor}
+          done={isDeclined(event)}
+          data-event-id={event.id}
+        >
+          {time && <MonthGridEventTime>{time}</MonthGridEventTime>}
+          <MonthGridEventTitle>{eventTitle(event)}</MonthGridEventTitle>
+        </MonthGridEvent>
+      }
+    />
+  );
+}
+
+function MonthEntryChip({
+  entry,
+  day,
+  actions,
+}: {
+  entry: MonthEntry;
+  day: Date;
+  actions: TodoActions;
+}) {
+  const { clockFormat } = usePreferences().preferences;
+  if (entry.kind === MonthEntryKind.TASK) return <MonthChip todo={entry.todo} actions={actions} />;
+  if (entry.kind === MonthEntryKind.ALL_DAY) return <MonthEventChip event={entry.event} />;
+  return (
+    <MonthEventChip
+      event={entry.segment.event}
+      time={formatClock(atMinutes(day, entry.segment.start), clockFormat)}
+    />
+  );
 }
 
 function MonthChip({ todo, actions }: { todo: ScheduledTodo; actions: TodoActions }) {
@@ -118,6 +202,7 @@ function DroppableDay({
 
 export function MonthPane({
   scheduled,
+  events,
   date,
   now,
   actions,
@@ -125,6 +210,7 @@ export function MonthPane({
   dnd,
 }: {
   scheduled: ScheduledTodo[];
+  events: CalendarEvent[];
   date: Date;
   now: Date;
   actions: TodoActions;
@@ -154,9 +240,9 @@ export function MonthPane({
       </MonthGridWeekdays>
       <MonthGridBody ref={body}>
         {days.map((day) => {
-          const todos = byDay.get(toDayKey(day)) ?? [];
-          const shown = todos.length <= fitsAll ? todos.length : fitsWithMore;
-          const hidden = todos.length - shown;
+          const entries = entriesOn(day, byDay.get(toDayKey(day)) ?? [], events);
+          const shown = entries.length <= fitsAll ? entries.length : fitsWithMore;
+          const hidden = entries.length - shown;
           const label = MONTH_COPY.OPEN_DAY(format(day, DAY_LABEL_FORMAT));
           return (
             <DroppableDay
@@ -171,8 +257,8 @@ export function MonthPane({
               <MonthGridDate aria-label={label} onClick={() => onOpenDay(day)}>
                 {formatDayOfMonth(day)}
               </MonthGridDate>
-              {todos.slice(0, shown).map((todo) => (
-                <MonthChip key={todo.id} todo={todo} actions={actions} />
+              {entries.slice(0, shown).map((entry) => (
+                <MonthEntryChip key={entry.id} entry={entry} day={day} actions={actions} />
               ))}
               {hidden > 0 && (
                 <MonthGridMore onClick={() => onOpenDay(day)}>
