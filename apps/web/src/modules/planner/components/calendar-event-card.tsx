@@ -28,6 +28,7 @@ import {
   EventCardTitle,
 } from "@zaped/ui/components/event-card";
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
+import { Tabs, TabsList, TabsTrigger } from "@zaped/ui/components/tabs";
 import { format, isSameDay, parseISO, subDays } from "date-fns";
 import { useState, type ReactElement } from "react";
 
@@ -62,6 +63,12 @@ const RESPONSE_LABEL: Record<string, string> = {
   [CalendarResponseStatus.TENTATIVE]: "Maybe",
   [CalendarResponseStatus.NEEDS_ACTION]: "Not answered",
 };
+
+const RSVP_OPTIONS = [
+  { value: CalendarResponseStatus.ACCEPTED, label: "Yes" },
+  { value: CalendarResponseStatus.DECLINED, label: "No" },
+  { value: CalendarResponseStatus.TENTATIVE, label: "Maybe" },
+] as const;
 
 const day = (date: Date) => format(date, EVENT_CARD_FORMAT.DAY);
 
@@ -198,7 +205,7 @@ function CalendarEventDetails({
   onClose: () => void;
 }) {
   const { clockFormat } = usePreferences().preferences;
-  const { remove } = useCalendarEventActions();
+  const { remove, respond } = useCalendarEventActions();
   const description = event.description ? plainText(event.description) : "";
 
   return (
@@ -293,6 +300,40 @@ function CalendarEventDetails({
             >
               {CALENDAR_EVENT_COPY.DELETE}
             </Button>
+          </div>
+        </EventCardFooter>
+      ) : event.canRespond ? (
+        <EventCardFooter>
+          <span className="text-xs text-muted-foreground">{CALENDAR_EVENT_COPY.GOING}</span>
+          <div className="flex items-center gap-1.5">
+            <Tabs
+              value={event.responseStatus ?? null}
+              onValueChange={(value: string) => {
+                const choice = RSVP_OPTIONS.find((option) => option.value === value);
+                if (choice && choice.value !== event.responseStatus) {
+                  respond({ id: event.id, response: choice.value });
+                }
+              }}
+            >
+              <TabsList>
+                {RSVP_OPTIONS.map((option) => (
+                  <TabsTrigger key={option.value} value={option.value}>
+                    {option.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+            {event.htmlLink && (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={CALENDAR_EVENT_COPY.OPEN_IN_GOOGLE}
+                nativeButton={false}
+                render={<a href={event.htmlLink} target="_blank" rel="noreferrer" />}
+              >
+                <RiExternalLinkLine />
+              </Button>
+            )}
           </div>
         </EventCardFooter>
       ) : (

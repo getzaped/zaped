@@ -173,6 +173,8 @@ export const CALENDAR_EVENT_COPY = {
   CANCEL: "Cancel",
   DELETE_CONFIRM: "Delete this event?",
   DELETE_NOTIFIES: "Guests will be notified.",
+  GOING: "Going?",
+  RESPOND_FAILED: "Couldn't send your reply. Try again.",
   OPEN_SETTINGS: "Open settings",
   GUESTS: (count: number, yes: number, maybe: number) =>
     [`${count} ${count === 1 ? "guest" : "guests"}`, yes && `${yes} yes`, maybe && `${maybe} maybe`]
