@@ -5,12 +5,22 @@ import { and, asc, eq, notInArray } from "drizzle-orm";
 
 import type { CalendarInput } from "../dto/calendar.dto";
 
+const publicColumns = {
+  id: calendar.id,
+  connectionId: calendar.connectionId,
+  name: calendar.name,
+  color: calendar.color,
+  accessRole: calendar.accessRole,
+  isPrimary: calendar.isPrimary,
+  isVisible: calendar.isVisible,
+};
+
 export class CalendarRepository {
   constructor(private readonly db: Database) {}
 
   listOwned(userId: string) {
     return this.db
-      .select()
+      .select(publicColumns)
       .from(calendar)
       .where(eq(calendar.userId, userId))
       .orderBy(asc(calendar.createdAt));
@@ -51,9 +61,9 @@ export class CalendarRepository {
   async setVisibility(userId: string, id: string, isVisible: boolean) {
     const [row] = await this.db
       .update(calendar)
-      .set({ isVisible })
+      .set({ isVisible, updatedAt: new Date() })
       .where(and(eq(calendar.id, id), eq(calendar.userId, userId)))
-      .returning();
+      .returning(publicColumns);
     return row;
   }
 

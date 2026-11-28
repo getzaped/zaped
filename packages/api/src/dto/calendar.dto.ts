@@ -1,13 +1,72 @@
-import type {
-  CalendarAccessRole,
-  CalendarEventStatus,
-  CalendarResponseStatus,
+import z from "zod";
+
+import {
+  CALENDAR_ERRORS,
+  CALENDAR_EVENTS,
+  CALENDAR_SYNC,
+  type CalendarAccessRole,
+  type CalendarConnectResult,
+  type CalendarEventStatus,
+  type CalendarResponseStatus,
 } from "../constants/calendar";
+
+const fields = {
+  id: z.uuid(),
+  time: z.coerce.date(),
+  day: z.iso.date(),
+};
+
+const maxRangeMs = CALENDAR_EVENTS.MAX_RANGE_DAYS * CALENDAR_SYNC.DAY_MS;
+const daySpanMs = (fromDay: string, toDay: string) => Date.parse(toDay) - Date.parse(fromDay);
+
+export const calendarConnectionIdInput = z.object({ id: fields.id });
+
+export const calendarVisibilityInput = z.object({
+  calendarId: fields.id,
+  isVisible: z.boolean(),
+});
+
+export const calendarEventRangeInput = z
+  .object({ from: fields.time, to: fields.time, fromDay: fields.day, toDay: fields.day })
+  .refine((range) => range.to > range.from && range.toDay > range.fromDay, {
+    message: CALENDAR_ERRORS.RANGE_EMPTY,
+  })
+  .refine(
+    (range) =>
+      range.to.getTime() - range.from.getTime() <= maxRangeMs &&
+      daySpanMs(range.fromDay, range.toDay) <= maxRangeMs,
+    { message: CALENDAR_ERRORS.RANGE_TOO_LONG },
+  );
+
+export const oauthStateId = fields.id;
+
+export const googleCallbackInput = z.object({
+  state: z.string().optional(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+});
+
+export const googleCallbackOutput = z.object({
+  headers: z.object({ location: z.url() }),
+});
+
+export type CalendarConnectionIdInput = z.infer<typeof calendarConnectionIdInput>;
+export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
+export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
+export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
+
+export type CalendarConnectOutcome =
+  | { result: CalendarConnectResult.CONNECTED; connectionId: string }
+  | { result: CalendarConnectResult.DENIED | CalendarConnectResult.FAILED };
 
 export type CalendarConnectionInput = {
   userId: string;
-  accountId: string;
+  googleAccountId: string;
   email: string;
+  scope: string;
+  refreshToken: string;
+  accessToken: string;
+  accessTokenExpiresAt: Date;
 };
 
 export type CalendarInput = {

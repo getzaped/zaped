@@ -1,28 +1,59 @@
-import type { Auth } from "@zaped/auth";
-
 import { GoogleCalendarClient } from "../integrations/google/calendar.client";
+import { GoogleOAuth, type GoogleOAuthConfig } from "../integrations/google/oauth.client";
+import { TokenCipher } from "../integrations/token.cipher";
 import type { Repository } from "../repositories/repository";
+import { CalendarConnectionService } from "./calendar-connection.service";
+import { CalendarCredentialService } from "./calendar-credential.service";
 import { CalendarSyncService } from "./calendar-sync.service";
+import { CalendarService } from "./calendar.service";
 import { ListService } from "./list.service";
 import { PreferenceService } from "./preference.service";
 import { ProgressService } from "./progress.service";
 import { TodoService } from "./todo.service";
 
+export type ServiceConfig = {
+  google: GoogleOAuthConfig;
+  tokenKey: string;
+  calendarReturnUrl: string;
+};
+
 /** Holds every service; build dependencies first and pass them in. */
 export class Service {
+  readonly calendar: CalendarService;
+  readonly calendarConnection: CalendarConnectionService;
+  readonly calendarCredentials: CalendarCredentialService;
   readonly calendarSync: CalendarSyncService;
   readonly list: ListService;
   readonly preference: PreferenceService;
   readonly todo: TodoService;
   readonly progress: ProgressService;
 
-  constructor(repository: Repository, auth: Auth) {
+  constructor(repository: Repository, config: ServiceConfig) {
+    const googleOAuth = new GoogleOAuth(config.google);
+    this.calendarCredentials = new CalendarCredentialService(
+      repository.calendarConnection,
+      googleOAuth,
+      new TokenCipher(config.tokenKey),
+    );
     this.calendarSync = new CalendarSyncService(
       repository.calendarConnection,
       repository.calendar,
       repository.calendarEvent,
       new GoogleCalendarClient(),
-      auth,
+      this.calendarCredentials,
+    );
+    this.calendar = new CalendarService(
+      repository.calendarConnection,
+      repository.calendar,
+      repository.calendarEvent,
+    );
+    this.calendarConnection = new CalendarConnectionService(
+      repository.calendarConnection,
+      repository.calendarOAuthState,
+      googleOAuth,
+      this.calendarCredentials,
+      this.calendarSync,
+      config.calendarReturnUrl,
     );
     this.list = new ListService(repository.list);
     this.preference = new PreferenceService(repository.preference);

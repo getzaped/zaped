@@ -48,10 +48,26 @@ export enum CalendarEventSyncOutcome {
 }
 
 export enum CalendarConnectionError {
-  TOKEN_UNAVAILABLE = "TOKEN_UNAVAILABLE",
   UNAUTHORIZED = "UNAUTHORIZED",
   FORBIDDEN = "FORBIDDEN",
 }
+
+export enum CalendarConnectResult {
+  CONNECTED = "CONNECTED",
+  DENIED = "DENIED",
+  FAILED = "FAILED",
+}
+
+export const CALENDAR_EVENTS = {
+  MAX_RANGE_DAYS: 62,
+} as const;
+
+export const CALENDAR_ERRORS = {
+  CONNECTION_NOT_FOUND: "Calendar connection not found",
+  CALENDAR_NOT_FOUND: "Calendar not found",
+  RANGE_EMPTY: "The range must end after it starts",
+  RANGE_TOO_LONG: "The range is too long",
+} as const;
 
 export const CALENDAR_SYNC = {
   PAST_DAYS: 90,
@@ -64,4 +80,29 @@ export const GOOGLE_CALENDAR = {
   TIMEOUT_MS: 15_000,
   DEFAULT_COLOR: "#039be5",
   RATE_LIMIT_REASONS: ["rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"],
+} as const;
+
+export const GOOGLE_OAUTH = {
+  SCOPES: [
+    "openid",
+    "email",
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  ],
+  CALENDAR_SCOPES: [
+    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  ],
+  STATE_TTL_MS: 600_000,
+  INVALID_GRANT: "invalid_grant",
+  CALLBACK_PATH: "/integrations/google/callback",
+} as const;
+
+export const CALENDAR_CONNECT_RETURN = {
+  RESULT_PARAM: "calendar",
+  CONNECTION_PARAM: "connection",
+} as const;
+
+export const GOOGLE_OAUTH_ERRORS = {
+  NO_CODE_CHALLENGE: "Google did not create a code challenge",
 } as const;

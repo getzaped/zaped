@@ -5,12 +5,21 @@ import { and, asc, eq } from "drizzle-orm";
 import { CalendarConnectionStatus } from "../constants/calendar";
 import type { CalendarConnectionInput } from "../dto/calendar.dto";
 
+const publicColumns = {
+  id: calendarConnection.id,
+  email: calendarConnection.email,
+  status: calendarConnection.status,
+  lastError: calendarConnection.lastError,
+  lastSyncedAt: calendarConnection.lastSyncedAt,
+  createdAt: calendarConnection.createdAt,
+};
+
 export class CalendarConnectionRepository {
   constructor(private readonly db: Database) {}
 
   listOwned(userId: string) {
     return this.db
-      .select()
+      .select(publicColumns)
       .from(calendarConnection)
       .where(eq(calendarConnection.userId, userId))
       .orderBy(asc(calendarConnection.createdAt));
@@ -39,21 +48,32 @@ export class CalendarConnectionRepository {
       .where(eq(calendarConnection.status, CalendarConnectionStatus.ACTIVE));
   }
 
-  async upsertForAccount(input: CalendarConnectionInput) {
+  async upsertForGoogleAccount(input: CalendarConnectionInput) {
     const [row] = await this.db
       .insert(calendarConnection)
       .values({ ...input, status: CalendarConnectionStatus.ACTIVE })
       .onConflictDoUpdate({
-        target: calendarConnection.accountId,
+        target: [calendarConnection.userId, calendarConnection.googleAccountId],
         set: {
           email: input.email,
+          scope: input.scope,
+          refreshToken: input.refreshToken,
+          accessToken: input.accessToken,
+          accessTokenExpiresAt: input.accessTokenExpiresAt,
           status: CalendarConnectionStatus.ACTIVE,
           lastError: null,
           updatedAt: new Date(),
         },
       })
-      .returning();
+      .returning({ id: calendarConnection.id });
     return row;
+  }
+
+  async saveAccessToken(id: string, accessToken: string, accessTokenExpiresAt: Date) {
+    await this.db
+      .update(calendarConnection)
+      .set({ accessToken, accessTokenExpiresAt, updatedAt: new Date() })
+      .where(eq(calendarConnection.id, id));
   }
 
   async markSynced(id: string, syncedAt: Date) {
