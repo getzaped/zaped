@@ -16,7 +16,7 @@ import { usePreferences } from "@/shared/hooks/use-preferences";
 import { DND_ID_PREFIX, DragKind, SHORT_BLOCK_MAX_MINUTES } from "../constants";
 import { colorOf } from "../lib/colors";
 import { formatClock, minutesOf } from "../lib/dates";
-import { dndId, dragDataOf, type DragData } from "../lib/dnd";
+import { dndId, draggedTaskOf, type DragData } from "../lib/dnd";
 import { durationOf } from "../lib/schedule";
 import { usePlannerLists } from "../lists-context";
 import type { ScheduledTodo, TodoActions } from "../types";
@@ -38,7 +38,7 @@ export function TaskBlock({
   const resizeData: DragData = { kind: DragKind.RESIZE, todo };
   const move = useDraggable({ id: dndId(DND_ID_PREFIX.BLOCK, todo), data: moveData });
   const resize = useDraggable({ id: dndId(DND_ID_PREFIX.RESIZE, todo), data: resizeData });
-  const isBeingDragged = dragDataOf(useDndContext().active)?.todo.id === todo.id;
+  const isBeingDragged = draggedTaskOf(useDndContext().active)?.id === todo.id;
   const start = todo.scheduledAt;
   const duration = durationOf(todo);
   const startMinutes = minutesOf(start);

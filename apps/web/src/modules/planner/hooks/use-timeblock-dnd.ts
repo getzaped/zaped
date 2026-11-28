@@ -14,6 +14,7 @@ import {
   type KeyboardCoordinateGetter,
   type Modifier,
 } from "@dnd-kit/core";
+import { addMinutes } from "date-fns";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ClockFormat } from "@/constants/preference";
@@ -25,21 +26,28 @@ import {
   DAYS_PER_WEEK,
   DragKind,
   DropZone,
-  HOUR_HEIGHT_PX,
   MIN_DURATION_MINUTES,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
-  SNAP_MINUTES,
 } from "../constants";
 import { atMinutes, formatClock, formatWeekday, minutesOf, toDayKey } from "../lib/dates";
-import { dragDataOf, dropDataOf, type DragData } from "../lib/dnd";
-import type { TodoActions } from "../types";
+import {
+  dragDataOf,
+  dragDurationOf,
+  dragStartOf,
+  dragTitleOf,
+  dropDataOf,
+  isEventDrag,
+  isMoveDrag,
+  isResizeDrag,
+  type DragData,
+} from "../lib/dnd";
+import { clamp, minutesAt, snap, snapStepPx } from "../lib/grid";
+import type { TimedCalendarEvent, TodoActions } from "../types";
 
 export type DragTarget = { day: Date; start: number; duration: number };
 
 export type DragState = DragData & { target: DragTarget | null };
-
-const SNAP_STEP_PX = (HOUR_HEIGHT_PX * SNAP_MINUTES) / MINUTES_PER_HOUR;
 
 const KEYBOARD_CODES = {
   start: [KeyboardCode.Space],
@@ -53,13 +61,6 @@ const CELL_STEPS: Partial<Record<string, number>> = {
   [KeyboardCode.Down]: DAYS_PER_WEEK,
   [KeyboardCode.Up]: -DAYS_PER_WEEK,
 };
-
-const snap = (minutes: number) => Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES;
-
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
-const minutesAt = (element: HTMLElement, y: number) =>
-  ((y - element.getBoundingClientRect().top) / HOUR_HEIGHT_PX) * MINUTES_PER_HOUR;
 
 const originOf = (rect: DOMRect) => ({ x: rect.left, y: rect.top });
 
@@ -94,6 +95,7 @@ export function useTimeblockDnd(
     clockFormat,
     dayStartHour,
   }: { blockMinutes: number; clockFormat: ClockFormat; dayStartHour: number },
+  moveEvent: (event: TimedCalendarEvent, startsAt: Date, endsAt: Date) => void,
 ) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const columns = useRef(new Map<string, HTMLElement>());
@@ -170,9 +172,15 @@ export function useTimeblockDnd(
       case KeyboardCode.Left:
         return { x: columnAt(-1)?.left ?? currentCoordinates.x, y: currentCoordinates.y };
       case KeyboardCode.Down:
-        return { x: currentCoordinates.x, y: currentCoordinates.y + SNAP_STEP_PX };
+        return {
+          x: currentCoordinates.x,
+          y: currentCoordinates.y + snapStepPx(rects[index] ?? first),
+        };
       case KeyboardCode.Up:
-        return { x: currentCoordinates.x, y: currentCoordinates.y - SNAP_STEP_PX };
+        return {
+          x: currentCoordinates.x,
+          y: currentCoordinates.y - snapStepPx(rects[index] ?? first),
+        };
       default:
         return undefined;
     }
@@ -187,9 +195,9 @@ export function useTimeblockDnd(
     const data = dragDataOf(event.active);
     const drop = dropDataOf(event.over);
     if (!data || !drop) return null;
-    const duration = data.todo.duration ?? blockMinutes;
+    const duration = dragDurationOf(data, blockMinutes);
     if (drop.zone === DropZone.DAY) {
-      if (data.kind === DragKind.RESIZE) return null;
+      if (isResizeDrag(data) || isEventDrag(data)) return null;
       const scheduled = data.todo.scheduledAt;
       const start = scheduled ? minutesOf(scheduled) : dayStartHour * MINUTES_PER_HOUR;
       return { day: drop.day, start: clamp(start, 0, MINUTES_PER_DAY - duration), duration };
@@ -199,8 +207,8 @@ export function useTimeblockDnd(
     const live = pointer.current;
     if (!element || !rect) return null;
 
-    if (data.kind === DragKind.RESIZE) {
-      const scheduled = data.todo.scheduledAt;
+    if (isResizeDrag(data)) {
+      const scheduled = dragStartOf(data);
       if (!scheduled) return null;
       const y = live ? live.y : rect.bottom;
       const from = minutesOf(scheduled);
@@ -222,10 +230,10 @@ export function useTimeblockDnd(
     if (!data) return;
     const start = pointerOf(activatorEvent);
     trackPointer(start);
-    const scheduled = data.todo.scheduledAt;
+    const scheduled = dragStartOf(data);
     const own = scheduled ? columns.current.get(toDayKey(scheduled)) : undefined;
     grabOffset.current =
-      data.kind === DragKind.MOVE && start && scheduled && own
+      isMoveDrag(data) && start && scheduled && own
         ? minutesAt(own, start.y) - minutesOf(scheduled)
         : 0;
     latestTarget.current = null;
@@ -246,6 +254,11 @@ export function useTimeblockDnd(
     trackPointer(null);
     setDrag(null);
     if (!data || !target) return;
+    if (isEventDrag(data)) {
+      const startsAt = atMinutes(target.day, target.start);
+      moveEvent(data.event, startsAt, addMinutes(startsAt, target.duration));
+      return;
+    }
     if (data.kind === DragKind.RESIZE) {
       actions.update(data.todo, { duration: target.duration });
       return;
@@ -261,7 +274,10 @@ export function useTimeblockDnd(
     setDrag(null);
   };
 
-  const titleOf = (active: DragStartEvent["active"]) => dragDataOf(active)?.todo.text ?? "";
+  const titleOf = (active: DragStartEvent["active"]) => {
+    const data = dragDataOf(active);
+    return data ? dragTitleOf(data) : "";
+  };
 
   const announcements: Announcements = {
     onDragStart: ({ active }) => DRAG_ANNOUNCEMENTS.PICKED_UP(titleOf(active)),

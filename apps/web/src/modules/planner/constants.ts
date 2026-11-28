@@ -42,6 +42,8 @@ export enum DragKind {
   SCHEDULE = "SCHEDULE",
   MOVE = "MOVE",
   RESIZE = "RESIZE",
+  EVENT_MOVE = "EVENT_MOVE",
+  EVENT_RESIZE = "EVENT_RESIZE",
 }
 
 export enum DropZone {
@@ -71,6 +73,8 @@ export enum Shortcut {
 
 export const SETTINGS_PATH = "/settings";
 
+export const INTEGRATIONS_PATH = "/settings/integrations";
+
 export type Option<T> = { value: T; label: string };
 
 export type IconOption<T> = Option<T> & { icon: RemixiconComponentType };
@@ -98,7 +102,9 @@ export const SNAP_MINUTES = 15;
 
 export const MINUTES_PER_HOUR = 60;
 
-export const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+export const HOURS_PER_DAY = 24;
+
+export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 
 export const DRAG_THRESHOLD_PX = 4;
 
@@ -108,6 +114,8 @@ export const DND_ID_PREFIX = {
   TASK: "task",
   BLOCK: "block",
   RESIZE: "resize",
+  EVENT: "event",
+  EVENT_RESIZE: "event-resize",
 } as const;
 
 export const DRAG_ANNOUNCEMENTS = {
@@ -143,6 +151,23 @@ export const CALENDAR_EVENT_COPY = {
   OPEN_IN_GOOGLE: "Open in Google Calendar",
   ORGANIZER: "Organizer",
   YOUR_RESPONSE: "Your response",
+  TITLE_PLACEHOLDER: "Add title",
+  DESCRIPTION_PLACEHOLDER: "Add description",
+  LOCATION_PLACEHOLDER: "Add location or call",
+  ALL_DAY_OPTION: "All day",
+  CREATE: "Create event",
+  CALENDAR_LABEL: "Calendar",
+  NO_CALENDAR: "No calendar to write to",
+  CREATE_FAILED: "Couldn't create the event. Try again.",
+  UPDATE_FAILED: "Couldn't save the event. Try again.",
+  DELETE_FAILED: "Couldn't delete the event. Try again.",
+  EDIT: "Edit",
+  DELETE: "Delete",
+  SAVE: "Save",
+  CANCEL: "Cancel",
+  DELETE_CONFIRM: "Delete this event?",
+  DELETE_NOTIFIES: "Guests will be notified.",
+  OPEN_SETTINGS: "Open settings",
   GUESTS: (count: number, yes: number, maybe: number) =>
     [`${count} ${count === 1 ? "guest" : "guests"}`, yes && `${yes} yes`, maybe && `${maybe} maybe`]
       .filter(Boolean)

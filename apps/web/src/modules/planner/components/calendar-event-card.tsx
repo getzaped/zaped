@@ -1,6 +1,8 @@
 import {
   RiCalendar2Line,
   RiCloseLine,
+  RiDeleteBin6Line,
+  RiPencilLine,
   RiExternalLinkLine,
   RiFileTextLine,
   RiGroupLine,
@@ -26,17 +28,19 @@ import {
   EventCardTitle,
 } from "@zaped/ui/components/event-card";
 import { Popover, PopoverContent, PopoverTrigger } from "@zaped/ui/components/popover";
-import { format, isSameDay, parseISO, subDays } from "date-fns";
+import { addDays, addMinutes, format, isSameDay, parseISO, subDays, subMinutes } from "date-fns";
 import { useState, type ReactElement } from "react";
 
 import { CalendarResponseStatus } from "@/constants/calendar";
 import type { ClockFormat } from "@/constants/preference";
 import { usePreferences } from "@/shared/hooks/use-preferences";
 
-import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT } from "../constants";
-import { formatClock } from "../lib/dates";
+import { CALENDAR_EVENT_COPY, EVENT_CARD_FORMAT, MINUTES_PER_HOUR } from "../constants";
+import { useCalendarEventActions } from "../hooks/use-calendar-event-actions";
+import { atMinutes, formatClock, toDayKey } from "../lib/dates";
 import { eventTitle } from "../lib/events";
 import { isAllDayEvent, isTimedEvent, type CalendarEvent } from "../types";
+import { CalendarEventComposer, type ComposerFields } from "./calendar-event-composer";
 
 const RSVP: Partial<Record<string, "yes" | "no" | "maybe">> = {
   [CalendarResponseStatus.ACCEPTED]: "yes",
@@ -121,71 +125,186 @@ function Guests({ event }: { event: CalendarEvent }) {
   );
 }
 
-function CalendarEventCard({ event, onClose }: { event: CalendarEvent; onClose: () => void }) {
+enum CardMode {
+  VIEW = "VIEW",
+  EDIT = "EDIT",
+  CONFIRM_DELETE = "CONFIRM_DELETE",
+}
+
+const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+type EventPatch = Omit<Parameters<ReturnType<typeof useCalendarEventActions>["update"]>[0], "id">;
+
+function timesFor(
+  event: CalendarEvent,
+  isAllDay: boolean,
+  { dayStartHour, blockMinutes }: { dayStartHour: number; blockMinutes: number },
+): EventPatch["times"] {
+  if (isAllDay && isTimedEvent(event)) {
+    return {
+      startDate: toDayKey(event.startsAt),
+      endDate: toDayKey(addDays(subMinutes(event.endsAt, 1), 1)),
+    };
+  }
+  if (!isAllDay && isAllDayEvent(event)) {
+    const startsAt = atMinutes(parseISO(event.startDate), dayStartHour * MINUTES_PER_HOUR);
+    return { startsAt, endsAt: addMinutes(startsAt, blockMinutes), timeZone: localTimeZone() };
+  }
+  return undefined;
+}
+
+function CalendarEventEditor({ event, onDone }: { event: CalendarEvent; onDone: () => void }) {
+  const { preferences } = usePreferences();
+  const { update } = useCalendarEventActions();
+  const initial: ComposerFields = {
+    title: event.title,
+    description: event.description ? plainText(event.description) : "",
+    location: event.location ?? "",
+    isAllDay: event.isAllDay,
+  };
+  const firstDay = isTimedEvent(event)
+    ? event.startsAt
+    : isAllDayEvent(event)
+      ? parseISO(event.startDate)
+      : new Date();
+
+  const save = async (fields: ComposerFields) => {
+    const patch: EventPatch = {
+      title: fields.title !== initial.title ? fields.title : undefined,
+      description: fields.description !== initial.description ? fields.description : undefined,
+      location: fields.location !== initial.location ? fields.location : undefined,
+      times:
+        fields.isAllDay !== initial.isAllDay
+          ? timesFor(event, fields.isAllDay, preferences)
+          : undefined,
+    };
+    if (Object.values(patch).some((value) => value !== undefined)) {
+      await update({ id: event.id, ...patch }).catch(() => undefined);
+    }
+    onDone();
+  };
+
+  return (
+    <CalendarEventComposer
+      initial={initial}
+      when={{ timed: whenOf(event, preferences.clockFormat), allDay: day(firstDay) }}
+      submitLabel={CALENDAR_EVENT_COPY.SAVE}
+      pickCalendar={false}
+      onSubmit={save}
+    />
+  );
+}
+
+function CalendarEventDetails({
+  event,
+  mode,
+  onModeChange,
+  onClose,
+}: {
+  event: CalendarEvent;
+  mode: CardMode;
+  onModeChange: (mode: CardMode) => void;
+  onClose: () => void;
+}) {
   const { clockFormat } = usePreferences().preferences;
+  const { remove } = useCalendarEventActions();
   const description = event.description ? plainText(event.description) : "";
 
   return (
-    <PopoverContent
-      side="right"
-      align="start"
-      showArrow={false}
-      className="w-90 rounded-[20px] p-5"
-    >
-      <EventCard>
-        <EventCardHeader>
-          <EventCardBar color={event.calendarColor} />
-          <EventCardHeading>
-            <EventCardTitle>{eventTitle(event)}</EventCardTitle>
-            <EventCardTime>{whenOf(event, clockFormat)}</EventCardTime>
-          </EventCardHeading>
-          <EventCardActions>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={CALENDAR_EVENT_COPY.CLOSE}
-              onClick={onClose}
-            >
-              <RiCloseLine />
-            </Button>
-          </EventCardActions>
-        </EventCardHeader>
-        {event.conferenceUrl && (
+    <EventCard>
+      <EventCardHeader>
+        <EventCardBar color={event.calendarColor} />
+        <EventCardHeading>
+          <EventCardTitle>{eventTitle(event)}</EventCardTitle>
+          <EventCardTime>{whenOf(event, clockFormat)}</EventCardTime>
+        </EventCardHeading>
+        <EventCardActions>
+          {event.isEditable && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={CALENDAR_EVENT_COPY.EDIT}
+                onClick={() => onModeChange(CardMode.EDIT)}
+              >
+                <RiPencilLine />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={CALENDAR_EVENT_COPY.DELETE}
+                onClick={() => onModeChange(CardMode.CONFIRM_DELETE)}
+              >
+                <RiDeleteBin6Line />
+              </Button>
+            </>
+          )}
           <Button
-            size="sm"
-            className="w-full"
-            nativeButton={false}
-            render={<a href={event.conferenceUrl} target="_blank" rel="noreferrer" />}
+            variant="ghost"
+            size="icon-xs"
+            aria-label={CALENDAR_EVENT_COPY.CLOSE}
+            onClick={onClose}
           >
-            <RiVidiconFill />
-            {CALENDAR_EVENT_COPY.JOIN}
+            <RiCloseLine />
           </Button>
-        )}
-        {event.location && (
-          <EventCardRow>
-            <RiMapPinLine />
-            <EventCardRowContent className="break-words">{event.location}</EventCardRowContent>
-          </EventCardRow>
-        )}
-        <Guests event={event} />
-        {description && (
-          <EventCardRow>
-            <RiFileTextLine />
-            <EventCardRowContent className="line-clamp-6 whitespace-pre-line text-muted-foreground">
-              {description}
-            </EventCardRowContent>
-          </EventCardRow>
-        )}
+        </EventCardActions>
+      </EventCardHeader>
+      {event.conferenceUrl && (
+        <Button
+          size="sm"
+          className="w-full"
+          nativeButton={false}
+          render={<a href={event.conferenceUrl} target="_blank" rel="noreferrer" />}
+        >
+          <RiVidiconFill />
+          {CALENDAR_EVENT_COPY.JOIN}
+        </Button>
+      )}
+      {event.location && (
         <EventCardRow>
-          <RiCalendar2Line />
-          <EventCardRowContent>
-            <ChipSwatch
-              className="mr-1.5 inline-block"
-              style={{ background: event.calendarColor }}
-            />
-            {event.calendarName}
+          <RiMapPinLine />
+          <EventCardRowContent className="break-words">{event.location}</EventCardRowContent>
+        </EventCardRow>
+      )}
+      <Guests event={event} />
+      {description && (
+        <EventCardRow>
+          <RiFileTextLine />
+          <EventCardRowContent className="line-clamp-6 whitespace-pre-line text-muted-foreground">
+            {description}
           </EventCardRowContent>
         </EventCardRow>
+      )}
+      <EventCardRow>
+        <RiCalendar2Line />
+        <EventCardRowContent>
+          <ChipSwatch className="mr-1.5 inline-block" style={{ background: event.calendarColor }} />
+          {event.calendarName}
+        </EventCardRowContent>
+      </EventCardRow>
+      {mode === CardMode.CONFIRM_DELETE ? (
+        <EventCardFooter>
+          <span className="text-xs text-muted-foreground">
+            {CALENDAR_EVENT_COPY.DELETE_CONFIRM}
+            {event.attendees.length > 0 && ` ${CALENDAR_EVENT_COPY.DELETE_NOTIFIES}`}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button variant="outline" size="xs" onClick={() => onModeChange(CardMode.VIEW)}>
+              {CALENDAR_EVENT_COPY.CANCEL}
+            </Button>
+            <Button
+              color="destructive"
+              size="xs"
+              onClick={() => {
+                remove({ id: event.id });
+                onClose();
+              }}
+            >
+              {CALENDAR_EVENT_COPY.DELETE}
+            </Button>
+          </div>
+        </EventCardFooter>
+      ) : (
         <EventCardFooter>
           <span className="text-xs text-muted-foreground">
             {event.responseStatus &&
@@ -203,7 +322,27 @@ function CalendarEventCard({ event, onClose }: { event: CalendarEvent; onClose: 
             </Button>
           )}
         </EventCardFooter>
-      </EventCard>
+      )}
+    </EventCard>
+  );
+}
+
+function CalendarEventCard({ event, onClose }: { event: CalendarEvent; onClose: () => void }) {
+  const [mode, setMode] = useState(CardMode.VIEW);
+  const editing = mode === CardMode.EDIT;
+
+  return (
+    <PopoverContent
+      side="right"
+      align="start"
+      showArrow={false}
+      className={editing ? "w-120 rounded-[20px] p-0" : "w-90 rounded-[20px] p-5"}
+    >
+      {editing ? (
+        <CalendarEventEditor event={event} onDone={onClose} />
+      ) : (
+        <CalendarEventDetails event={event} mode={mode} onModeChange={setMode} onClose={onClose} />
+      )}
     </PopoverContent>
   );
 }
@@ -222,7 +361,11 @@ export function CalendarEventPopover({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} nativeButton={nativeButton} />
-      <CalendarEventCard event={event} onClose={() => setOpen(false)} />
+      <CalendarEventCard
+        key={open ? "open" : "closed"}
+        event={event}
+        onClose={() => setOpen(false)}
+      />
     </Popover>
   );
 }
