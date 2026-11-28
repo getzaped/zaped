@@ -1,6 +1,6 @@
 import { Repository, Service, createRouter } from "@zaped/api";
 import { createAuth } from "@zaped/auth";
-import { createDb } from "@zaped/db";
+import { closeDb, createDb } from "@zaped/db";
 
 import { createAppConfig } from "../config/app.config";
 import { ENV, desktopOrigins } from "../config/env.server";
@@ -20,3 +20,8 @@ export const auth = createAuth(config.auth, db, desktopOrigins, {
 });
 
 export const router = createRouter(service);
+
+export async function shutdown() {
+  await service.jobs.close();
+  await closeDb(db);
+}
