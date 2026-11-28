@@ -13,6 +13,10 @@ const googlePage = z.object({
 
 export type GooglePage = z.infer<typeof googlePage>;
 
+const rethrow = (error: unknown): never => {
+  throw toGoogleCalendarError(error);
+};
+
 type FetchPage = (pageToken: string | undefined) => Promise<{ data: unknown }>;
 
 async function* pagesFrom(fetchPage: FetchPage, pageToken?: string): AsyncGenerator<GooglePage> {
@@ -78,5 +82,50 @@ export class GoogleCalendarClient {
       timeMin: from.toISOString(),
       timeMax: to.toISOString(),
     });
+  }
+
+  async getEvent(client: OAuth2Client, calendarId: string, eventId: string): Promise<unknown> {
+    const response = await this.api(client).events.get({ calendarId, eventId }).catch(rethrow);
+    return response.data;
+  }
+
+  async insertEvent(
+    client: OAuth2Client,
+    calendarId: string,
+    event: calendar_v3.Schema$Event,
+  ): Promise<unknown> {
+    const response = await this.api(client)
+      .events.insert({
+        calendarId,
+        requestBody: event,
+        sendUpdates: GOOGLE_CALENDAR.SEND_UPDATES,
+      })
+      .catch(rethrow);
+    return response.data;
+  }
+
+  async patchEvent(
+    client: OAuth2Client,
+    calendarId: string,
+    eventId: string,
+    etag: string,
+    event: calendar_v3.Schema$Event,
+  ): Promise<unknown> {
+    const response = await this.api(client)
+      .events.patch(
+        { calendarId, eventId, requestBody: event, sendUpdates: GOOGLE_CALENDAR.SEND_UPDATES },
+        { headers: { [GOOGLE_CALENDAR.IF_MATCH_HEADER]: etag } },
+      )
+      .catch(rethrow);
+    return response.data;
+  }
+
+  async deleteEvent(client: OAuth2Client, calendarId: string, eventId: string, etag: string) {
+    await this.api(client)
+      .events.delete(
+        { calendarId, eventId, sendUpdates: GOOGLE_CALENDAR.SEND_UPDATES },
+        { headers: { [GOOGLE_CALENDAR.IF_MATCH_HEADER]: etag } },
+      )
+      .catch(rethrow);
   }
 }

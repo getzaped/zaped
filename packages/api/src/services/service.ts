@@ -6,6 +6,7 @@ import { TokenCipher } from "../integrations/token.cipher";
 import type { Repository } from "../repositories/repository";
 import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
+import { CalendarEventService } from "./calendar-event.service";
 import { CalendarSyncService } from "./calendar-sync.service";
 import { CalendarService } from "./calendar.service";
 import { ListService } from "./list.service";
@@ -25,6 +26,7 @@ export class Service {
   readonly calendar: CalendarService;
   readonly calendarConnection: CalendarConnectionService;
   readonly calendarCredentials: CalendarCredentialService;
+  readonly calendarEvent: CalendarEventService;
   readonly calendarSync: CalendarSyncService;
   readonly list: ListService;
   readonly preference: PreferenceService;
@@ -33,6 +35,7 @@ export class Service {
 
   constructor(repository: Repository, config: ServiceConfig) {
     const googleOAuth = new GoogleOAuth(config.google);
+    const googleCalendar = new GoogleCalendarClient();
     this.calendarCredentials = new CalendarCredentialService(
       repository.calendarConnection,
       googleOAuth,
@@ -42,7 +45,14 @@ export class Service {
       repository.calendarConnection,
       repository.calendar,
       repository.calendarEvent,
-      new GoogleCalendarClient(),
+      googleCalendar,
+      this.calendarCredentials,
+    );
+    this.calendarEvent = new CalendarEventService(
+      repository.calendarEvent,
+      repository.calendar,
+      repository.calendarConnection,
+      googleCalendar,
       this.calendarCredentials,
     );
     this.calendar = new CalendarService(
