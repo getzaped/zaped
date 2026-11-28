@@ -20,11 +20,27 @@ export enum SettingsSection {
 
 export const PLANNER_PATH = "/planner";
 
+export const SETTINGS_PATHS = {
+  PREFERENCES: "/settings",
+  INTEGRATIONS: "/settings/integrations",
+} as const;
+
 export const SETTINGS_SECTION_OPTIONS: (Option<SettingsSection> & {
   icon: RemixiconComponentType;
+  to: (typeof SETTINGS_PATHS)[keyof typeof SETTINGS_PATHS];
 })[] = [
-  { value: SettingsSection.PREFERENCES, label: "Preferences", icon: RiEqualizerLine },
-  { value: SettingsSection.INTEGRATIONS, label: "Integrations", icon: RiCalendarLine },
+  {
+    value: SettingsSection.PREFERENCES,
+    label: "Preferences",
+    icon: RiEqualizerLine,
+    to: SETTINGS_PATHS.PREFERENCES,
+  },
+  {
+    value: SettingsSection.INTEGRATIONS,
+    label: "Integrations",
+    icon: RiCalendarLine,
+    to: SETTINGS_PATHS.INTEGRATIONS,
+  },
 ];
 
 export const THEME_OPTIONS: (Option<ThemeName> & { icon: RemixiconComponentType })[] = [
@@ -83,8 +99,8 @@ export const SETTINGS_COPY = {
 } as const;
 
 export const CALENDAR_COPY = {
-  TITLE: "Connected calendars",
-  HINT: "Events from these Google accounts show up in your planner.",
+  TITLE: "Google Calendar",
+  HINT: "Switch a calendar off to hide its events from your planner. New events go to the default calendar.",
   EMPTY: "No calendars connected yet.",
   CONNECT: "Connect Google Calendar",
   CONNECT_ANOTHER: "Connect another account",
@@ -107,6 +123,15 @@ export const CALENDAR_COPY = {
   DISCONNECTED_NOT_REVOKED:
     "Disconnected, but Google may still list Zaped. Remove it under Third-party connections in your Google account.",
   SYNCING: "Google Calendar connected, syncing…",
+  PRIMARY: "Primary",
+  READ_ONLY: "Read-only",
+  DEFAULT: "Default",
+  SET_DEFAULT: "Set as default",
+  SET_DEFAULT_FOR: (name: string) => `Use ${name} for new events`,
+  SHOW_CALENDAR: (name: string) => `Show ${name} in the planner`,
+  VISIBILITY_FAILED: "Couldn't change which calendars show. Try again.",
+  DEFAULT_FAILED: "Couldn't change the default calendar. Try again.",
+  DEFAULT_CHANGED: (name: string) => `New events go to ${name}`,
 } as const;
 
 export const CALENDAR_CONNECT_TOASTS: Record<

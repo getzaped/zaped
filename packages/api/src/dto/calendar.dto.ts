@@ -27,6 +27,8 @@ export const calendarVisibilityInput = z.object({
   isVisible: z.boolean(),
 });
 
+export const calendarDefaultInput = z.object({ calendarId: fields.id });
+
 export const calendarEventRangeInput = z
   .object({ from: fields.time, to: fields.time, fromDay: fields.day, toDay: fields.day })
   .refine((range) => range.to > range.from && range.toDay > range.fromDay, {
@@ -99,6 +101,7 @@ export const googleCallbackOutput = z.object({
 
 export type CalendarConnectionIdInput = z.infer<typeof calendarConnectionIdInput>;
 export type CalendarVisibilityInput = z.infer<typeof calendarVisibilityInput>;
+export type CalendarDefaultInput = z.infer<typeof calendarDefaultInput>;
 export type CalendarEventRangeInput = z.infer<typeof calendarEventRangeInput>;
 export type GoogleCallbackInput = z.infer<typeof googleCallbackInput>;
 export type CalendarEventTimesInput = z.infer<typeof calendarEventTimesInput>;

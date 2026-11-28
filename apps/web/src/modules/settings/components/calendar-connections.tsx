@@ -11,15 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@zaped/ui/components/dialog";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@zaped/ui/components/item";
 import { SectionHeader, SectionHeaderTitle } from "@zaped/ui/components/section-header";
 import { Spinner } from "@zaped/ui/components/spinner";
 import { formatDistanceToNow } from "date-fns";
@@ -28,8 +19,10 @@ import { useState } from "react";
 import { CalendarConnectionStatus } from "@/constants/calendar";
 
 import { CALENDAR_COPY } from "../constants";
+import { useCalendarChoices, type CalendarEntry } from "../hooks/use-calendar-choices";
 import { useCalendarConnectReturn } from "../hooks/use-calendar-connect-return";
 import { useCalendarConnections, type Connection } from "../hooks/use-calendar-connections";
+import { CalendarList, listedCalendars } from "./calendar-list";
 
 function syncedLabel(lastSyncedAt: Date | null) {
   if (!lastSyncedAt) return CALENDAR_COPY.NOT_SYNCED;
@@ -76,13 +69,15 @@ function DisconnectDialog({
   );
 }
 
-function ConnectionRow({
+function ConnectionCard({
   connection,
   syncing,
   isConnecting,
   onSync,
   onReconnect,
   onDisconnect,
+  onVisibleChange,
+  onMakeDefault,
 }: {
   connection: Connection;
   syncing: boolean;
@@ -90,46 +85,58 @@ function ConnectionRow({
   onSync: () => void;
   onReconnect: () => void;
   onDisconnect: () => Promise<unknown>;
+  onVisibleChange: (calendar: CalendarEntry, isVisible: boolean) => void;
+  onMakeDefault: (calendar: CalendarEntry) => void;
 }) {
   const needsReconnect = connection.status === CalendarConnectionStatus.ERROR;
+  const calendars = listedCalendars(connection);
 
   return (
-    <Item variant="outline">
-      <ItemMedia>
-        <RiGoogleFill className="size-5 text-muted-foreground" />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>
-          {connection.email}
-          <Badge color={needsReconnect ? "red" : "green"} variant="secondary">
-            {needsReconnect ? CALENDAR_COPY.NEEDS_RECONNECT : CALENDAR_COPY.ACTIVE}
-          </Badge>
-        </ItemTitle>
-        <ItemDescription>
-          {syncedLabel(connection.lastSyncedAt)} ·{" "}
-          {CALENDAR_COPY.CALENDARS(connection.calendars.length)}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        {needsReconnect ? (
-          <Button variant="outline" size="sm" disabled={isConnecting} onClick={onReconnect}>
-            {CALENDAR_COPY.RECONNECT}
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm" disabled={syncing} onClick={onSync}>
-            {syncing ? <Spinner /> : <RiRefreshLine />}
-            {CALENDAR_COPY.SYNC}
-          </Button>
-        )}
-        <DisconnectDialog email={connection.email} onConfirm={onDisconnect} />
-      </ItemActions>
-    </Item>
+    <li className="rounded-xl inset-ring inset-ring-border">
+      <div className="flex items-center gap-3 p-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <RiGoogleFill className="size-4.5 text-muted-foreground" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium">{connection.email}</span>
+            <Badge color={needsReconnect ? "red" : "green"} variant="secondary">
+              {needsReconnect ? CALENDAR_COPY.NEEDS_RECONNECT : CALENDAR_COPY.ACTIVE}
+            </Badge>
+          </div>
+          <p className="truncate text-xs text-muted-foreground">
+            {syncedLabel(connection.lastSyncedAt)} · {CALENDAR_COPY.CALENDARS(calendars.length)}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {needsReconnect ? (
+            <Button variant="outline" size="sm" disabled={isConnecting} onClick={onReconnect}>
+              {CALENDAR_COPY.RECONNECT}
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled={syncing} onClick={onSync}>
+              {syncing ? <Spinner /> : <RiRefreshLine />}
+              {CALENDAR_COPY.SYNC}
+            </Button>
+          )}
+          <DisconnectDialog email={connection.email} onConfirm={onDisconnect} />
+        </div>
+      </div>
+      {calendars.length > 0 && (
+        <CalendarList
+          calendars={calendars}
+          onVisibleChange={onVisibleChange}
+          onMakeDefault={onMakeDefault}
+        />
+      )}
+    </li>
   );
 }
 
 export function CalendarConnections() {
   const { connections, isLoading, connect, isConnecting, sync, syncingId, disconnect } =
     useCalendarConnections();
+  const { setVisibility, setDefault } = useCalendarChoices();
   useCalendarConnectReturn();
 
   return (
@@ -146,9 +153,9 @@ export function CalendarConnections() {
             {connections.length === 0 && (
               <p className="text-sm text-muted-foreground">{CALENDAR_COPY.EMPTY}</p>
             )}
-            <ItemGroup className="gap-2">
+            <ul className="flex flex-col gap-3">
               {connections.map((connection) => (
-                <ConnectionRow
+                <ConnectionCard
                   key={connection.id}
                   connection={connection}
                   syncing={syncingId === connection.id}
@@ -156,9 +163,11 @@ export function CalendarConnections() {
                   onSync={() => sync(connection.id)}
                   onReconnect={connect}
                   onDisconnect={() => disconnect(connection.id)}
+                  onVisibleChange={(calendar, isVisible) => setVisibility(calendar.id, isVisible)}
+                  onMakeDefault={setDefault}
                 />
               ))}
-            </ItemGroup>
+            </ul>
             <div>
               <Button variant="outline" size="sm" disabled={isConnecting} onClick={connect}>
                 {isConnecting ? <Spinner /> : <RiAddLine />}

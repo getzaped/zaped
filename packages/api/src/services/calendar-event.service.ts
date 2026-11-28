@@ -3,7 +3,6 @@ import type { OAuth2Client } from "google-auth-library";
 
 import {
   CALENDAR_ERRORS,
-  CALENDAR_EVENTS,
   CalendarConnectionError,
   GoogleCalendarErrorReason,
 } from "../constants/calendar";
@@ -18,6 +17,7 @@ import { toEvent, toGoogleEvent } from "../integrations/google/calendar.mapper";
 import type { CalendarConnectionRepository } from "../repositories/calendar-connection.repository";
 import type { CalendarEventRepository } from "../repositories/calendar-event.repository";
 import type { CalendarRepository } from "../repositories/calendar.repository";
+import { assertWritable } from "./calendar-access";
 import type { CalendarCredentialService } from "./calendar-credential.service";
 
 type WriteTarget = {
@@ -37,19 +37,11 @@ type OwnedEvent = {
   accessRole: string;
 };
 
-const writableRoles = new Set<string>(CALENDAR_EVENTS.WRITABLE_ROLES);
-
 const hasReason = (error: unknown, ...reasons: GoogleCalendarErrorReason[]) =>
   error instanceof GoogleCalendarError && reasons.includes(error.reason);
 
 const isGone = (error: unknown) =>
   hasReason(error, GoogleCalendarErrorReason.NOT_FOUND, GoogleCalendarErrorReason.GONE);
-
-function assertWritable(accessRole: string) {
-  if (!writableRoles.has(accessRole)) {
-    throw new ORPCError("FORBIDDEN", { message: CALENDAR_ERRORS.READ_ONLY });
-  }
-}
 
 function toRouteError(error: unknown) {
   if (hasReason(error, GoogleCalendarErrorReason.CONFLICT)) {

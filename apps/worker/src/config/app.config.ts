@@ -22,7 +22,7 @@ export function createAppConfig(env: Readonly<CoercedEnvSchema>): AppConfig {
         ).href,
       },
       tokenKey: env.CALENDAR_TOKEN_KEY,
-      calendarReturnUrl: new URL(WEB_ROUTES.SETTINGS, env.CORS_ORIGIN).href,
+      calendarReturnUrl: new URL(WEB_ROUTES.CALENDAR_RETURN, env.CORS_ORIGIN).href,
       jobs: { systemDatabaseUrl: env.DBOS_SYSTEM_DATABASE_URL },
     },
   };

@@ -22,4 +22,12 @@ export class PreferenceRepository {
       .returning();
     return row;
   }
+
+  async setDefaultCalendar(userId: string, calendarId: string) {
+    await this.db.insert(preference).values({ userId }).onConflictDoNothing();
+    await this.db
+      .update(preference)
+      .set({ defaultCalendarId: calendarId })
+      .where(eq(preference.userId, userId));
+  }
 }

@@ -4,5 +4,7 @@ export {
   THEME_OPTIONS,
   WEEK_START_OPTIONS,
 } from "./constants";
-export { SettingsPage } from "./pages/settings-page";
-export { settingsSearchSchema } from "./search";
+export { IntegrationsPage } from "./pages/integrations-page";
+export { PreferencesPage } from "./pages/preferences-page";
+export { SettingsLayout } from "./pages/settings-layout";
+export { integrationsSearchSchema } from "./search";
