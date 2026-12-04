@@ -1,6 +1,7 @@
 import type { RouterClient } from "@orpc/server";
 
 import type { Service } from "../services/service";
+import { calendarChannelRoutes } from "./calendar-channel.routes";
 import { calendarConnectionRoutes } from "./calendar-connection.routes";
 import { calendarEventRoutes } from "./calendar-event.routes";
 import { calendarRoutes } from "./calendar.routes";
@@ -15,6 +16,7 @@ export function createRouter(service: Service) {
   return {
     ...healthRoutes(),
     calendar: calendarRoutes(service.calendar),
+    calendarChannel: calendarChannelRoutes(service.calendarChannel),
     calendarConnection: calendarConnectionRoutes(service.calendarConnection),
     calendarEvent: calendarEventRoutes(service.calendarEvent),
     list: listRoutes(service.list),

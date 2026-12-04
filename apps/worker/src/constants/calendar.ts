@@ -3,6 +3,7 @@ export const CALENDAR_STEPS = {
   SYNC_CALENDAR_LIST: "sync-calendar-list",
   SYNC_CALENDAR: "sync-calendar",
   FINISH_SYNC: "finish-sync",
+  ENSURE_CHANNELS: "ensure-channels",
 } as const;
 
 export const CALENDAR_SCHEDULES = {

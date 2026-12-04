@@ -3,6 +3,7 @@ import {
   CalendarEventSyncOutcome,
   CalendarSyncMode,
   CalendarSyncOutcome,
+  type CalendarChannelService,
   type CalendarEventSyncResult,
   type CalendarSyncService,
 } from "@zaped/api";
@@ -18,7 +19,10 @@ const totals = (calendars: CalendarEventSyncResult[]) => ({
   deleted: calendars.reduce((sum, entry) => sum + entry.deleted, 0),
 });
 
-export function registerCalendarSyncWorkflows(sync: CalendarSyncService) {
+export function registerCalendarSyncWorkflows(
+  sync: CalendarSyncService,
+  channels: CalendarChannelService,
+) {
   const syncCalendars = async (
     connectionId: string,
     calendarIds: string[],
@@ -56,8 +60,19 @@ export function registerCalendarSyncWorkflows(sync: CalendarSyncService) {
         name: CALENDAR_STEPS.FINISH_SYNC,
         ...CALENDAR_STEP_RETRY,
       });
+      const { opened } = await DBOS.runStep(() => channels.ensureChannels(connectionId), {
+        name: CALENDAR_STEPS.ENSURE_CHANNELS,
+        ...CALENDAR_STEP_RETRY,
+      });
       const outcome = CalendarSyncOutcome.SYNCED;
-      log.info({ action: "calendar.sync", connectionId, mode, outcome, ...totals(calendars) });
+      log.info({
+        action: "calendar.sync",
+        connectionId,
+        mode,
+        outcome,
+        ...totals(calendars),
+        channelsOpened: opened,
+      });
       return outcome;
     },
     { name: JOBS.WORKFLOWS.CALENDAR_SYNC_CONNECTION },
