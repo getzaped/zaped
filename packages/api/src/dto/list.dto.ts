@@ -18,6 +18,15 @@ export const updateListInput = z
 
 export const listIdInput = z.object({ id: fields.id });
 
+export const listOutput = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  color: z.string(),
+  isInbox: z.boolean(),
+  createdAt: z.date(),
+});
+
 export type CreateListInput = z.infer<typeof createListInput>;
 export type UpdateListInput = z.infer<typeof updateListInput>;
 export type ListIdInput = z.infer<typeof listIdInput>;
+export type ListOutput = z.infer<typeof listOutput>;

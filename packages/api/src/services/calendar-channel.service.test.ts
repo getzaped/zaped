@@ -21,7 +21,7 @@ import { Repository } from "../repositories/repository";
 import { CalendarChannelService } from "./calendar-channel.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 
-const WEBHOOK = "https://zaped.example/api/v1/integrations/google/notifications";
+const WEBHOOK = "https://zaped.example/v1/integrations/google/notifications";
 const NOW = new Date("2026-11-20T00:00:00.000Z");
 const DAY_MS = 86_400_000;
 
