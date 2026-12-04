@@ -6,7 +6,9 @@ import { JOBS, JobClient } from "@zaped/jobs";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  CALENDAR_ERRORS,
   CALENDAR_SYNC,
+  CalendarConnectClient,
   CalendarConnectResult,
   CalendarConnectionStatus,
   CalendarSyncMode,
@@ -24,6 +26,7 @@ import { CalendarConnectionService } from "./calendar-connection.service";
 import { CalendarCredentialService } from "./calendar-credential.service";
 
 const RETURN_URL = "http://localhost:3001/settings";
+const APP_RETURN_URL = "zaped://integrations/google";
 
 const db = createDb({ DATABASE_URL: "postgres://localhost:1/never-connected" });
 const repository = new Repository(db);
@@ -40,15 +43,18 @@ const channels = new CalendarChannelService(
   jobs,
   null,
 );
-const service = new CalendarConnectionService(
-  repository.calendarConnection,
-  repository.calendarOAuthState,
-  oauth,
-  credentials,
-  jobs,
-  channels,
-  RETURN_URL,
-);
+const serviceWith = (appReturnUrl: string | null) =>
+  new CalendarConnectionService(
+    repository.calendarConnection,
+    repository.calendarOAuthState,
+    oauth,
+    credentials,
+    jobs,
+    channels,
+    RETURN_URL,
+    appReturnUrl,
+  );
+const service = serviceWith(APP_RETURN_URL);
 
 const NOW = new Date("2026-11-20T00:00:00.000Z");
 const USER_ID = "user-1";
@@ -57,6 +63,7 @@ const STATE_ID = "6f1d3c1e-8a52-4a8e-9a43-2a3f6f0b9e11";
 const state = {
   id: STATE_ID,
   codeVerifier: "verifier-1",
+  client: CalendarConnectClient.WEB,
   expiresAt: new Date(NOW.getTime() + GOOGLE_OAUTH.STATE_TTL_MS),
   createdAt: NOW,
   userId: USER_ID,
@@ -103,6 +110,9 @@ const googleError = (reason: GoogleCalendarErrorReason, status: number) =>
 
 const spies = () => ({
   consume: vi.spyOn(repository.calendarOAuthState, "consume").mockResolvedValue(state),
+  findClient: vi
+    .spyOn(repository.calendarOAuthState, "findClient")
+    .mockResolvedValue(CalendarConnectClient.WEB),
   exchange: vi.spyOn(oauth, "exchange").mockResolvedValue(tokens),
   identify: vi
     .spyOn(oauth, "identify")
@@ -134,24 +144,53 @@ afterAll(async () => {
 });
 
 describe("CalendarConnectionService.connect", () => {
-  it("stores a short-lived state with the verifier and returns the consent url", async () => {
-    const deleteExpired = vi
-      .spyOn(repository.calendarOAuthState, "deleteExpired")
-      .mockResolvedValue();
-    const create = vi
-      .spyOn(repository.calendarOAuthState, "create")
-      .mockResolvedValue({ id: STATE_ID });
-    vi.spyOn(oauth, "createVerifier").mockResolvedValue({
+  const stateSpies = () => ({
+    deleteExpired: vi.spyOn(repository.calendarOAuthState, "deleteExpired").mockResolvedValue(),
+    create: vi.spyOn(repository.calendarOAuthState, "create").mockResolvedValue({ id: STATE_ID }),
+    verifier: vi.spyOn(oauth, "createVerifier").mockResolvedValue({
       codeVerifier: "verifier-1",
       codeChallenge: "challenge-1",
-    });
+    }),
+  });
 
-    const { url } = await service.connect(USER_ID);
+  it("stores a short-lived state with the verifier and returns the consent url", async () => {
+    const { deleteExpired, create } = stateSpies();
+
+    const { url } = await service.connect(USER_ID, { client: CalendarConnectClient.WEB });
 
     expect(deleteExpired).toHaveBeenCalledWith(USER_ID, NOW);
-    expect(create).toHaveBeenCalledWith(USER_ID, "verifier-1", state.expiresAt);
+    expect(create).toHaveBeenCalledWith(
+      USER_ID,
+      "verifier-1",
+      state.expiresAt,
+      CalendarConnectClient.WEB,
+    );
     expect(new URL(url).searchParams.get("state")).toBe(STATE_ID);
     expect(new URL(url).searchParams.get("code_challenge")).toBe("challenge-1");
+  });
+
+  it("remembers that the app started the connect", async () => {
+    const { create } = stateSpies();
+    await service.connect(USER_ID, { client: CalendarConnectClient.APP });
+    expect(create).toHaveBeenCalledWith(
+      USER_ID,
+      "verifier-1",
+      state.expiresAt,
+      CalendarConnectClient.APP,
+    );
+  });
+
+  it("rejects an app connect when no app return link is set", async () => {
+    const { create } = stateSpies();
+    const error = await serviceWith(null)
+      .connect(USER_ID, { client: CalendarConnectClient.APP })
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ORPCError);
+    expect(error).toMatchObject({
+      code: "BAD_REQUEST",
+      message: CALENDAR_ERRORS.APP_RETURN_UNAVAILABLE,
+    });
+    expect(create).not.toHaveBeenCalled();
   });
 });
 
@@ -244,6 +283,32 @@ describe("CalendarConnectionService.callbackLocation", () => {
     const location = await service.callbackLocation(undefined, { state: STATE_ID, code: "code-1" });
     expect(paramsOf(location)).toEqual({ calendar: "failed" });
     expect(mocks.consume).not.toHaveBeenCalled();
+  });
+
+  it("hands an app connect back to the app without finishing it", async () => {
+    mocks.findClient.mockResolvedValue(CalendarConnectClient.APP);
+    const location = await service.callbackLocation(undefined, { state: STATE_ID, code: "code-1" });
+    expect(location.startsWith(APP_RETURN_URL)).toBe(true);
+    expect(paramsOf(location)).toEqual({ state: STATE_ID, code: "code-1" });
+    expect(mocks.findClient).toHaveBeenCalledWith(STATE_ID, NOW);
+    expect(mocks.consume).not.toHaveBeenCalled();
+    expect(mocks.exchange).not.toHaveBeenCalled();
+  });
+
+  it("passes google's error back to the app", async () => {
+    mocks.findClient.mockResolvedValue(CalendarConnectClient.APP);
+    const location = await service.callbackLocation(undefined, {
+      state: STATE_ID,
+      error: "access_denied",
+    });
+    expect(paramsOf(location)).toEqual({ state: STATE_ID, error: "access_denied" });
+  });
+
+  it("returns to settings when the state is unknown", async () => {
+    mocks.findClient.mockResolvedValue(undefined);
+    const location = await service.callbackLocation(undefined, { state: STATE_ID, code: "code-1" });
+    expect(location.startsWith(RETURN_URL)).toBe(true);
+    expect(paramsOf(location)).toEqual({ calendar: "failed" });
   });
 });
 
